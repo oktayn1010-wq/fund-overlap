@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+fund-overlap/data/raw/prices/*.csv
+app-source/explorer_host.html
+app-source/explorer-public.html
+app-source/explorer-published.html
+app-source/private_words.txt
