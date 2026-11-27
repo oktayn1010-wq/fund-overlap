@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found · Fund Overlap</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+  :root { --bg: #f5f6f8; --surface: #ffffff; --ink: #0f1419; --muted: #5c6670; --line: #e4e7eb; --button: #2f5b8c; --hero-from: #000000; --hero-to: #666666; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #000000; --surface: #181818; --ink: #f2f2f2; --muted: #9a9a9a; --line: #313131; --button: #3a6ea5; --hero-from: #ffffff; --hero-to: #9b9b9b; } }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--ink); font-family: "Geist", "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 680px; padding: 24px 16px; }
+  .code { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted); margin: 0 0 12px; }
+  h1 { font-size: 48px; line-height: 48px; font-weight: 600; letter-spacing: -0.03em; margin: 0 0 16px; text-wrap: balance;
+       color: var(--ink); }
+  p { font-size: 16px; line-height: 24px; color: var(--muted); margin: 0 0 24px; text-wrap: pretty; }
+  a { display: inline-block; padding: 8px 12px; border-radius: 8px; background: var(--button); color: #ffffff; font-size: 16px; line-height: 24px; font-weight: 600; text-decoration: none;
+      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+  a:active { transform: scale(0.98); }
+  a:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--button); }
+  @media (max-width: 760px) { h1 { font-size: 30px; line-height: 36px; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="code">404 · Page not found</p>
+  <h1>This page is not part of the explorer</h1>
+  <p>The address may have a typo, or the page was renamed. Everything lives on the explorer page.</p>
+  <a href="/explorer.html">Back to the explorer</a>
+</main>
+</body>
+</html>
