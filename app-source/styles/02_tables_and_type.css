@@ -1,0 +1,77 @@
+/* Tables and type: aligned numbers, thin rules between rows and the main fonts. */
+:root { --font-display: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; }
+body { font-size: 14px; letter-spacing: 0; }
+h1, h2, h3, h4 { letter-spacing: -0.01em; font-weight: 600; }
+
+/* Header: plain, with the data source stated rather than decorated */
+
+.brand { font-size: 16px; font-weight: 600; }
+.pill { border-radius: 4px; font-size: 12px; padding: 3px 8px; }
+.btn { border-radius: 6px; }
+
+/* Search: the first thing on the page */
+.search-hero { margin-bottom: 22px; }
+
+.search-hero .search-wrap { position: relative; max-width: none; margin: 0; flex: none; }
+.search-icon { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.search-hero .search-wrap input {
+  font-size: 16px; padding: 13px 14px 13px 42px; border-radius: 8px; background: var(--surface);
+  border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(16, 20, 24, 0.04);
+}
+.search-hero .search-wrap input:focus { border-color: var(--ink); background: var(--surface); }
+.search-results { border-radius: 8px; }
+.search-results li { border-radius: 4px; }
+
+/* Key figures: one strip, divided, like the top of a factsheet */
+.tiles {
+  gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 26px;
+}
+.tile { border-radius: 0; box-shadow: none; padding: 16px 18px; border-left: 1px solid var(--line); }
+.tile:first-child { border-left: 0; }
+.tile:hover { transform: none; background: var(--sunken); }
+.tile-value { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+.tile-label { font-size: 12.5px; }
+
+/* Quote cards: flat panels */
+.quote { border: 1px solid var(--line); box-shadow: none; border-radius: 8px; }
+
+/* Findings: each one its own panel with a header row */
+.finding {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0 24px 20px;
+  margin: 0 0 22px; scroll-margin-top: 76px;
+}
+.results-area .finding:first-of-type { padding-top: 0; }
+.finding .eyebrow {
+  display: flex; align-items: baseline; gap: 12px; margin: 0 -24px 18px; padding: 11px 24px;
+  border-bottom: 1px solid var(--line); background: var(--sunken); border-radius: 8px 8px 0 0;
+  text-transform: none; letter-spacing: 0; font-size: 12.5px; color: var(--muted); font-weight: 500;
+}
+.section-number { font-family: var(--font-mono); font-weight: 600; color: var(--ink); }
+.section-name { color: var(--ink); font-weight: 600; }
+.section-ref { margin-left: auto; font-size: 12px; }
+.finding h2 { font-size: 19px; margin: 0 0 6px; }
+.headline { font-size: 15px; line-height: 1.6; margin-bottom: 16px; color: var(--ink); }
+.headline strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.finding .figure { border: 0; box-shadow: none; padding: 0; background: none; }
+.figure h3 { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+.details { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 8px; }
+.details summary { font-size: 13px; color: var(--muted); }
+.details summary:hover { color: var(--ink); }
+.made-by { font-size: 11.5px; margin-top: 8px; }
+.heat td { border-radius: 2px; }
+.data-table th { font-weight: 500; }
+
+/* Controls: plain headings, no shouting */
+.control-group > summary { text-transform: none; letter-spacing: 0; font-size: 13.5px; color: var(--ink); }
+.segmented { border-radius: 6px; }
+.segmented button { border-radius: 4px; }
+
+@media (max-width: 1100px) {
+  .tile:nth-child(3) { border-left: 0; }
+  .tile:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 520px) {
+  .tile { border-left: 0; border-top: 1px solid var(--line); }
+  .tile:first-child { border-top: 0; }
+  .section-ref { display: none; }
+}
