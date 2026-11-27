@@ -1,0 +1,88 @@
+/* Type and spacing: the fixed scales for text size, spacing and corner radius, and focus and hover states. */
+:root {
+  --font-display: "Geist", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Geist", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Geist Mono", Consolas, monospace;
+  --bg: #F8FAFC; --surface: #ffffff; --sunken: #f2f4f7; --ink: #111827; --muted: #5f6b7a; --line: #e3e7ed;
+  --accent: #2f5b8c; --accent-ink: #ffffff; --accent-soft: #e4ebf4; --accent-strong: #244a73;
+  --nav-bg: #121a24; --nav-ink: #a3adbb; --nav-active: #1d2835;
+  --hero-from: #060D35; --hero-to: #666666;
+  --focus: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A1748; --surface: #0D1C55; --sunken: #142A70; --ink: #F8FAFC; --muted: #A3B4DE; --line: #1D3378;
+    --accent: #7ea3cf; --accent-ink: #000000; --accent-soft: rgba(126, 163, 207, 0.16); --accent-strong: #a3bfe0;
+    --nav-bg: #060D35; --nav-ink: #A3B4DE; --nav-active: #0D1C55;
+    --hero-from: #ffffff; --hero-to: #A3B4DE;
+    --card-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A1748; --surface: #0D1C55; --sunken: #142A70; --ink: #F8FAFC; --muted: #A3B4DE; --line: #1D3378;
+  --accent: #7ea3cf; --accent-ink: #000000; --accent-soft: rgba(126, 163, 207, 0.16); --accent-strong: #a3bfe0;
+  --nav-bg: #060D35; --nav-ink: #A3B4DE; --nav-active: #0D1C55;
+  --hero-from: #ffffff; --hero-to: #A3B4DE;
+  --card-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+body { font-family: var(--font-body); font-style: normal; -webkit-font-smoothing: antialiased; }
+*, *::before, *::after { font-style: normal !important; }
+h1, h2, h3, h4, .finding-title, .tile-label { text-wrap: balance; }
+p, li, .hint, .tile-note { text-wrap: pretty; }
+b, strong, th { font-weight: 600; }
+
+/* Heading 4 in solid colour; heading and subheading capped at 680px */
+
+/* Title 4 for nav items, Caption 4 for nav group labels */
+.nav-item { font-size: 14px; line-height: 20px; font-weight: 500; }
+.nav-label { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.04em; text-transform: none; color: #6b7686; }
+
+.nav-item[aria-current="true"]::before { background: #7ea3cf; }
+
+/* Icons: Phosphor glyphs are filled shapes */
+.nav-item svg, .section-icon svg, .search-icon { fill: currentColor; stroke: none; }
+.search-icon { color: var(--muted); fill: var(--muted); }
+
+/* Buttons: Button-sm, 8px by 12px, radius 8px */
+.btn { font-size: 14px; line-height: 20px; font-weight: 600; padding: 8px 12px; border-radius: 8px; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); filter: none; }
+
+/* Motion: weighted, decelerating, transform and opacity only */
+.btn, .nav-item, .tile, .quote, .segmented button, .search-results li {
+  transition: transform 300ms var(--ease), opacity 300ms var(--ease), background-color 300ms var(--ease), color 300ms var(--ease), border-color 300ms var(--ease);
+}
+.tile:hover, .quote:hover { transform: translateY(-2px); }
+.btn:active, .nav-item:active, .tile:active, .segmented button:active { transform: scale(0.98); }
+.busy #results, .busy #tiles { transition: opacity 300ms var(--ease); }
+@media (max-width: 1280px) { .app .controls { transition: transform 500ms var(--ease); } }
+
+/* Focus is always visible */
+:where(button, a, input, select, summary, [tabindex]):focus-visible { outline: none; box-shadow: var(--focus); border-radius: 8px; }
+.search-hero .search-wrap input:focus-visible { box-shadow: var(--focus); }
+
+/* Scroll reveals: sections below the fold rise 32px and fade in, once */
+.reveal { opacity: 0; transform: translateY(32px); }
+.reveal.revealed { opacity: 1; transform: none; transition: opacity 700ms var(--ease), transform 700ms var(--ease); }
+
+/* Loading: a skeleton instead of a spinner */
+.quote.loading { min-height: 132px; }
+
+.quote.loading::after {
+  content: ""; position: absolute; left: 16px; right: 16px; bottom: 16px; height: 48px; border-radius: 8px;
+  background: var(--sunken);
+  animation: skeleton 1.2s var(--ease) infinite alternate;
+}
+@keyframes skeleton { from { opacity: 1; } to { opacity: 0.4; } }
+
+/* Numbers line up in columns */
+td.num, .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.tile-value { font-family: var(--font-body); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}

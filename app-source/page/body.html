@@ -1,0 +1,330 @@
+<script>document.documentElement.dataset.theme = "dark";</script>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="app explorer navy">
+  <!-- Floating top bar: pages on the left, the name in the middle, your amount and actions on the right -->
+  <header class="topnav">
+    <div class="topnav-row">
+      <nav class="page-tabs" aria-label="Pages">
+      <a href="#overview" data-view="overview"><svg class="icon icon-house" viewBox="0 0 256 256" aria-hidden="true"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></svg><span>Overview</span></a>
+      <a href="#learn" data-view="learn"><svg class="icon icon-graduation-cap" viewBox="0 0 256 256" aria-hidden="true"><path d="M251.76,88.94l-120-64a8,8,0,0,0-7.52,0l-120,64a8,8,0,0,0,0,14.12L32,117.87v48.42a15.91,15.91,0,0,0,4.06,10.65C49.16,191.53,78.51,216,128,216a130,130,0,0,0,48-8.76V240a8,8,0,0,0,16,0V199.51a115.63,115.63,0,0,0,27.94-22.57A15.91,15.91,0,0,0,224,166.29V117.87l27.76-14.81a8,8,0,0,0,0-14.12ZM128,200c-43.27,0-68.72-21.14-80-33.71V126.4l76.24,40.66a8,8,0,0,0,7.52,0L176,143.47v46.34C163.4,195.69,147.52,200,128,200Zm80-33.75a97.83,97.83,0,0,1-16,14.25V134.93l16-8.53ZM188,118.94l-.22-.13-56-29.87a8,8,0,0,0-7.52,14.12L171,128l-43,22.93L25,96,128,41.07,231,96Z"/></svg><span>Learn</span></a>
+      <a href="#markets" data-view="markets"><svg class="icon icon-chart-line-up" viewBox="0 0 256 256" aria-hidden="true"><path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0V156.69l50.34-50.35a8,8,0,0,1,11.32,0L128,132.69,180.69,80H160a8,8,0,0,1,0-16h40a8,8,0,0,1,8,8v40a8,8,0,0,1-16,0V91.31l-58.34,58.35a8,8,0,0,1-11.32,0L96,123.31l-56,56V200H224A8,8,0,0,1,232,208Z"/></svg><span>Watchlist</span></a>
+      <a href="#compare" data-view="compare"><svg class="icon icon-arrows-left-right" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,181.66l-32,32a8,8,0,0,1-11.32-11.32L188.69,184H48a8,8,0,0,1,0-16H188.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,213.66,181.66Zm-139.32-64a8,8,0,0,0,11.32-11.32L67.31,88H208a8,8,0,0,0,0-16H67.31L85.66,53.66A8,8,0,0,0,74.34,42.34l-32,32a8,8,0,0,0,0,11.32Z"/></svg><span>Compare</span></a>
+      <a href="#analysis" data-view="analysis"><svg class="icon icon-chart-bar" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/></svg><span>Analysis</span></a>
+      <a href="#about" data-view="about"><svg class="icon icon-info" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg><span>About the data</span></a>
+      </nav>
+      <a class="brand" href="#overview" aria-label="Fund Overlap, back to the overview"><span class="logo-word">Fund <span class="logo-dim">Overlap</span></span></a>
+      <div class="topnav-actions">
+        <label class="amount-box" for="amount-input"><span class="amount-label">Amount invested</span>
+          <span class="amount-field"><span aria-hidden="true">£</span><input id="amount-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="15" value="10,000" aria-label="Amount invested, in pounds" title="Every £ figure on the site uses this amount. Type a new one to change them all."></span></label>
+        <button class="btn btn-quiet" id="toggle-controls" type="button" aria-expanded="false" aria-controls="controls"><svg class="icon icon-gear" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"/></svg><span class="label">Settings</span></button>
+        <button class="btn btn-primary" type="button" data-open-report><svg class="icon icon-file-text" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"/></svg><span>Build report</span></button>
+      </div>
+    </div>
+    <div class="topnav-search" id="topnav-search-slot"></div>
+  </header>
+  <p class="advice-strip">For education only. Nothing on this site is financial advice or a recommendation, and the author accepts no liability for any loss. <button type="button" id="read-legal">Read the important information</button></p>
+
+  <main class="workspace results-area" id="main" tabindex="-1">
+    <!-- Overview: the chart comes first -->
+    <section class="view" id="view-overview" data-view="overview" aria-labelledby="overview-title">
+      <div class="intro hero-centre" id="overview">
+        <h1 id="overview-title" class="hero-title">See what your funds really hold</h1>
+        <p class="lede">Search a fund, stock or ETF to see what it owns, how it moves and how much it overlaps with the rest of your money. Five low cost index trackers to start: world, US, Nasdaq, emerging markets and UK gilts. Add up to five more to compare. An active fund is compared with a low cost tracker of the same market, to see whether its manager earned the higher fee.</p>
+        <div class="hero-search-slot" id="hero-search-slot">
+          <div class="search-hero search-pair">
+            <div class="search-field">
+              <label class="search-field-label" for="fund-search">Funds</label>
+              <div class="search-wrap" data-search="funds">
+                <svg class="search-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>
+                <input type="search" id="fund-search" placeholder="Search funds" autocomplete="off"
+                       role="combobox" aria-expanded="false" aria-controls="fund-search-results" aria-autocomplete="list">
+                <ul class="search-results" id="fund-search-results" role="listbox" hidden></ul>
+              </div>
+              <p class="field-examples">UK funds, such as <button type="button" data-bar="funds" data-query="Fundsmith Equity">Fundsmith</button>, <button type="button" data-bar="funds" data-query="Fidelity Index World">Fidelity World</button> or <button type="button" data-bar="funds" data-query="Baillie Gifford American">Baillie Gifford American</button></p>
+            </div>
+            <div class="search-field">
+              <label class="search-field-label" for="security-search">Stocks and ETFs</label>
+              <div class="search-wrap" data-search="shares">
+                <svg class="search-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>
+                <input type="search" id="security-search" placeholder="Search stocks or ETFs" autocomplete="off"
+                       role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
+                <ul class="search-results" id="search-results" role="listbox" hidden></ul>
+              </div>
+              <p class="field-examples">Stocks and ETFs worldwide, such as <button type="button" data-bar="shares" data-query="Apple">Apple</button>, <button type="button" data-bar="shares" data-query="Shell">Shell</button> or <button type="button" data-bar="shares" data-query="iShares Core MSCI World">iShares MSCI World</button></p>
+            </div>
+            <div class="search-status" id="search-status" role="status" aria-live="polite" hidden></div>
+          </div>
+        </div>
+        <div class="watchlist" id="watchlist" hidden aria-label="Your additions"></div>
+        <div class="search-nudge" id="search-nudge" hidden>
+          <p><strong>Start with a search.</strong> Add a fund you hold, then a stock or ETF, and every section shows how much they overlap with the funds already here.</p>
+          <div class="search-nudge-actions">
+            <button type="button" class="btn" data-go-search="funds">Search a fund</button>
+            <button type="button" class="btn" data-go-search="shares">Search a stock or ETF</button>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <a class="hero-btn hero-btn-primary" href="#analysis">See the findings</a>
+          <a class="hero-btn hero-btn-outline learn-link" href="#learn">Learn the basics first</a>
+        </div>
+      </div>
+      <div class="horizon" aria-hidden="true"><span class="planet"></span><span class="ring"></span></div>
+      <section class="app-window has-side" aria-label="Dashboard">
+        <nav class="window-side" aria-label="Pages">
+          <span class="window-brand"><span class="logo-word">Fund <span class="logo-dim">Overlap</span></span></span>
+          <span class="side-label">Navigation</span>
+          <a href="#overview" aria-current="page">Dashboard</a>
+          <a href="#markets">Watchlist</a>
+          <a href="#compare">Compare</a>
+          <a href="#analysis">Analysis</a>
+          <span class="side-label">Help</span>
+          <a href="#learn">Learn the basics<span class="side-badge">8</span></a>
+          <a href="#about">About the data</a>
+        </nav>
+        <div class="window-main">
+        <div class="window-top"><button class="window-search" type="button" data-focus-search><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><span>Search a company or fund</span></button><span class="pill" id="data-status">Example data</span></div>
+        <div class="window-bar"><span class="window-title">Dashboard</span><a class="link more-link" href="#analysis">View analysis</a></div>
+      <div class="hero-grid">
+        <article class="card hero-chart" aria-labelledby="hero-chart-title">
+          <div class="card-head">
+            <div><h2 id="hero-chart-title">Growth of your amount</h2><p class="caption" id="hero-chart-note"></p></div>
+            <div class="range-pills" id="hero-ranges" role="group" aria-label="Period"></div>
+          </div>
+          <div class="series-toggles" id="hero-toggles" role="group" aria-label="Show or hide a line"></div>
+          <div class="hero-plot" id="hero-plot"></div>
+        </article>
+        <aside class="card hero-list" aria-labelledby="hero-list-title">
+          <div class="card-head"><h2 id="hero-list-title">Your list</h2><span class="hero-list-note">Line: last 12 months. Figure: change over 1 month.</span><a class="link" href="#markets">Open markets</a></div>
+          <div class="hero-rows" id="hero-rows"></div>
+        </aside>
+      </div>
+        </div>
+      </section>
+      <section class="glance-strip" aria-labelledby="glance-title">
+        <h2 id="glance-title">At a glance</h2>
+        <div class="tiles" id="tiles"></div>
+      </section>
+      <section class="found" aria-labelledby="found-title">
+        <h2 id="found-title">What we found</h2>
+        <a class="found-lead" id="found-lead" href="#finding-overlap"></a>
+        <ul class="found-points" id="found-points"></ul>
+        <a class="link found-more" href="#analysis">See the full analysis</a>
+      </section>
+    </section>
+
+    <!-- Learn: short lessons for anyone new to investing, each using your own data -->
+    <section class="view" id="view-learn" data-view="learn" aria-labelledby="learn-title" hidden>
+      <div class="page-head"><h1 id="learn-title">Learn the basics</h1><p class="lede">Eight short chapters, each with key terms, a worked example and a quick check.</p></div>
+      <div class="learn-layout">
+        <nav class="lesson-list" id="lesson-list" aria-label="Lessons"></nav>
+        <article class="card lesson" id="lesson" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <!-- Markets -->
+    <section class="view" id="view-markets" data-view="markets" aria-labelledby="markets-page-title" hidden>
+      <div class="page-head"><h1 id="markets-page-title">Watchlist</h1><p class="lede">One fund, stock or ETF at a time: its price history, key figures and holdings. The overview shows your whole list at a glance; this page goes into each one.</p></div>
+      <div class="page-nudge" id="nudge-markets" hidden></div>
+      <div class="markets" id="markets">
+        <div class="market-list card">
+          <div class="market-list-head"><h2 id="markets-title">Your list</h2><span class="caption" id="market-count"></span></div>
+          <div class="list-filters" role="group" aria-label="Show">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="fund" aria-pressed="false">Your funds</button>
+            <button type="button" data-filter="watch" aria-pressed="false">Searched</button>
+          </div>
+          <div class="market-rows" id="market-rows" role="list"></div>
+        </div>
+        <article class="market-detail card" id="market-detail" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <!-- Compare -->
+    <section class="view" id="view-compare" data-view="compare" aria-labelledby="compare-title" hidden>
+      <div class="page-head"><h1 id="compare-title">Compare two</h1><p class="lede">Pick one from each row and everything below updates straight away.</p></div>
+      <div class="page-nudge" id="nudge-compare" hidden></div>
+      <div class="card compare-pick">
+        <div class="pick-row"><span class="pick-label">First</span><div class="chip-row" id="compare-a" role="radiogroup" aria-label="First to compare"></div></div>
+        <div class="pick-row"><span class="pick-label">Second</span><div class="chip-row" id="compare-b" role="radiogroup" aria-label="Second to compare"></div></div>
+        <div class="pick-row compare-add">
+          <label class="pick-label" for="compare-search">Against</label>
+          <div class="compare-search">
+            <input type="search" id="compare-search" placeholder="Search a fund, stock or ETF" autocomplete="off"
+                   role="combobox" aria-expanded="false" aria-controls="compare-results" aria-autocomplete="list">
+            <ul class="compare-results" id="compare-results" role="listbox" hidden></ul>
+            <p class="compare-search-note" id="compare-search-note">Pick one and it becomes the second choice above.</p>
+          </div>
+        </div>
+      </div>
+      <div class="compare-cards" id="compare-cards"></div>
+      <article class="card compare-chart" aria-labelledby="compare-chart-title">
+        <div class="card-head">
+          <div><h2 id="compare-chart-title">Growth of your amount</h2><p class="caption" id="compare-note"></p></div>
+          <div class="range-pills" id="compare-ranges" role="group" aria-label="Period"></div>
+        </div>
+        <div class="hero-plot" id="compare-plot"></div>
+      </article>
+      <article class="card compare-table" aria-labelledby="h2h-title">
+        <h2 id="h2h-title">Head to head</h2>
+        <div id="compare-table"></div>
+      </article>
+    </section>
+
+    <!-- Analysis: every question visible as a button -->
+    <section class="view analysis" id="analysis" data-view="analysis" aria-labelledby="analysis-title" hidden>
+      <div class="page-head"><h1 id="analysis-title">Analysis</h1><p class="lede">Fund verdicts, risk and diversification for your funds.</p></div>
+      <div class="page-nudge" id="nudge-analysis" hidden></div>
+      <div class="question-rail" id="question-rail"></div>
+      <div class="data-warning" id="data-warning" hidden></div>
+      <div id="results"></div>
+      <div class="question-steps" id="question-steps"></div>
+    </section>
+
+    <!-- About the data -->
+    <section class="view" id="view-about" data-view="about" aria-labelledby="about-title" hidden>
+      <div class="page-head"><h1 id="about-title">About the data</h1><p class="lede">Sources, definitions and limitations behind every figure on this site.</p></div>
+      <article class="card data-now">
+        <div class="card-head"><h2>Data coverage</h2><span class="caption" id="data-now-note"></span></div>
+        <div id="data-now"></div>
+      </article>
+      <article class="card about-card" aria-labelledby="sources-title">
+        <div class="card-head"><h2 id="sources-title">Sources</h2></div>
+        <div id="data-sources"></div>
+      </article>
+      <article class="card about-card" aria-labelledby="terms-title">
+        <div class="card-head"><h2 id="terms-title">Glossary</h2></div>
+        <div id="glossary"></div>
+      </article>
+      <article class="card about-card" aria-labelledby="limits-title">
+        <div class="card-head"><h2 id="limits-title">Limitations</h2></div>
+        <div id="limits"></div>
+      </article>
+      <section class="faq" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Frequently asked questions</h2>
+        <div class="faq-list card">
+          <details><summary>Where do the prices come from?</summary>
+            <p>From Yahoo Finance. Every price is converted to pounds with Yahoo's exchange rates. On your own computer they load live; the online copy uses real Yahoo data saved on the day it was published.</p></details>
+          <details><summary>Is this financial advice?</summary>
+            <p>No. This is a personal educational project. It is not financial advice, investment research or a recommendation to buy, hold or sell any investment, and it does not account for your circumstances. The author is not authorised or regulated by the Financial Conduct Authority. Speak to a regulated financial adviser before making investment decisions.</p></details>
+          <details><summary>Why do some funds show only 10 holdings?</summary>
+            <p>Yahoo publishes only each fund's top 10. The full list is in the holdings file on each fund's own website.</p></details>
+        </div>
+      </section>
+      <div class="report-cta card">
+        <div>
+          <h2>Full report</h2>
+          <p class="hint">Every section, chart and verdict on one printable page, using the data loaded now.</p>
+        </div>
+        <button class="btn btn-primary" type="button" data-open-report>Open the report</button>
+      </div>
+    </section>
+
+    <div id="sidenav-list" hidden></div>
+    <footer class="site-foot">
+      <section class="foot-legal" aria-labelledby="legal-title">
+        <div class="foot-legal-head">
+          <h2 id="legal-title">Important information</h2>
+          <p>Read this before relying on any figure on this site.</p>
+        </div>
+        <ul>
+          <li>This is a personal educational project, not financial advice, investment research or a recommendation to buy, hold or sell any investment.</li>
+          <li>The author is not authorised or regulated by the Financial Conduct Authority.</li>
+          <li>Past performance is not a reliable guide to future returns. Investments can fall as well as rise and you may get back less than you put in. Projections are simulations, not forecasts.</li>
+          <li>Figures may be delayed, incomplete or wrong and are provided as they are, without any warranty. Check a fund's factsheet and key information document before investing.</li>
+          <li>The author accepts no liability for any loss arising from use of this site.</li>
+        </ul>
+        <p class="foot-sources">Prices and company data from <a href="https://finance.yahoo.com" target="_blank" rel="noopener">Yahoo Finance</a>; investment trust figures from the <a href="https://www.theaic.co.uk" target="_blank" rel="noopener">AIC</a>; fees and holdings from each manager's published documents. Fund and company names belong to their owners, and this site is not connected to or endorsed by any of them. Nothing you type leaves this computer except searches and price requests sent to Yahoo.</p>
+      </section>
+    </footer>
+  </main>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <!-- Right: everything you can change -->
+  <aside class="controls" id="controls" aria-label="Settings">
+    <div class="controls-head"><h2>Settings</h2><p>Changes update the whole page straight away.</p></div>
+
+    <section class="control-group" aria-labelledby="set-data-title">
+      <h3 id="set-data-title">Data</h3>
+      <div class="live-box" id="live-box" hidden>
+        <button class="btn btn-primary" id="get-live" type="button">Loading from Yahoo…</button>
+        <label class="check"><input type="checkbox" id="include-partial" checked> Include this month so far</label>
+        <p class="hint" id="live-note">Prices, holdings and sectors load from Yahoo by themselves.</p>
+      </div>
+      <p class="hint" id="live-off" hidden>Live data loads when this page runs on your own computer. Until then it shows made up example data.</p>
+      <p class="hint" id="data-detail" hidden></p>
+      <!-- Loading your own files is kept working but out of sight -->
+      <div hidden>
+        <input type="file" id="holdings-files" accept=".csv,text/csv" multiple>
+        <input type="file" id="price-files" accept=".csv,text/csv" multiple>
+        <button class="btn" id="load-example" type="button">Show example data</button>
+        <button class="btn" id="clear-data" type="button">Clear everything</button>
+      </div>
+    </section>
+
+    <section class="control-group" aria-labelledby="set-funds-title">
+      <h3 id="set-funds-title">Funds</h3>
+      <p class="hint">Untick a fund to leave it out. Expected % is the yearly return the Monte Carlo simulation assumes, and the benchmark is what an active fund is measured against.</p>
+      <div class="fund-add">
+        <label for="fund-add-search">Add a fund or ETF to the analysis</label>
+        <p class="hint">For example Fidelity Index World or iShares Core FTSE 100.</p>
+        <div class="compare-search">
+          <input type="search" id="fund-add-search" placeholder="Search funds or ETFs" autocomplete="off"
+                 role="combobox" aria-expanded="false" aria-controls="fund-add-results" aria-autocomplete="list">
+          <ul class="compare-results" id="fund-add-results" role="listbox" hidden></ul>
+        </div>
+        <p class="fund-add-note" id="fund-add-note"></p>
+      </div>
+      <div id="fund-controls"></div>
+    </section>
+
+    <section class="control-group" aria-labelledby="set-fees-title">
+      <h3 id="set-fees-title">Fees</h3>
+      <div class="slider-row"><label for="set-gross">Return before fees</label><output id="out-gross"></output>
+        <input type="range" id="set-gross" min="0" max="12" step="0.5" value="7">
+        <p class="hint">The yearly growth every fund is given before its fee, so the only difference between them is what each one charges.</p></div>
+      <div class="slider-row"><label for="set-years">Years</label><output id="out-years"></output>
+        <input type="range" id="set-years" min="5" max="40" step="1" value="30">
+        <p class="hint">How long the money stays invested. Fees take a share every year, so their cost grows the longer you hold.</p></div>
+    </section>
+
+    <section class="control-group" hidden>
+      <h3>Portfolio mixer</h3>
+      <div class="segmented" role="group" aria-label="Portfolio" id="portfolio-tabs"></div>
+      <div id="mixer"></div>
+      <div class="mixer-total" id="mixer-total"></div>
+    </section>
+
+    <section class="control-group" aria-labelledby="set-calc-title">
+      <h3 id="set-calc-title">Calculations</h3>
+      <div class="slider-row"><label for="set-window">t statistic period</label><output id="out-window"></output>
+        <input type="range" id="set-window" min="12" max="60" step="12" value="36">
+        <p class="hint">How many months each check of an active fund's lead covers. Longer is steadier but reacts more slowly.</p></div>
+      <div class="setting-field">
+        <label for="set-sims">Simulated paths</label>
+        <select id="set-sims"><option value="1000">1,000, quickest</option><option value="5000">5,000</option><option value="10000" selected>10,000, steadiest</option></select>
+        <p class="hint">How many possible futures the Monte Carlo simulation plays out for each fund.</p>
+      </div>
+      <div class="setting-field">
+        <label for="set-seed">Random seed</label>
+        <input type="number" id="set-seed" value="42" inputmode="numeric">
+        <p class="hint">The starting point for the random numbers. The same seed always gives the same results.</p>
+      </div>
+      <!-- The starting amount is set in the top bar; this input stays so the shared code still reads it -->
+      <div hidden>
+        <input type="text" id="set-start" value="10,000"><output id="out-start"></output>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<div class="report-overlay" id="report" hidden role="dialog" aria-label="Generated report">
+  <div class="report-toolbar">
+    <strong>Generated report</strong>
+    <div class="row">
+      <button class="btn" id="print-report" type="button">Print or save as PDF</button>
+      <button class="btn btn-primary" id="close-report" type="button">Close</button>
+    </div>
+  </div>
+  <div class="report-body"></div>
+</div>
