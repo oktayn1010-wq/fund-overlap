@@ -1,0 +1,5 @@
+/* Buttons: green main actions with dark text, and quieter outlined secondary buttons. */
+html body :is(.btn-primary, .search-go, .search-go.btn-primary, .hero-centre .search-go.btn-primary) { background: #22C55E; border-color: #22C55E; color: #060D35; }
+html body :is(.btn-primary, .search-go):hover { background: #4ADE80; border-color: #4ADE80; color: #060D35; }
+html body .hero-centre .search-go.btn-primary, html body .topnav-search .search-go, html body .search-go { background: #22C55E !important; border-color: #22C55E !important; color: #060D35 !important; }
+html body .hero-centre .search-go.btn-primary:hover, html body .search-go:hover { background: #4ADE80 !important; border-color: #4ADE80 !important; }
