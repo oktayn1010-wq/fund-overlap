@@ -1,0 +1,588 @@
+/* Theme: the final colours and fonts, see DESIGN.md. Loaded last, so it settles any earlier rule. */
+html body {
+  --night: #060D35; --slate: #0A1748; --deep: #0D1C55; --raised: #142A70; --rule: #26408A;
+  --paper: #F8FAFC; --fog: #A3B4DE; --gilt: #6EA8FF; --ledger: #6EA8FF; --rise: #22C55E; --fall: #F87171;
+  --display: "IBM Plex Sans", Arial, sans-serif;
+  --pad: 24px; --gap: 24px;
+  background: var(--night) !important;
+}
+@media (max-width: 640px) { html body { --pad: 20px; --gap: 16px; } }
+
+/* ---------- Type: condensed semibold for headlines and big figures, Plex Sans for everything else ---------- */
+html body :is(h1, h2, .window-title, .hero-title, .found-number, .hero-value strong, .detail-price strong, .chapter-number) {
+  font-family: var(--display) !important; font-weight: 600 !important; letter-spacing: -0.005em; }
+html body .page-head h1 { font-size: 40px !important; line-height: 48px !important; padding-bottom: 0 !important; margin-bottom: 8px !important; }
+html body .page-head h1::after { content: none !important; display: none !important; }
+html body .page-head .lede { max-width: 62ch; }
+html body :is(.finding > h2, .card-head h2, #view-about h2, .lesson h2) {
+  border-left: 0 !important; padding-left: 0 !important; font-size: 28px !important; line-height: 34px !important; }
+html body :is(.finding, .card, .lesson) h3 { font-size: 18px !important; line-height: 26px !important; font-weight: 600 !important; }
+html body :is(p, li, dd) { max-width: 72ch; }
+html body :is(td, th, .stat strong, .market-price strong, .pc-summary strong, .peer-value, .peer-note) { font-variant-numeric: tabular-nums; }
+
+/* ---------- Radius shows hierarchy: page 16, card 12, well 8, control 8, chip round ---------- */
+html body .view.page-window, html body .app-window { border-radius: 16px !important; }
+html body :is(.card, .finding, .hero-grid > *, .compare-card, .lesson, .faq-list) { border-radius: 12px !important; }
+html body :is(.note-box, .read-hint, .table-wrap, .fund-metric, .lesson-live, .technical, .check, .pc-summary, .pair-facts p, .finding-numbers, .key-terms, .worked) { border-radius: 8px !important; }
+html body :is(.btn, .hero-btn, .search-go, input, select, .range-tabs, .check-option) { border-radius: 8px !important; }
+html body :is(.pick-chip, .search-examples button, .market-filter button, .detail-price .change) { border-radius: 999px !important; }
+
+/* ---------- One spacing rule: every card has the same padding, every gap is the same ---------- */
+html body .app :is(.card, .finding, .compare-card, .hero-grid > *) { padding: var(--pad) !important; }
+html body .view.page-window > .window-main { padding: calc(var(--pad) + 16px) !important; display: grid; gap: var(--gap); }
+html body .view.page-window > .window-main > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+html body .hero-grid { gap: var(--gap) !important; }
+html body .card-head { margin-bottom: 16px !important; }
+@media (max-width: 640px) { html body .view.page-window > .window-main { padding: var(--pad) !important; } }
+
+/* ---------- Surfaces: flat navy cards with one hairline, a lighter top edge so they read as raised ---------- */
+html body .app :is(.card, .finding, .compare-card, .hero-grid > *, .lesson) {
+  background: var(--slate) !important; border: 1px solid var(--rule) !important; border-top-color: #2A4790 !important; box-shadow: none !important; }
+html body .app :is(.note-box, .read-hint, .table-wrap, .finding-numbers, .technical) { background: var(--deep) !important; border: 1px solid var(--rule) !important; }
+
+/* ---------- Motion: only the hero lines on load, and responses to actions ---------- */
+html body .reveal, html body .view:not([hidden]) .page-head, html body .view:not([hidden]) .window-main > *, html body #lesson > * { animation: none !important; }
+html body :is(.hero-btn, .btn, .lesson-item, .check-option, .card, .market-row, .hero-row):hover { transform: none !important; }
+html body .lesson-live strong::before { animation: none !important; }
+
+/* ---------- Hero: left aligned, one headline treatment, over the funds' real price lines ---------- */
+html body #view-overview .hero-centre::before { content: none !important; }
+html body #view-overview .hero-centre { text-align: left !important; max-width: 1200px; margin: 0 auto !important; padding: 120px 24px 300px !important; align-items: flex-start !important; position: relative; z-index: 1; }
+html body #view-overview > .hero-lines { width: 100vw !important; height: 760px !important; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 25%, #000 80%, transparent 100%) !important;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 25%, #000 80%, transparent 100%) !important; }
+html body #view-overview .hero-title { display: block !important; max-width: 13ch !important; margin: 0 0 24px !important; font-size: clamp(44px, 6vw, 72px) !important;
+  line-height: 1.02 !important; letter-spacing: -0.015em !important; color: var(--paper) !important; text-align: left !important; }
+html body #view-overview .hero-centre .lede { max-width: 56ch !important; margin: 0 0 32px !important; font-size: 18px !important; line-height: 28px !important; color: var(--fog) !important; text-align: left !important; }
+html body #view-overview .hero-search-slot, html body #view-overview .search-hero { margin-left: 0 !important; margin-right: auto !important; max-width: 620px; width: 100%; }
+
+html body #view-overview .hero-actions { justify-content: flex-start !important; margin-top: 24px !important; }
+html body .hero-btn { min-height: 52px !important; padding: 0 24px !important; font-size: 16px !important; }
+html body .hero-btn-primary { background: var(--rise) !important; border-color: var(--rise) !important; color: var(--night) !important; }
+html body .hero-btn-primary:hover { background: #4ADE80 !important; border-color: #4ADE80 !important; }
+html body .hero-btn-outline { background: transparent !important; border: 1px solid #475569 !important; }
+html body .hero-btn-outline:hover { border-color: var(--ledger) !important; }
+@media (max-width: 999px) { html body #view-overview .hero-centre { padding-bottom: 240px !important; } html body #view-overview > .hero-lines { -webkit-mask-image: none !important; mask-image: none !important; } }
+@media (max-width: 640px) { html body #view-overview .hero-centre { padding: 72px 20px 240px !important; } }
+
+/* ---------- Learn: a reading layout. Number on the left, lesson in one readable column ---------- */
+html body .chapter-head { grid-template-columns: auto minmax(0, 1fr) auto !important; }
+html body .chapter-number { width: auto !important; height: auto !important; background: none !important; border-radius: 0 !important;
+  font-size: 72px !important; line-height: 0.9 !important; color: var(--ledger) !important; padding-right: 8px; }
+html body .chapter-head h2 { font-size: 34px !important; line-height: 40px !important; }
+html body .chapter-intro { font-size: 19px !important; line-height: 30px !important; max-width: 60ch; color: var(--paper) !important; }
+html body .lesson .chapter-grid { gap: 0 !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  background: var(--deep) !important; border: 1px solid var(--rule) !important; border-radius: 8px !important; overflow: hidden; }
+html body .lesson .chapter-grid > section, html body .lesson .chapter-grid > section.key-terms, html body .lesson .chapter-grid > section.worked {
+  background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; margin: 0 !important; padding: var(--pad) !important; }
+html body .lesson .chapter-grid > section + section { border-left: 1px solid var(--rule) !important; }
+@media (max-width: 760px) {
+  html body .lesson .chapter-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  html body .lesson .chapter-grid > section + section { border-left: 0 !important; border-top: 1px solid var(--rule) !important; }
+}
+html body .key-terms dd { border-left: 0 !important; padding-left: 0 !important; margin: 2px 0 14px !important; color: var(--fog); }
+html body .key-terms dt { color: var(--paper) !important; }
+html body .worked li::before { background: var(--night) !important; border-color: var(--ledger) !important; }
+html body .lesson-live { border: 1px solid var(--rule) !important; border-left: 3px solid var(--rise) !important; background: var(--deep) !important; }
+html body .lesson-item[aria-current="true"] { background: var(--raised) !important; border-color: var(--ledger) !important; }
+html body .lesson-item[aria-current="true"] .lesson-number { background: var(--ledger) !important; color: var(--night) !important; border-color: var(--ledger) !important; }
+html body .lesson-go { background: var(--rise) !important; color: var(--night) !important; }
+
+/* ---------- Small consistency fixes ---------- */
+html body a:not(.btn):not(.hero-btn):not(.hero-row):not(.found-point):not([role="tab"]) { text-decoration-color: rgba(110, 168, 255, 0.5); }
+html body :focus-visible { outline: 2px solid var(--gilt) !important; outline-offset: 2px; }
+
+/* ---------- Compare: search an ETF or fund ---------- */
+html body .compare-add { align-items: flex-start; padding-top: 16px; margin-top: 8px; border-top: 1px solid var(--rule); }
+html body .compare-search { position: relative; flex: 1; min-width: 0; max-width: 560px; }
+html body .compare-search input { width: 100%; min-height: 44px; padding: 0 14px; background: var(--deep); border: 1px solid var(--rule); color: var(--paper); font: inherit; font-size: 15px; }
+html body .compare-search input:focus { border-color: var(--ledger); outline: none; }
+html body .compare-search-note { margin: 8px 0 0; font-size: 13px; line-height: 20px; color: var(--fog); }
+html body .compare-results { position: absolute; z-index: 30; left: 0; right: 0; top: 48px; margin: 0; padding: 6px; list-style: none; background: var(--slate);
+  border: 1px solid #2A4790; border-radius: 8px; max-height: 320px; overflow: auto; }
+html body .compare-results li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 6px; cursor: pointer; }
+html body .compare-results li strong { color: var(--paper); font-weight: 600; font-size: 14px; }
+html body .compare-results li span { color: var(--fog); font-size: 13px; }
+html body .compare-results li[aria-selected="true"], html body .compare-results li:hover { background: var(--raised); }
+html body .compare-results li.compare-empty { color: var(--fog); cursor: default; }
+
+/* ===== Round 2: even spacing, plainer panels, clearer charts ===== */
+
+/* Worked example: normal text flow, so the spaces around glossary links stay */
+html body .worked li { display: block !important; padding-left: 44px !important; min-height: 28px; line-height: 28px; }
+html body .worked li::before { top: 0 !important; transform: none !important; }
+
+/* About the data: each title sits above its content, content runs the full width, gaps are equal */
+html body #view-about .about-card, html body #view-about .data-now, html body #view-about .faq {
+  display: block !important; background: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; }
+html body #view-about :is(.about-card, .data-now, .faq) > .card-head, html body #view-about .faq > h2 { display: flex !important; align-items: baseline; justify-content: space-between;
+  gap: 16px; margin: 0 0 16px !important; position: static !important; }
+html body #view-about :is(.about-card, .data-now, .faq) h2 { font-size: 24px !important; line-height: 32px !important; margin: 0 !important; position: static !important; }
+html body #view-about :is(#data-now, #data-sources, #glossary, #limits) > *, html body #view-about .table-wrap, html body #view-about table { width: 100% !important; max-width: none !important; }
+html body #view-about :is(.about-card, .faq) { padding-top: 32px !important; border-top: 1px solid var(--rule) !important; }
+html body #view-about :is(#data-sources, #limits) .info-rows { border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--slate); }
+html body #view-about .info-rows > * { padding-left: 20px !important; padding-right: 20px !important; }
+html body #view-about .faq-list { border: 1px solid var(--rule) !important; border-radius: 8px !important; background: var(--slate) !important; padding: 0 20px !important; }
+html body #view-about .faq-list details:last-child { border-bottom: 0; }
+
+/* Important information: a plain titled panel, no coloured edge or dots */
+html body .foot-legal { display: block !important; border: 1px solid var(--rule) !important; border-radius: 12px !important; background: var(--slate) !important; padding: var(--pad) !important; }
+html body .foot-legal-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--rule); }
+html body .foot-legal-head h2 { font-size: 20px !important; margin: 0 !important; }
+html body .foot-legal li { padding-left: 0 !important; }
+html body .foot-legal li::before { content: none !important; }
+
+/* Active fund cards: figures in one ruled grid instead of separate boxes, last one spans the row */
+html body .fund-metrics { gap: 0 !important; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--slate); }
+html body .fund-metrics .fund-metric { background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 16px 20px !important;
+  border-bottom: 1px solid var(--rule) !important; }
+html body .fund-metrics .fund-metric:nth-child(odd) { border-right: 1px solid var(--rule) !important; }
+html body .fund-metrics .fund-metric:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0 !important; }
+html body .fund-metrics .fund-metric:last-child, html body .fund-metrics .fund-metric:nth-last-child(2):nth-child(odd) { border-bottom: 0 !important; }
+html body .growth-bar.is-fund { background: transparent !important; border: 0 !important; }
+html body .growth-bar.is-fund strong, html body .growth-bar.is-fund .growth-name { color: var(--paper); text-decoration: underline; text-decoration-color: rgba(110, 168, 255, 0.6); text-underline-offset: 4px; }
+
+/* Monte Carlo ranking: slim range lines on a hairline track, a clear median tick, no highlighted block */
+html body .spread { gap: 0 !important; border-top: 1px solid var(--rule); }
+html body .spread-row { padding: 14px 0 !important; margin: 0 !important; border-bottom: 1px solid var(--rule); background: transparent !important; border-radius: 0 !important; }
+html body .spread-track { height: 2px !important; border-radius: 0 !important; background: var(--rule) !important; }
+html body .spread-range { top: -4px !important; bottom: -4px !important; border-radius: 2px !important; opacity: 0.55 !important; }
+html body .spread-mid { top: -10px !important; height: 22px !important; width: 3px !important; border-radius: 1px !important; transform: translateX(-1.5px) !important; }
+html body .spread-name { font-size: 16px !important; color: var(--fog); }
+html body .spread-row.is-chosen .spread-name { color: var(--paper) !important; }
+html body .spread-values strong { font-size: 16px !important; }
+
+/* Overlap against correlation: guide lines and a figure card on hover */
+html body .pair-guide { stroke: rgba(163, 180, 222, 0.55); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
+html body .pair-card { pointer-events: none; }
+html body .pair-card rect { fill: #0A1748; stroke: #475569; stroke-width: 1; }
+html body .pair-card-title { fill: #F8FAFC; font-size: 14px; font-weight: 600; }
+html body .pair-card-text { fill: #CDD8F5; font-size: 13px; }
+html body .pair-table-wrap { border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+html body table.pair-table { width: 100%; border-collapse: collapse; }
+html body table.pair-table th { text-align: left; font-weight: 600; font-size: 14px; color: var(--fog); background: var(--slate); padding: 14px 20px; border-bottom: 1px solid var(--rule); }
+html body table.pair-table td { padding: 14px 20px; border-bottom: 1px solid var(--rule); color: var(--paper); }
+html body table.pair-table tr:last-child td { border-bottom: 0; }
+html body table.pair-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+html body table.pair-table .pair-meaning { color: var(--fog); }
+html body table.pair-table tbody tr:hover, html body table.pair-table tbody tr:focus-visible { background: rgba(110, 168, 255, 0.08); outline: none; }
+html body .pair-line-name { display: inline-flex; align-items: center; gap: 10px; }
+
+/* Heatmaps: a readout line above, and the pointed square's row and column marked */
+html body .heat-readout { margin: 0 0 12px; min-height: 24px; font-size: 15px; line-height: 24px; color: var(--paper); }
+html body table.heat th.heat-on { color: #F8FAFC !important; text-decoration: underline; text-underline-offset: 4px; }
+html body table.heat td.heat-on { outline: 2px solid #F8FAFC; outline-offset: -2px; }
+
+/* Top bar: a readable name, clearer lines, an even row */
+html body .topnav { border-bottom: 1px solid var(--rule) !important; padding-bottom: 12px !important; }
+html body .topnav-row { align-items: center !important; gap: 16px !important; }
+html body .brand .logo-word { font-size: 20px !important; font-weight: 600 !important; color: #F8FAFC !important; letter-spacing: -0.01em; }
+html body .brand .logo-dim { color: #6EA8FF !important; }
+html body .page-tabs { border: 1px solid #2A4790 !important; }
+html body .amount-box { display: inline-flex !important; align-items: center; gap: 10px; }
+html body .amount-label { color: var(--fog) !important; font-size: 14px !important; }
+html body .amount-field { display: inline-flex !important; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px !important; border: 1px solid #2A4790 !important;
+  border-radius: 8px !important; background: #0A1748 !important; }
+html body .amount-field:focus-within { border-color: #6EA8FF !important; }
+html body .amount-field span { color: var(--fog); font-weight: 500; }
+html body .amount-field input { background: transparent !important; border: 0 !important; color: #F8FAFC !important; font-weight: 600 !important; font-size: 16px !important; width: 9ch !important; padding: 0 !important; }
+html body #toggle-controls { border: 1px solid #2A4790 !important; background: #0A1748 !important; color: #F8FAFC !important; }
+html body #toggle-controls[aria-expanded="true"] { background: #F8FAFC !important; border-color: #F8FAFC !important; color: #060D35 !important; }
+html body #toggle-controls[aria-expanded="true"] svg { fill: #060D35 !important; }
+
+/* Settings: tidier groups and the fund search */
+html body .controls .control-group { padding-bottom: 24px; }
+html body .controls h3 { font-size: 18px !important; }
+html body .fund-add { display: grid; gap: 8px; margin: 4px 0 16px; padding: 16px; border: 1px solid var(--rule); border-radius: 8px; background: #0A1748; }
+html body .fund-add label { font-weight: 600; color: var(--paper); font-size: 14px; }
+html body .fund-add .compare-search { max-width: none; }
+html body .fund-add-note { margin: 0; font-size: 13px; line-height: 20px; color: var(--fog); }
+html body .fund-add-note:empty { display: none; }
+html body .fund-add-note[data-state="ready"] { color: #4ADE80; }
+html body .fund-add-note[data-state="error"] { color: #F87171; }
+
+/* Search added message: a clear title line and plain links */
+html body .search-status-text { display: grid; gap: 2px; }
+html body .search-status-text strong { color: #F8FAFC; font-weight: 600; }
+html body .search-status-text span { color: #CDD8F5; font-size: 14px; }
+html body .status-links { display: flex; gap: 14px; margin-top: 6px; }
+html body .status-link { background: none; border: 0; padding: 0; color: #6EA8FF; font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+
+/* Report: tables and figures sit on the page, sources plain beneath, boxes kept apart */
+html body .report-page :is(.figure, .finding-numbers, .finding-table) { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html body .report-page .report-source { background: transparent !important; border: 0 !important; padding: 8px 0 0 !important; color: #CDD8F5 !important; font-size: 13px !important; }
+html body .report-page .note-box { margin: 0 0 24px !important; }
+html body .report-page :is(.figure, .finding-numbers) { gap: 24px !important; }
+html body .report-page .table-wrap { overflow-x: auto; }
+@media print { html body .report-page .report-source { color: #4b5563 !important; } }
+/* Report: per-year tables wrap instead of scrolling sideways */
+html body .report-page .figure .table-wrap table { table-layout: auto; width: 100%; }
+html body .report-page .figure .table-wrap :is(th, td) { padding-left: 8px !important; padding-right: 8px !important; font-size: 13px; white-space: normal; }
+
+/* Peer group: your fund's row named and in white */
+html body .peer-row.is-own .peer-name { color: #F8FAFC; font-weight: 600; }
+
+/* ===== Round 3: full-width text, equal cards, two search bars, even spacing ===== */
+/* Text runs the full width of its card or box; no line cap. */
+html body :is(p, li, dd) { max-width: none; }
+html body .app :is(.finding, .note-box, .read-hint, .why, .card) :is(p, li) { max-width: none !important; }
+html body :is(p, li, dd, .finding-headline, .caption) { text-wrap: pretty; }
+
+/* Markets: the list card is always as tall as the detail card beside it; its rows scroll inside it. */
+@media (min-width: 961px) {
+  html body .markets { align-items: stretch !important; }
+  html body .market-list { max-height: none !important; min-height: 0; }
+  html body .market-list .market-rows { flex: 1 1 0; min-height: 0; overflow-y: auto; contain: size; }
+}
+
+/* Two search bars, each with a clear label */
+html body .search-pair { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 760px; }
+html body .search-field { display: grid; gap: 8px; min-width: 0; }
+html body .search-field-label { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--paper, #F8FAFC); }
+html body .search-pair .search-wrap input { padding-right: 20px !important; }
+html body .search-pair .search-results { z-index: 60; }
+html body #topnav-search-slot .search-pair { max-width: none; gap: 12px; }
+html body #topnav-search-slot .search-field { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
+html body #topnav-search-slot .search-wrap input { min-height: 44px !important; font-size: 15px !important; }
+@media (max-width: 720px) { html body .search-pair { grid-template-columns: minmax(0, 1fr); } }
+
+/* Important information: points in two columns across the whole panel; sources sit inside it. */
+html body .foot-legal ul { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 48px !important; margin: 0 !important; padding-left: 18px !important; }
+html body .foot-legal li { font-size: 14px !important; line-height: 22px !important; }
+html body .foot-legal .foot-sources { margin: 20px 0 0 !important; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 13px; line-height: 20px; color: var(--muted); }
+@media (max-width: 760px) { html body .foot-legal ul { grid-template-columns: minmax(0, 1fr); } }
+
+/* About: FAQ the same width as every other block, with the same gap under its title. */
+html body #view-about .faq { display: grid; gap: 16px; }
+html body #view-about .faq > h2 { margin: 0 !important; }
+html body #view-about .faq-list { max-width: none !important; }
+
+/* Heatmaps: the row names sit right next to their squares, and every gap is the same. */
+html body .app table.heat { border-spacing: 8px !important; width: 100%; }
+html body .app table.heat th[scope="row"], html body .app table.heat tbody th { width: 1%; white-space: nowrap; padding: 0 8px 0 0 !important; text-align: right; }
+html body .app table.heat thead th { padding: 0 0 4px !important; }
+html body .topnav-search { max-width: 960px !important; width: 100%; }
+html body details:not([open]) { gap: 0 !important; row-gap: 0 !important; }
+/* Heatmap columns all the same width; the name column only as wide as the longest name. */
+html body .app table.heat { table-layout: fixed; }
+html body .app table.heat thead th:first-child, html body .app table.heat tr:first-child > :first-child:empty { width: 116px; }
+@media (max-width: 640px) { html body .app table.heat thead th:first-child { width: 84px; } }
+html body #view-about .report-cta h2 { font-size: 24px !important; line-height: 32px !important; }
+
+/* ===== Royal blue: deep blue page, one sweep of fine lines behind everything (no glow) ===== */
+html body { background-color: #071445 !important;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201600%201000%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%236EA8FF%22%20stroke-width%3D%221%22%20stroke-opacity%3D%220.16%22%3E%3Cpath%20d%3D%22M-60%20760%20C%20360%20560.0%2C%20820%20140.0%2C%201680%20-40.0%22/%3E%3Cpath%20d%3D%22M-60%20773%20C%20360%20567.15%2C%20820%20144.55%2C%201680%20-29.6%22/%3E%3Cpath%20d%3D%22M-60%20786%20C%20360%20574.3%2C%20820%20149.1%2C%201680%20-19.2%22/%3E%3Cpath%20d%3D%22M-60%20799%20C%20360%20581.45%2C%20820%20153.65%2C%201680%20-8.799999999999997%22/%3E%3Cpath%20d%3D%22M-60%20812%20C%20360%20588.6%2C%20820%20158.2%2C%201680%201.6000000000000014%22/%3E%3Cpath%20d%3D%22M-60%20825%20C%20360%20595.75%2C%20820%20162.75%2C%201680%2012.0%22/%3E%3Cpath%20d%3D%22M-60%20838%20C%20360%20602.9%2C%20820%20167.3%2C%201680%2022.400000000000006%22/%3E%3Cpath%20d%3D%22M-60%20851%20C%20360%20610.05%2C%20820%20171.85%2C%201680%2032.8%22/%3E%3Cpath%20d%3D%22M-60%20864%20C%20360%20617.2%2C%20820%20176.4%2C%201680%2043.2%22/%3E%3Cpath%20d%3D%22M-60%20877%20C%20360%20624.35%2C%20820%20180.95%2C%201680%2053.60000000000001%22/%3E%3Cpath%20d%3D%22M-60%20890%20C%20360%20631.5%2C%20820%20185.5%2C%201680%2064.0%22/%3E%3Cpath%20d%3D%22M-60%20903%20C%20360%20638.65%2C%20820%20190.05%2C%201680%2074.4%22/%3E%3Cpath%20d%3D%22M-60%20916%20C%20360%20645.8%2C%20820%20194.6%2C%201680%2084.80000000000001%22/%3E%3Cpath%20d%3D%22M-60%20929%20C%20360%20652.95%2C%20820%20199.15%2C%201680%2095.20000000000002%22/%3E%3Cpath%20d%3D%22M-60%20942%20C%20360%20660.1%2C%20820%20203.7%2C%201680%20105.6%22/%3E%3Cpath%20d%3D%22M-60%20955%20C%20360%20667.25%2C%20820%20208.25%2C%201680%20116.0%22/%3E%3Cpath%20d%3D%22M-60%20968%20C%20360%20674.4%2C%20820%20212.8%2C%201680%20126.4%22/%3E%3Cpath%20d%3D%22M-60%20981%20C%20360%20681.55%2C%20820%20217.35%2C%201680%20136.8%22/%3E%3Cpath%20d%3D%22M-60%20994%20C%20360%20688.7%2C%20820%20221.89999999999998%2C%201680%20147.20000000000002%22/%3E%3Cpath%20d%3D%22M-60%201007%20C%20360%20695.85%2C%20820%20226.45%2C%201680%20157.60000000000002%22/%3E%3Cpath%20d%3D%22M-60%201020%20C%20360%20703.0%2C%20820%20231.0%2C%201680%20168.0%22/%3E%3Cpath%20d%3D%22M-60%201033%20C%20360%20710.15%2C%20820%20235.55%2C%201680%20178.4%22/%3E%3Cpath%20d%3D%22M-60%201046%20C%20360%20717.3%2C%20820%20240.1%2C%201680%20188.8%22/%3E%3Cpath%20d%3D%22M-60%201059%20C%20360%20724.45%2C%20820%20244.64999999999998%2C%201680%20199.20000000000002%22/%3E%3Cpath%20d%3D%22M-60%201072%20C%20360%20731.6%2C%20820%20249.2%2C%201680%20209.60000000000002%22/%3E%3Cpath%20d%3D%22M-60%201085%20C%20360%20738.75%2C%20820%20253.75%2C%201680%20220.0%22/%3E%3Cpath%20d%3D%22M1680%20560%20C%201300%20700.0%2C%20900%20980.0%2C%20380%201080.0%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M1680%20575%20C%201300%20706.0%2C%20900%20983.0%2C%20380%201084.5%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M1680%20590%20C%201300%20712.0%2C%20900%20986.0%2C%20380%201089.0%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M1680%20605%20C%201300%20718.0%2C%20900%20989.0%2C%20380%201093.5%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M1680%20620%20C%201300%20724.0%2C%20900%20992.0%2C%20380%201098.0%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M1680%20635%20C%201300%20730.0%2C%20900%20995.0%2C%20380%201102.5%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M1680%20650%20C%201300%20736.0%2C%20900%20998.0%2C%20380%201107.0%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M1680%20665%20C%201300%20742.0%2C%20900%201001.0%2C%20380%201111.5%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M1680%20680%20C%201300%20748.0%2C%20900%201004.0%2C%20380%201116.0%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M1680%20695%20C%201300%20754.0%2C%20900%201007.0%2C%20380%201120.5%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M1680%20710%20C%201300%20760.0%2C%20900%201010.0%2C%20380%201125.0%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M1680%20725%20C%201300%20766.0%2C%20900%201013.0%2C%20380%201129.5%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M1680%20740%20C%201300%20772.0%2C%20900%201016.0%2C%20380%201134.0%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M1680%20755%20C%201300%20778.0%2C%20900%201019.0%2C%20380%201138.5%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M1680%20770%20C%201300%20784.0%2C%20900%201022.0%2C%20380%201143.0%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M1680%20785%20C%201300%20790.0%2C%20900%201025.0%2C%20380%201147.5%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M1680%20800%20C%201300%20796.0%2C%20900%201028.0%2C%20380%201152.0%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M1680%20815%20C%201300%20802.0%2C%20900%201031.0%2C%20380%201156.5%22%20opacity%3D%220.6%22/%3E%3C/g%3E%3C/svg%3E"), radial-gradient(ellipse 85% 65% at 25% 0%, #17339E 0%, rgba(7, 20, 69, 0) 72%) !important;
+  background-size: cover, auto !important; background-attachment: fixed, fixed !important; background-repeat: no-repeat !important; }
+html body .app, html body main { background: transparent !important; }
+/* Big page cards a little rounder than the cards inside them */
+html body .page-window, html body .view > .page-window, html body .app-window { border-radius: 24px !important; background: rgba(10, 23, 72, 0.88) !important; border-color: rgba(110, 168, 255, 0.16) !important; }
+html body :is(.card, .finding, .note-box, .faq-list, .market-list, .market-detail, .foot-legal) { border-color: rgba(110, 168, 255, 0.16) !important; }
+/* Main buttons: rounded pills, as in the reference, still green */
+html body :is(.btn-primary, .hero-btn-primary, .search-go) { border-radius: 9999px !important; }
+
+/* ===== Even spacing everywhere ===== */
+/* Inside every chart block: one 24px gap between each piece, no extra margins on top of it. */
+html body .finding > .figure { display: flex !important; flex-direction: column !important; gap: 24px !important; }
+html body .finding > .figure > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+/* A chart title keeps its one-line note close: 8px, not a full gap. */
+html body .finding > .figure > h3 + :is(.caption, .muted, p) { margin-top: -16px !important; }
+/* "View the numbers" sits the same 24px under the chart as every other gap. */
+html body .finding > .figure + .finding-numbers, html body .finding > .figure + details { margin-top: 24px !important; }
+/* Every small box inside a card has the same 20px padding on all sides (16px on a phone). */
+html body .app :is(.note-box, .read-hint, .technical, .check, .equation-block, .lesson-live) { padding: 20px !important; }
+@media (max-width: 640px) {
+  html body .app :is(.note-box, .read-hint, .technical, .check, .equation-block, .lesson-live) { padding: 16px !important; }
+}
+/* Compare picker: every row the same height of padding, split by one line. */
+html body .compare-pick .pick-row { padding: 16px 0 !important; margin: 0 !important; }
+html body .compare-pick .pick-row:first-child { padding-top: 0 !important; }
+html body .compare-pick .pick-row:last-child { padding-bottom: 0 !important; }
+/* Ranking: the fund being shown is marked by its white name only, with no box around the row. */
+html body .app .spread-row.is-chosen { border: 0 !important; border-bottom: 1px solid var(--rule) !important; background: transparent !important; outline: 0 !important; box-shadow: none !important; }
+
+/* Search examples grouped by bar, and the nudge to start searching */
+
+html body .search-nudge { margin: 24px 0 0; padding: 20px; max-width: 760px; border: 1px solid rgba(110, 168, 255, 0.35); border-radius: 12px; background: rgba(13, 28, 85, 0.85); display: grid; gap: 16px; }
+html body .search-nudge[hidden] { display: none; }
+html body .search-nudge p { margin: 0; font-size: 16px; line-height: 24px; color: var(--paper); }
+html body .search-nudge-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+html body .search-nudge .search-nudge-actions { margin-top: 0; }
+html body .search-wrap.is-nudged input { border-color: #6EA8FF !important; outline: 2px solid #6EA8FF; outline-offset: 2px; }
+
+/* Nudge shown in the active fund sections while only trackers are analysed */
+html body .active-nudge { padding: 20px; border: 1px solid rgba(110, 168, 255, 0.35); border-radius: 12px; background: rgba(13, 28, 85, 0.85); display: grid; gap: 16px; }
+html body .active-nudge p { margin: 0; font-size: 16px; line-height: 24px; }
+html body .active-nudge .search-nudge-actions { margin-top: 0; }
+
+/* Page nudge while nothing has been searched: one line of text and two buttons under the page title, set off by a blue rule */
+html body .page-nudge { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin: 0 0 24px; padding: 4px 0 4px 16px; border-left: 2px solid #6EA8FF; }
+html body .page-nudge[hidden] { display: none; }
+html body .page-nudge p { margin: 0; flex: 1 1 420px; font-size: 15px; line-height: 22px; color: var(--paper); }
+html body .page-nudge .search-nudge-actions { margin-top: 0; }
+@media (max-width: 640px) { html body .page-nudge p { flex-basis: 100%; } }
+
+/* ===== A little life behind every page: thin market lines drifting slowly (no glow, flat colour) ===== */
+html body .page-drift { position: fixed; left: 0; right: 0; bottom: 0; height: 46vh; z-index: 0; pointer-events: none; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to top, #000 30%, transparent); mask-image: linear-gradient(to top, #000 30%, transparent); }
+html body .page-drift svg { width: 200%; height: 100%; display: block; }
+html body .page-drift path { fill: none; stroke-width: 1.2; vector-effect: non-scaling-stroke; animation: page-drift linear infinite; will-change: transform; }
+html body .page-drift .l1 { stroke: rgba(110, 168, 255, 0.30); }
+html body .page-drift .l2 { stroke: rgba(110, 168, 255, 0.20); }
+html body .page-drift .l3 { stroke: rgba(205, 216, 245, 0.14); }
+html body .page-drift .l4 { stroke: rgba(61, 190, 139, 0.18); }
+html body .page-drift .l5 { stroke: rgba(110, 168, 255, 0.12); }
+@keyframes page-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+html body .app, html body .site-foot, html body footer { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { html body .page-drift path { animation: none; } }
+
+/* ===== Learn: Try it panel. Label left, live value right, a slider, then what it means ===== */
+html body .try-it { display: grid; gap: 16px; padding: 24px; border: 1px solid rgba(110, 168, 255, 0.28); border-radius: 12px; background: rgba(13, 28, 85, 0.7); }
+html body .try-it h3 { margin: 0; }
+html body .try-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+html body .try-head label { font-size: 15px; color: var(--fog); }
+html body .try-value { font-size: 24px; line-height: 32px; font-weight: 600; color: var(--paper); font-variant-numeric: tabular-nums; }
+html body .try-it input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; margin: 0; cursor: pointer; }
+html body .try-it input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, #6EA8FF var(--fill, 50%), rgba(163, 180, 222, 0.22) var(--fill, 50%)); }
+html body .try-it input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(163, 180, 222, 0.22); }
+html body .try-it input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: #6EA8FF; }
+html body .try-it input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #fff; border: 3px solid #2F7BF5; transition: transform 120ms ease; }
+html body .try-it input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid #2F7BF5; }
+html body .try-it input[type=range]:active::-webkit-slider-thumb { transform: scale(1.12); }
+html body .try-it input[type=range]:focus-visible { outline: 2px solid #6EA8FF; outline-offset: 4px; border-radius: 4px; }
+html body .try-result { display: grid; gap: 8px; }
+html body .try-result p { margin: 0; font-size: 15px; line-height: 22px; color: var(--fog); }
+html body .try-result .try-main { font-size: 17px; line-height: 26px; color: var(--paper); font-weight: 500; }
+html body .try-visual:empty { display: none; }
+html body .try-bar { position: relative; height: 10px; border-radius: 5px; background: rgba(163, 180, 222, 0.16); overflow: visible; }
+html body .try-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: #3DBE8B; transition: width 160ms ease; }
+html body .try-bar b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #fff; }
+html body .try-chart { width: 100%; height: 100px; display: block; }
+html body .try-chart path { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+html body .try-chart .a { stroke: #6EA8FF; }
+html body .try-chart .b { stroke: #3DBE8B; }
+html body .try-dots { display: grid; grid-template-columns: repeat(50, 1fr); gap: 4px; }
+html body .try-dots i { aspect-ratio: 1; border-radius: 50%; background: rgba(163, 180, 222, 0.22); }
+html body .try-dots i.below { background: rgba(248, 113, 113, 0.55); }
+html body .try-dots i.now { background: #fff; outline: 2px solid #6EA8FF; }
+@media (max-width: 640px) { html body .try-it { padding: 16px; } html body .try-dots { grid-template-columns: repeat(25, 1fr); } }
+@media (prefers-reduced-motion: reduce) { html body .try-bar i, html body .try-it input[type=range]::-webkit-slider-thumb { transition: none; } }
+
+/* Learn: a chapter is done only when you say so. Plain status at the top, one clear button at the end */
+html body .done-status.not-done { color: var(--fog); }
+html body .chapter-finish { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 20px 24px; border-radius: 12px;
+  border: 1px solid rgba(61, 190, 139, 0.45); background: rgba(61, 190, 139, 0.08); }
+html body .chapter-finish.is-done { border-color: rgba(163, 180, 222, 0.25); background: rgba(13, 28, 85, 0.6); }
+html body .chapter-finish p { margin: 0; flex: 1 1 320px; font-size: 16px; line-height: 24px; color: var(--paper); }
+html body .finish-button { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 16px; font-weight: 600; background: #3DBE8B; color: #04122E; border: 1px solid #3DBE8B; }
+html body .finish-button:hover { background: #5FD3A3; border-color: #5FD3A3; }
+html body .finish-button.is-done { background: transparent; color: var(--paper); border-color: rgba(163, 180, 222, 0.5); }
+html body .finish-button.is-done:hover { border-color: var(--paper); }
+html body .finish-button svg { width: 18px; height: 18px; }
+html body .finish-button:focus-visible { outline: 2px solid #6EA8FF; outline-offset: 3px; }
+
+/* Try it: the numbers that go into the sum, named before it */
+html body .try-given { display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; margin: 0; padding: 12px 16px; border-radius: 8px; background: rgba(6, 13, 53, 0.55); }
+html body .try-given dt { color: var(--fog); font-size: 14px; line-height: 20px; }
+html body .try-given dd { margin: 0; color: var(--paper); font-size: 14px; line-height: 20px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+html body .try-bar-labels { position: relative; height: 20px; margin-top: 8px; font-size: 13px; line-height: 20px; color: var(--fog); }
+html body .try-bar-labels span { position: absolute; top: 0; white-space: nowrap; }
+html body .try-bar-labels span:first-child { left: 0; }
+html body .try-bar-labels span:nth-child(2) { transform: translateX(-50%); color: var(--paper); }
+html body .try-bar-labels span:last-child { right: 0; }
+
+/* Overview hero: text column sits further left and stops before the chart; examples on two rows */
+@media (min-width: 1000px) {
+  html body #view-overview .hero-centre { max-width: 1400px !important; padding-left: 48px !important; padding-right: 48px !important; }
+  html body #view-overview .hero-centre > * { max-width: min(600px, 46vw) !important; }
+  html body #view-overview .hero-centre > .hero-title { max-width: min(720px, 50vw) !important; }
+}
+
+/* Search results you already have: shown, but marked */
+html body .search-results li.is-added .result-name { color: var(--fog); }
+html body .search-results li.is-added .result-meta { color: #3DBE8B; }
+
+/* The status card sits clear of page content on wide screens */
+@media (min-width: 1000px) { html body #search-status { max-width: 360px; } }
+
+/* Analysis menu: four even columns, each under a thin rule; every item the same height and weight; the open one filled */
+html body #question-rail { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px !important; }
+html body #question-rail .rail-group { display: grid; align-content: start; gap: 8px; padding-top: 12px; border-top: 1px solid rgba(110, 168, 255, 0.22); }
+html body #question-rail .rail-heading { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--fog); margin: 0 0 4px; }
+html body #question-rail .rail-chips { display: grid; gap: 4px; }
+html body #question-rail .question-chip { display: flex !important; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px !important;
+  border: 1px solid transparent !important; border-radius: 10px !important; background: transparent !important; text-align: left;
+  font-size: 15px !important; line-height: 20px !important; font-weight: 500 !important; color: var(--fog) !important; cursor: pointer; transition: background 120ms ease, color 120ms ease; }
+html body #question-rail .question-chip svg { flex: 0 0 18px; width: 18px; height: 18px; opacity: 0.8; }
+html body #question-rail .question-chip:hover { background: rgba(110, 168, 255, 0.08) !important; color: var(--paper) !important; }
+html body #question-rail .question-chip[aria-pressed="true"] { background: rgba(47, 123, 245, 0.22) !important; border-color: rgba(110, 168, 255, 0.45) !important; color: #fff !important; font-weight: 600 !important; }
+html body #question-rail .question-chip[aria-pressed="true"] svg { opacity: 1; color: #6EA8FF; }
+html body #question-rail .question-chip:focus-visible { outline: 2px solid #6EA8FF; outline-offset: 2px; }
+@media (max-width: 999px) { html body #question-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { html body #question-rail { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { html body #question-rail .question-chip { transition: none; } }
+
+/* Report: the site name in the top corner, readable and a touch bigger */
+html body .report-brand .logo-word { color: #FFFFFF !important; font-size: 20px !important; line-height: 28px !important; font-weight: 700 !important; }
+html body .report-brand .logo-dim { color: #6EA8FF !important; }
+@media print { html body .report-brand .logo-word { color: #0A1748 !important; } html body .report-brand .logo-dim { color: #2F7BF5 !important; } }
+
+/* Active fund nudge: examples line, and report wording instead of buttons */
+html body .active-nudge .active-examples { font-size: 15px; line-height: 22px; color: var(--fog); }
+html body .active-nudge .active-examples strong { color: var(--paper); }
+html body .active-nudge .report-only { display: none; }
+html body .report-page .active-nudge .report-only { display: block; font-size: 15px; line-height: 22px; }
+html body .report-page .active-nudge .search-nudge-actions { display: none; }
+
+/* ===== Search: short box text, examples as one line under each bar ===== */
+html body .search-pair .search-wrap input::placeholder { color: var(--fog); opacity: 0.85; }
+html body .field-examples { margin: 8px 0 0; font-size: 14px; line-height: 22px; color: var(--fog); }
+html body .field-examples button { all: unset; cursor: pointer; color: var(--paper); font-weight: 500; text-decoration: underline; text-decoration-color: rgba(110, 168, 255, 0.5); text-underline-offset: 3px; }
+html body .field-examples button:hover { text-decoration-color: #6EA8FF; }
+html body .field-examples button:focus-visible { outline: 2px solid #6EA8FF; outline-offset: 2px; border-radius: 2px; }
+
+/* ===== Amount: labelled, bordered, obviously editable ===== */
+html body .amount-box { display: inline-flex !important; align-items: center; gap: 12px; }
+html body .amount-box .amount-label { font-size: 14px !important; font-weight: 500 !important; color: var(--paper) !important; white-space: nowrap; }
+html body .amount-box .amount-field { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 12px; border: 1px solid rgba(110, 168, 255, 0.45) !important; border-radius: 10px; background: rgba(10, 23, 72, 0.6) !important; cursor: text; }
+html body .amount-box .amount-field > span { color: var(--fog); font-weight: 600; }
+html body .amount-box .amount-field input { width: 96px; font-size: 16px !important; font-weight: 600 !important; color: #fff !important; background: transparent; border: 0; outline: 0; }
+html body .amount-box:hover .amount-field { border-color: #6EA8FF !important; }
+html body .amount-box .amount-field:focus-within { border-color: #6EA8FF !important; outline: 2px solid rgba(110, 168, 255, 0.35); outline-offset: 1px; }
+
+/* ===== Settings: one sheet, sections split by lines, labelled rows instead of boxes in boxes ===== */
+html body .controls { padding: 0 24px 32px !important; background: #0A1748 !important; border-left: 1px solid rgba(110, 168, 255, 0.22) !important; }
+html body .controls .controls-head { position: sticky; top: 0; z-index: 2; padding: 24px 0 16px !important; margin: 0 !important; background: #0A1748; border-bottom: 1px solid rgba(110, 168, 255, 0.18); }
+html body .controls .controls-head h2 { font-size: 24px !important; line-height: 32px !important; margin: 0 0 4px !important; }
+html body .controls .controls-head p { font-size: 14px; line-height: 20px; color: var(--fog); margin: 0; }
+html body .controls .control-group { padding: 24px 0 !important; margin: 0 !important; border: 0 !important; border-bottom: 1px solid rgba(110, 168, 255, 0.14) !important; background: none !important; border-radius: 0 !important; display: grid; gap: 12px; }
+html body .controls .control-group:last-child { border-bottom: 0 !important; }
+html body .controls .control-group h3 { font-size: 16px !important; line-height: 24px !important; font-weight: 600 !important; color: var(--paper) !important; margin: 0 !important; }
+html body .controls .hint { font-size: 14px !important; line-height: 21px !important; color: var(--fog) !important; margin: 0 !important; max-width: none !important; }
+html body .controls .live-box { display: grid; gap: 12px; padding: 0 !important; border: 0 !important; background: none !important; }
+html body .controls .live-box[hidden] { display: none; }
+html body .controls #get-live { justify-self: start; min-height: 40px; padding: 0 20px !important; }
+html body .controls .live-box .check { display: flex; align-items: center; gap: 12px; padding: 0 !important; border: 0 !important; background: none !important; font-size: 15px; color: var(--paper); cursor: pointer; }
+html body .controls .live-box .check input { width: 18px; height: 18px; accent-color: #3DBE8B; }
+html body .controls #live-note { padding: 0 !important; border: 0 !important; background: none !important; }
+html body .controls .fund-add { display: grid; gap: 8px; padding: 0 !important; border: 0 !important; background: none !important; }
+html body .controls .fund-add > label { font-size: 15px; font-weight: 600; color: var(--paper); }
+html body .controls .fund-add input, html body .controls select, html body .controls input[type="number"], html body .controls #set-seed {
+  min-height: 40px; padding: 0 12px !important; border: 1px solid rgba(110, 168, 255, 0.3) !important; border-radius: 10px !important; background: rgba(5, 12, 40, 0.55) !important; color: var(--paper) !important; font-size: 15px !important; }
+html body .controls .fund-add input:focus, html body .controls select:focus, html body .controls input[type="number"]:focus { outline: 2px solid rgba(110, 168, 255, 0.45); outline-offset: 1px; border-color: #6EA8FF !important; }
+html body .controls #fund-controls { display: grid; gap: 0; border-top: 1px solid rgba(110, 168, 255, 0.14); }
+html body .controls .fund-row { display: grid !important; grid-template-columns: none !important; gap: 8px !important; padding: 16px 0 !important; margin: 0 !important; border: 0 !important; border-bottom: 1px solid rgba(110, 168, 255, 0.14) !important; border-radius: 0 !important; background: none !important; }
+html body .controls .fund-row.off { opacity: 0.55; }
+html body .controls .fund-row-top { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+html body .controls .fund-row-top input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: #3DBE8B; }
+html body .controls .fund-row .fund-name { display: flex; align-items: center; gap: 8px; font-size: 16px !important; font-weight: 600 !important; color: var(--paper) !important; cursor: pointer; min-width: 0; }
+html body .controls .fund-row .fund-name > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body .controls .fund-fee-tag { font-size: 14px; color: var(--fog); white-space: nowrap; }
+html body .controls .fund-line { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 12px; padding-left: 30px; font-size: 14px; color: var(--fog); }
+html body .controls .fund-line-value { display: flex; align-items: center; gap: 8px; }
+html body .controls .fund-line-value input { width: 80px; }
+html body .controls .fund-line .exp-unit { font-size: 14px !important; color: var(--fog) !important; text-align: left !important; }
+html body .controls .fund-line select { width: 100%; }
+html body .controls .slider-row, html body .controls .setting-field { display: grid; gap: 8px; padding: 0 !important; border: 0 !important; background: none !important; }
+html body .controls .slider-row label, html body .controls .setting-field label { font-size: 15px; font-weight: 500; color: var(--paper); }
+html body .controls .slider-row output { font-size: 15px; font-weight: 600; color: #fff; }
+html body .controls input[type="range"] { accent-color: #3DBE8B; width: 100%; }
+@media (max-width: 640px) { html body .controls { padding: 0 16px 24px !important; } html body .controls .fund-line { grid-template-columns: 1fr; padding-left: 0; gap: 4px; } }
+html body .field-examples { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ===== Not financial advice, stated plainly on every page ===== */
+html body .advice-strip { margin: 0; padding: 8px 24px; font-size: 13px; line-height: 20px; color: var(--fog); text-align: center; border-bottom: 1px solid rgba(110, 168, 255, 0.14); background: rgba(5, 12, 40, 0.35); position: relative; z-index: 2; }
+html body .advice-strip button { all: unset; cursor: pointer; color: var(--paper); text-decoration: underline; text-decoration-color: rgba(110, 168, 255, 0.5); text-underline-offset: 3px; margin-left: 4px; }
+html body .advice-strip button:focus-visible { outline: 2px solid #6EA8FF; outline-offset: 2px; }
+@media (max-width: 640px) { html body .advice-strip { padding: 8px 16px; text-align: left; } }
+@media print { html body .advice-strip { display: none; } }
+
+/* ===== Report: readable cover details, plain notes, buttons where a search would help ===== */
+html body .report-page .report-meta { display: grid !important; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 16px !important; padding: 16px 0 !important; border: 0 !important; border-top: 1px solid rgba(110, 168, 255, 0.18) !important; border-bottom: 1px solid rgba(110, 168, 255, 0.18) !important; border-radius: 0 !important; background: none !important; }
+html body .report-page .report-meta dt { font-size: 14px !important; color: var(--fog) !important; }
+html body .report-page .report-meta dd { margin: 0; font-size: 15px !important; color: var(--paper) !important; font-weight: 500; }
+html body .report-page .report-advice { margin: 24px 0 0; padding: 16px 20px; border-left: 3px solid #E0B341; background: rgba(224, 179, 65, 0.08); border-radius: 0 10px 10px 0; font-size: 15px; line-height: 23px; color: var(--paper); }
+html body .report-page .report-nothing-searched { display: grid; gap: 12px; margin-top: 16px !important; padding: 16px 20px !important; border: 0 !important; border-left: 3px solid #6EA8FF !important; border-radius: 0 10px 10px 0 !important; background: rgba(47, 123, 245, 0.1) !important; font-size: 15px; line-height: 23px; }
+html body .report-page .report-nothing-searched p { margin: 0; }
+html body .report-page .report-nothing-searched .search-nudge-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media print {
+  html body .report-page .report-advice { background: none; color: #111; border-left-color: #8a6a10; }
+  html body .report-page .report-nothing-searched { display: none !important; }
+  html body .report-page .report-meta dd { color: #111 !important; }
+}
+
+/* Status card: tick on the left, then title, explanation and links stacked in one column */
+html body #search-status { display: grid !important; grid-template-columns: 24px minmax(0, 1fr); align-items: start; gap: 12px !important; width: min(420px, calc(100vw - 32px)); max-width: none !important; padding: 16px 20px !important; }
+html body #search-status[hidden] { display: none !important; }
+html body #search-status .status-mark { margin-top: 2px; }
+html body #search-status .search-status-text { display: grid; gap: 4px; font-size: 15px; line-height: 22px; color: var(--fog); }
+html body #search-status .search-status-text strong { display: block; font-size: 16px; line-height: 24px; color: #fff; font-weight: 600; overflow-wrap: anywhere; }
+html body #search-status .search-status-text > span { display: block; }
+html body #search-status .status-links { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 15px; line-height: 22px; }
+html body #search-status .status-links a, html body #search-status .status-link { all: unset; cursor: pointer; color: #6EA8FF; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+html body #search-status .status-links a:focus-visible, html body #search-status .status-link:focus-visible { outline: 2px solid #6EA8FF; outline-offset: 2px; }
+html body #search-status .search-status-bar { grid-column: 1 / -1; }
+
+/* ===== Search fields: label, box, then the Try line, stacked in one column ===== */
+html body .search-pair { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px !important; align-items: start; }
+html body .search-pair .search-field { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; align-content: start; }
+html body .search-pair .search-field-label { margin: 0 !important; }
+html body .search-pair .field-examples { margin: 0 !important; }
+html body .search-pair .field-examples { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+html body .search-pair .field-examples[hidden] { display: none !important; }
+@media (max-width: 640px) { html body .search-pair { grid-template-columns: 1fr; } }
+
+/* ===== Your additions: one slim row of names, each removable ===== */
+html body #watchlist { display: flex !important; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; padding: 0 !important; border: 0 !important; background: none !important; }
+html body #watchlist[hidden] { display: none !important; }
+html body #watchlist .added-label { font-size: 14px; color: var(--fog); }
+html body #watchlist .added-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+html body #watchlist .added-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 4px 0 12px; border: 1px solid rgba(110, 168, 255, 0.3); border-radius: 999px; font-size: 14px; color: var(--paper); }
+html body #watchlist .added-chip.is-loading { color: var(--fog); }
+html body #watchlist .added-chip .swatch { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+html body #watchlist .added-remove { all: unset; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; color: var(--fog); font-size: 16px; }
+html body #watchlist .added-remove:hover { color: #fff; background: rgba(110, 168, 255, 0.15); }
+html body #watchlist .added-remove:focus-visible { outline: 2px solid #6EA8FF; }
+
+/* ===== Heatmaps: squares and text shrink as funds are added ===== */
+html body .app table.heat.heat-mid { border-spacing: 6px !important; }
+html body .app table.heat.heat-mid td { font-size: 14px !important; height: 44px; }
+html body .app table.heat.heat-dense { border-spacing: 4px !important; }
+html body .app table.heat.heat-dense td { font-size: 12px !important; height: 36px; padding: 0 !important; }
+html body .app table.heat.heat-dense th { font-size: 12px !important; }
+html body .app table.heat thead th, html body .app table.heat tr:first-child th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Fees: which funds have no published fee */
+html body .fee-missing { margin: 0 0 16px; padding: 12px 16px; border-left: 3px solid #E0B341; background: rgba(224, 179, 65, 0.08); border-radius: 0 10px 10px 0; font-size: 15px; line-height: 23px; color: var(--paper); }
+
+/* Four more chart colours, so up to 10 funds on screen each get their own */
+:root, html body .app { --f9: #22c3d6; --f10: #b48cff; --f11: #a3d14a; --f12: #d8dbe8; }
+html body .app table.heat tr:first-child th { white-space: normal !important; overflow: visible; text-overflow: clip; line-height: 16px; vertical-align: bottom; overflow-wrap: anywhere; }
+html body .app table.heat tr th:first-child { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Overlap against correlation: an invisible larger target over each dot, and thin lines from moved labels */
+html body .pair-scatter .pair-hit { fill: transparent; cursor: pointer; }
+html body .pair-scatter .dot-leader { stroke: rgba(226, 232, 240, 0.45); stroke-width: 1; }
+html body .pair-scatter.pointing .dot-label, html body .pair-scatter.pointing .dot-leader { opacity: 0.35; }
+html body .pair-scatter .pair-card { pointer-events: none; }
+
+/* Heatmap column names: one line each, never broken mid word or stacked; the script shortens or shrinks them to fit */
+html body .app table.heat tr:first-child th { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; overflow-wrap: normal !important; word-break: normal !important; line-height: 20px; vertical-align: bottom; }
+
+/* Phones: heatmap squares never shrink below a readable size. The table scrolls sideways inside its card,
+   with the fund names column pinned on the left, and a short note says to swipe. */
+@media (max-width: 640px) {
+  html body .app table.heat { min-width: calc(96px + var(--heat-columns, 5) * 70px); }
+  html body .app .table-wrap:has(> table.heat) { overflow-x: auto; }
+  html body .app table.heat tr > th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+  html body .app .table-wrap[data-scrolls]::before { content: "Swipe sideways to see every fund"; display: block; position: sticky; left: 0; margin: 0 0 8px; font-size: 13px; line-height: 20px; color: var(--muted, #A9B4CC); }
+  /* The header holds both search bars on a phone, so pinning it would cover half the screen and let the page show through */
+  html body .app .topnav { position: relative !important; top: auto !important; }
+}
+html body .app table.heat tr:first-child th { padding: 0 2px 4px !important; }
+/* Tablets get the same readable heatmap squares as phones */
+@media (min-width: 641px) and (max-width: 900px) {
+  html body .app table.heat { min-width: calc(96px + var(--heat-columns, 5) * 70px); }
+  html body .app .table-wrap:has(> table.heat) { overflow-x: auto; }
+  html body .app table.heat tr > th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+  html body .app .table-wrap[data-scrolls]::before { content: "Swipe sideways to see every fund"; display: block; position: sticky; left: 0; margin: 0 0 8px; font-size: 13px; line-height: 20px; color: var(--muted, #A9B4CC); }
+}
