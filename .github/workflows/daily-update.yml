@@ -1,0 +1,75 @@
+# Rebuilds the public website every morning with the latest prices and holdings from Yahoo Finance.
+# If Yahoo does not answer fully, the update stops and the site keeps showing the last good version.
+name: Daily update
+
+on:
+  schedule:
+    - cron: "0 6 * * *"   # 06:00 UTC: 6am in the UK in winter, 7am in summer
+  workflow_dispatch:       # lets the update be run by hand from the Actions tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: fund-overlap/requirements.txt
+
+      - name: Install the Python packages
+        run: pip install -r fund-overlap/requirements.txt
+
+      - name: Start the data server
+        working-directory: fund-overlap
+        run: |
+          python server.py > server.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/api/status > /dev/null && exit 0
+            sleep 2
+          done
+          cat server.log
+          exit 1
+
+      - name: Build the page with today's data
+        working-directory: app-source
+        run: python build_explorer.py
+
+      - name: Check the data is complete
+        working-directory: app-source
+        run: python check_saved_data.py
+
+      - name: Prepare the website
+        run: |
+          mkdir site
+          cp app-source/explorer-public.html site/index.html
+          touch site/.nojekyll
+
+      - name: Save data for every searchable fund, stock and ETF
+        working-directory: app-source
+        run: python save_search_data.py ../site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
