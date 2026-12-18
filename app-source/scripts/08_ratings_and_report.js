@@ -467,7 +467,7 @@ function buildReport() {
       makeElement("span", { className: "report-brand" }, [makeElement("span", { className: "logo-word" }, ["Fund ", makeElement("span", { className: "logo-dim", text: "Overlap" })])]),
       makeElement("span", { text: now.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) }),
     ]),
-    makeElement("h1", { text: "How diversified are these funds, and are the active ones worth holding?" }),
+    makeElement("h1", { text: "How diversified are these funds, and have the active ones beaten a tracker?" }),
     makeElement("p", { className: "report-standfirst", text: "This report checks two things: whether your funds really spread your money, and whether the active funds have earned their place next to a low cost tracker of the same market. Each section gives the answer in plain words first, then the figures and the technical terms behind it." }),
     makeElement("dl", { className: "report-meta" }, [
       makeElement("dt", { text: "Data" }), makeElement("dd", { text: document.getElementById("data-status").textContent }),
@@ -479,7 +479,7 @@ function buildReport() {
       "This report is for education only. It is not a recommendation to buy, hold or sell any investment, it does not know your circumstances, and the author is not authorised by the Financial Conduct Authority and accepts no liability for any loss. Past performance is not a reliable guide to future returns."]),
     searched.length ? null : makeElement("aside", { className: "report-nothing-searched" }, [
       makeElement("p", {}, [makeElement("strong", { text: "Nothing searched yet. " }),
-        `This report covers your ${funds.length} only (${describeMix(funds)}). Search up to ${REPORT_SEARCH_LIMIT} funds, stocks or ETFs, then build the report again to compare them with your funds here.`]),
+        `This report covers your ${describeMix(funds)} so far. Search up to ${MAX_ADDED} funds, stocks or ETFs, then build the report again to compare them with these. The ${REPORT_SEARCH_LIMIT} most recent get a section of their own.`]),
       searchButtons()]),
     makeElement("section", { className: "report-keypoints" }, [
       makeElement("h2", { text: "Key points" }),

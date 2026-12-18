@@ -69,3 +69,12 @@ html body .chapter-number { display: none !important; }
 html body :is(.hero-row, .market-row) { grid-template-columns: minmax(0, 1fr) 64px auto !important; }
 @media (max-width: 420px) { html body .market-row { grid-template-columns: minmax(0, 1fr) auto !important; } }
 @container (max-width: 330px) { html body .hero-row { grid-template-columns: minmax(0, 1fr) auto !important; } }
+
+/* About the data: keep each price history range on one line, so a year never breaks off on its own. */
+html body .status-table td:nth-child(2) span { white-space: nowrap; }
+
+/* Report: the same one-colour FO logo as the site header. A mask takes the text colour, so it also prints dark on white. */
+html body .report-brand .logo-dim { color: inherit !important; }
+html body .report-brand { display: inline-flex; align-items: center; gap: 8px; }
+html body .report-brand::before { content: ""; flex: none; width: 20px; height: 20px; background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cg fill='%23000'%3E%3Crect x='1' y='2' width='14' height='2'/%3E%3Crect x='1' y='4' width='2' height='10'/%3E%3Crect x='3' y='7' width='3' height='2'/%3E%3Crect x='7' y='4' width='2' height='10'/%3E%3Crect x='13' y='4' width='2' height='10'/%3E%3Crect x='9' y='12' width='4' height='2'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cg fill='%23000'%3E%3Crect x='1' y='2' width='14' height='2'/%3E%3Crect x='1' y='4' width='2' height='10'/%3E%3Crect x='3' y='7' width='3' height='2'/%3E%3Crect x='7' y='4' width='2' height='10'/%3E%3Crect x='13' y='4' width='2' height='10'/%3E%3Crect x='9' y='12' width='4' height='2'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
