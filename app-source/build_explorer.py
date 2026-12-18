@@ -45,10 +45,11 @@ FONTS_LINK = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?'
 
 
 # Page description, sharing tags and a small icon (two overlapping circles, like the logo).
-FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
-           "%3Crect width='32' height='32' rx='6' fill='%23000000'/%3E"
-           "%3Crect x='6' y='6' width='14' height='14' fill='none' stroke='%23f2f2f2' stroke-width='2.5'/%3E"
-           "%3Crect x='12' y='12' width='14' height='14' fill='none' stroke='%2379a1e6' stroke-width='2.5'/%3E%3C/svg%3E")
+FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E"
+           "%3Crect width='16' height='16' fill='%230A1748'/%3E%3Cg fill='%23F8FAFC'%3E"
+           "%3Crect x='1' y='2' width='14' height='2'/%3E%3Crect x='1' y='4' width='2' height='10'/%3E"
+           "%3Crect x='3' y='7' width='3' height='2'/%3E%3Crect x='7' y='4' width='2' height='10'/%3E"
+           "%3Crect x='13' y='4' width='2' height='10'/%3E%3Crect x='9' y='12' width='4' height='2'/%3E%3C/g%3E%3C/svg%3E")
 DESCRIPTION = ("See how much a set of UK funds really overlap, how closely they move together, and whether "
                "active managers beat a low cost tracker of their market after fees.")
 PAGE_TAGS = (f'<meta name="description" content="{DESCRIPTION}">'

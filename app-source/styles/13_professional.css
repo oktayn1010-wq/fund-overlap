@@ -1,0 +1,71 @@
+/* ===== Professional finish =====
+   Same layout, colours and type as before, tightened to read like a finance tool:
+   one shape language (6px controls, 12px panels), figures that line up, tabs instead of pills,
+   quieter glossary terms and a one-colour wordmark. Loaded last, so it refines everything above. */
+
+/* Figures line up in columns everywhere: prices, returns, fees and chart labels. */
+html body { font-variant-numeric: tabular-nums; }
+
+/* Wordmark: one colour, with the FO monogram. The F and the O share their top stroke: the letters overlap.
+   Drawn on a 16 pixel grid and shown at 24 px, so every stroke stays sharp. */
+html body .brand .logo-word, html body .brand .logo-dim { color: #F8FAFC !important; }
+html body .brand { display: inline-flex; align-items: center; gap: 10px; letter-spacing: -0.01em; }
+html body .brand::before { content: ""; flex: none; width: 24px; height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cg fill='%23F8FAFC'%3E%3Crect x='1' y='2' width='14' height='2'/%3E%3Crect x='1' y='4' width='2' height='10'/%3E%3Crect x='3' y='7' width='3' height='2'/%3E%3Crect x='7' y='4' width='2' height='10'/%3E%3Crect x='13' y='4' width='2' height='10'/%3E%3Crect x='9' y='12' width='4' height='2'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* Page navigation: plain tabs with an underline on the current page, not a pill bar. */
+html body .topnav-row .page-tabs { background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; gap: 4px; }
+html body .topnav-row .page-tabs a { border-radius: 0 !important; background: transparent !important; padding: 10px 12px !important;
+  border-bottom: 2px solid transparent !important; color: #A3B4DE; }
+html body .topnav-row .page-tabs a:hover { color: #F8FAFC; }
+html body .topnav-row .page-tabs a[aria-current="true"] { background: transparent !important; color: #F8FAFC !important; border-bottom-color: #6EA8FF !important; }
+
+/* One shape for every control: 6px corners. Round avatars, dots and chapter numbers stay round. */
+html body :is(.amount-box, .search-wrap, .added-chip, .reset-funds, .pill, .range-pills button, .series-toggle, .pick-chip,
+  .list-filters button, .finish-button, .detail-price .change, .search-examples button, .market-filter button,
+  .rc-period button, .check-option, .segmented button, .mix-button, .btn, .window-search) { border-radius: 6px !important; }
+html body :is(.range-pills, .list-filters, .segmented, .rc-period) { border-radius: 8px !important; }
+
+/* Panels: 12px corners, so large cards and small controls belong to one family. */
+html body :is(.app-window, .found-lead, .tiles, aside.controls, .page-window, .finding, .figure, .rating-card,
+  .lesson-card, .chapter, .data-card, .glance-strip) { border-radius: 12px !important; }
+
+/* Fund toggles on the dashboard: outlined with the fund's colour dot; the selected ones get a quiet fill, not solid blue. */
+html body .series-toggle { background: transparent !important; color: #A3B4DE !important; border: 1px solid #1D3378 !important; font-weight: 600; }
+html body .series-toggle[aria-pressed="true"] { background: #102062 !important; color: #F8FAFC !important; border-color: #3A5BB0 !important; }
+html body .series-toggle[aria-pressed="true"] * { color: inherit; }
+
+/* Period buttons (3 mo, 6 mo …): a compact segmented control. */
+html body .range-pills button[aria-pressed="true"] { background: #2F7BF5 !important; color: #fff !important; }
+
+/* Glossary terms read as part of the sentence: normal weight, a fine dotted line under them, a touch of blue on hover. */
+html body :is(.app, .page) .term, html body .app button.term, html body .term, html body .term:hover, html body .term:focus-visible, html body .term[aria-expanded="true"] {
+  font-weight: inherit !important; color: inherit !important;
+  text-decoration: underline dotted !important; text-decoration-color: rgba(110, 168, 255, 0.8) !important;
+  text-decoration-thickness: 1px !important; text-underline-offset: 4px !important; }
+html body .app button.term:is(:hover, :focus-visible, [aria-expanded="true"]), html body .term:is(:hover, :focus-visible, [aria-expanded="true"]) { color: #CFE0FF !important; }
+
+/* Headline: a little smaller and tighter, so the search sits closer to it. */
+html body #view-overview h1 { font-size: clamp(40px, 5vw, 56px) !important; letter-spacing: -0.02em !important; line-height: 1.05 !important; }
+
+/* The dashboard repeated the search bars above it with its own search button; the bars are enough. */
+html body .window-top .window-search { display: none !important; }
+
+/* The saved-data note: a plain status line rather than a coloured badge. */
+html body .pill.mine.live { background: transparent !important; border: 0 !important; padding: 0 !important; color: #A3B4DE !important; font-weight: 500; }
+
+/* Fewer dashboard decorations: things that looked generated rather than chosen. */
+/* Initial-letter circles (VW, CN …) repeated the name beside them; the name and ticker are enough. */
+html body .avatar { display: none !important; }
+/* Ring gauges around a single percentage added nothing the number didn't say. */
+html body .tile-ring { display: none !important; }
+/* Icons beside each section name in the Analysis menu were decoration; the names are clear on their own. */
+html body .rail-chips .question-chip svg { display: none !important; }
+/* The headline finding: the number at the size of a heading, in white, so the sentence carries it. */
+html body .found-number { font-size: 40px !important; color: #F8FAFC !important; letter-spacing: -0.02em; }
+html body .found-lead { gap: 20px; }
+/* Each chapter already says "Chapter 1 of 8" above its title, so the large number beside it repeated that. */
+html body .chapter-number { display: none !important; }
+/* Without the circles, list rows are name, trend line, price. */
+html body :is(.hero-row, .market-row) { grid-template-columns: minmax(0, 1fr) 64px auto !important; }
+@media (max-width: 420px) { html body .market-row { grid-template-columns: minmax(0, 1fr) auto !important; } }
+@container (max-width: 330px) { html body .hero-row { grid-template-columns: minmax(0, 1fr) auto !important; } }
