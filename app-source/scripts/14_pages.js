@@ -67,8 +67,7 @@ function growthChart(box, months, lines, { baseline = null, format = pounds } = 
     add("text", { x: left - 12, y: y(tick) + 5, "text-anchor": "end" }, tickText[tickIndex]);
   });
   if (baseline !== null) add("line", { x1: left, x2: width - right, y1: y(baseline), y2: y(baseline), class: "baseline" });
-  const labelCount = narrow ? 3 : 6;
-  const picks = [...new Set(Array.from({ length: labelCount }, (_, labelIndex) => Math.round((labelIndex / (labelCount - 1)) * (months.length - 1))))];
+  const picks = evenLabelPicks(months.length, narrow ? 3 : 6, x, (monthIndex) => monthLabel(months[monthIndex]));
   for (const monthIndex of picks) {
     const anchor = monthIndex === 0 ? "start" : monthIndex === months.length - 1 ? "end" : "middle";
     add("text", { x: x(monthIndex), y: height - 10, "text-anchor": anchor }, monthLabel(months[monthIndex]));
@@ -168,11 +167,14 @@ function rangePills(box, current, onPick) {
 }
 const monthsFor = (range) => RANGES.find(([label]) => label === range)[1];
 
-/* The search sits in the hero on Overview and in the top bar everywhere else. */
+/* The search, and the row of what is in your analysis under it, sit in the hero on Overview and in the top bar
+   everywhere else, so removing or resetting is always one click away. */
 function placeSearch(name) {
   const search = document.querySelector(".search-hero");
+  const row = document.getElementById("watchlist");
   const slot = document.getElementById(name === "overview" ? "hero-search-slot" : "topnav-search-slot");
   if (search && slot && search.parentElement !== slot) slot.append(search);
+  if (row && slot && row.parentElement !== slot) slot.append(row);
   document.getElementById("topnav-search-slot").hidden = name === "overview";
 }
 

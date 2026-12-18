@@ -472,6 +472,29 @@ function niceTicks(low, high, count = 5) {
   return ticks;
 }
 
+// Which points get a date label: the same number of steps between each label, the first and the latest always
+// included, and as many labels as fit without any two touching (about 7px a character at the 12px axis size).
+function evenLabelPicks(count, maxLabels, xOf, labelOf, minGap = 16) {
+  if (count <= 1) return count ? [0] : [];
+  const last = count - 1;
+  const width = (index) => String(labelOf(index) ?? "").length * 7;
+  const fits = (picks) => picks.every((index, n) => {
+    if (n === 0) return true;
+    const previous = picks[n - 1];
+    // the first label is drawn from its left edge, the last up to its right edge, the rest centred
+    const previousRight = xOf(previous) + (previous === 0 ? width(previous) : width(previous) / 2);
+    const left = xOf(index) - (index === last ? width(index) : width(index) / 2);
+    return left - previousRight >= minGap;
+  });
+  const pickFor = (labels) => [...new Set(Array.from({ length: labels }, (_, n) => Math.round((n * last) / (labels - 1))))];
+  const counts = Array.from({ length: Math.min(maxLabels, count) - 1 }, (_, n) => Math.min(maxLabels, count) - n);   // most labels first
+  const most = counts.find((labels) => fits(pickFor(labels)));   // the most labels that fit, each on the nearest month
+  if (!most) return [last];
+  // Up to two fewer labels if that makes every gap exactly the same number of months.
+  const exact = counts.find((labels) => labels <= most && labels >= most - 2 && labels > 2 && last % (labels - 1) === 0);
+  return pickFor(exact || most);
+}
+
 function lineChart({ series, xLabels, yFormat, zeroLine = false, band = null, height = 280, yMin = null, yMax = null }) {
   // Up to three lines get their latest value written at their end, so the current position reads straight off the chart.
   const endValues = series.filter((line) => !line.dashed).length <= 3;
@@ -508,13 +531,11 @@ function lineChart({ series, xLabels, yFormat, zeroLine = false, band = null, he
   if (zeroLine) add("line", { x1: left, x2: width - right, y1: y(0), y2: y(0), class: "zero" });
 
   // Evenly spaced month labels, always ending on the latest month (the current one), so the chart says how up to date it is.
-  const labelEvery = Math.max(1, Math.ceil(count / 8));
   const last = count - 1;
-  for (let i = 0; i < count; i += labelEvery) {
-    if (last - i < labelEvery * 1.1 && i !== last) continue;   // too close to the final label
-    if (xLabels[i] !== undefined) add("text", { x: x(i), y: height - 10, "text-anchor": i === last ? "end" : "middle" }, xLabels[i]);
+  for (const i of evenLabelPicks(count, 8, x, (index) => xLabels[index])) {
+    if (xLabels[i] === undefined) continue;
+    add("text", { x: x(i), y: height - 10, "text-anchor": i === 0 ? "start" : i === last ? "end" : "middle", ...(i === last && last > 0 ? { class: "x-latest" } : {}) }, xLabels[i]);
   }
-  if (last % labelEvery !== 0 && xLabels[last] !== undefined) add("text", { x: x(last), y: height - 10, "text-anchor": "end", class: "x-latest" }, xLabels[last]);
 
   if (band) {
     const points = band.high.map((value, i) => `${x(i)},${y(value)}`).concat(band.low.map((value, i) => `${x(i)},${y(value)}`).reverse());
@@ -685,6 +706,7 @@ function addActiveFund(fund) {
   analysis.excluded.delete(fund);
   if (typeof renderSettings === "function") renderSettings();
   refresh();
+  if (typeof pageStatus === "function") pageStatus("ready", `Loaded: ${FUND_LABELS[fund] || fund} is in every chart. Remove it with the × beside it under the search bars.`, 6000);
 }
 const noActiveFund = (meta, what) => finding({ ...meta, figure: makeElement("div", { className: "active-nudge" }, [
   makeElement("p", {}, [makeElement("strong", { text: "Add an active fund to see this. " }),

@@ -50,6 +50,7 @@ function renderFundControls() {
       if (include.checked) analysis.excluded.delete(fund); else analysis.excluded.add(fund);
       row.classList.toggle("off", !include.checked);
       refresh();
+      if (typeof pageStatus === "function") pageStatus("ready", include.checked ? `${fund} added to every chart.` : `${fund} removed from every chart. Tick it again to bring it back.`, 4000);
     });
     const bench = makeElement("select", { id: `bench-${fund}`, "aria-label": `Benchmark for ${fund}` });
     bench.append(new Option("None (tracker)", ""));

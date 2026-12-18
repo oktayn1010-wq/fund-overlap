@@ -123,12 +123,14 @@ const searchInput = () => document.getElementById(activeBar.input);
 const searchList = () => document.getElementById(activeBar.list);
 
 function enableSearch() {
-  document.querySelectorAll("button[data-query]").forEach((button) => button.addEventListener("click", () => {
+  document.querySelectorAll("button[data-query]").forEach((button) => button.addEventListener("click", async () => {
     activeBar = SEARCH_BARS[button.dataset.bar] || SEARCH_BARS.shares;
-    const input = searchInput();
-    input.value = button.dataset.query;
-    input.focus();
-    runSearch(button.dataset.query);
+    const input = searchInput(), query = button.dataset.query;
+    input.value = query;
+    await runSearch(query);
+    // The top match is the example itself, so it is added at once; if the search found nothing, the list says why.
+    if (searchResults.length && searchInput().value.trim() === query) chooseResult(searchResults[0]);
+    else input.focus();
   }));
   for (const bar of Object.values(SEARCH_BARS)) {
     const input = document.getElementById(bar.input);
@@ -150,9 +152,9 @@ function enableSearch() {
         if (!searchResults.length) return;
         highlighted = (highlighted + (event.key === "ArrowDown" ? 1 : -1) + searchResults.length) % searchResults.length;
         renderResults();
-      } else if (event.key === "Enter" && highlighted >= 0) {
+      } else if (event.key === "Enter" && searchResults.length) {
         event.preventDefault();
-        chooseResult(searchResults[highlighted]);
+        chooseResult(searchResults[Math.max(highlighted, 0)]);
       } else if (event.key === "Escape") {
         closeResults();
       }
@@ -307,7 +309,9 @@ function searchStatus(state, result, detail = "") {
   box.dataset.state = state;
   document.querySelector(".search-go")?.toggleAttribute("aria-busy", state === "loading");
   if (state === "loading") {
-    box.replaceChildren(statusMark(state), makeElement("span", { className: "search-status-text", text: `Loading ${label} from Yahoo. This usually takes a few seconds.` }),
+    box.replaceChildren(statusMark(state), makeElement("span", { className: "search-status-text", }, [
+      makeElement("strong", { text: `Loading ${label}…` }),
+      makeElement("span", { text: "Getting its prices, holdings and fee. This usually takes a few seconds, and a message here says when it is ready." })]),
       makeElement("span", { className: "search-status-bar", "aria-hidden": "true" }));
   } else if (state === "ready") {
     const open = makeElement("a", { href: "#markets", text: "Open it in Watchlist" });
@@ -316,7 +320,7 @@ function searchStatus(state, result, detail = "") {
     const settingsLink = makeElement("button", { type: "button", className: "status-link", text: "Open Settings" });
     settingsLink.addEventListener("click", () => { box.hidden = true; document.getElementById("toggle-controls")?.click(); });
     box.replaceChildren(statusMark(state), makeElement("span", { className: "search-status-text" }, [
-      makeElement("strong", { text: company || full ? `${label} added to your list` : `${label} added and analysed` }),
+      makeElement("strong", { text: company || full ? `Loaded: ${label} is in your list` : `Loaded: ${label} is in every chart` }),
       makeElement("span", { text: full ? `The analysis already has ${MAX_ANALYSED} funds, stocks and ETFs, so it is in Settings but unticked. Untick another to swap it in.` : company
         ? "It is in Watchlist and Compare. Companies are not counted as funds in the analysis."
         : "It is now in Settings and included in every section of the analysis. Untick it in Settings to leave it out." })]),
@@ -415,12 +419,12 @@ async function chooseResult(result) {
   for (const bar of Object.values(SEARCH_BARS)) { const input = document.getElementById(bar.input); if (input) input.value = ""; }
   const have = alreadyHave(result);
   if (have?.kind === "own") {
-    if (have.on) { searchNotice(`${have.key} is already in your list`, "It is one of the funds this site starts with, so there is nothing new to add."); return; }
-    if (includedFunds().length >= MAX_ANALYSED) { searchNotice(`${have.key} is one of the site's funds`, `The analysis already has ${MAX_ANALYSED} funds, stocks and ETFs. Untick one in Settings, then tick ${have.key}.`); return; }
+    if (have.on) { searchNotice(`${result.name || have.key} is already in your list`, "It is one of the funds this site starts with, so there is nothing new to add."); return; }
+    if (includedFunds().length >= MAX_ANALYSED) { searchNotice(`${result.name || have.key} is one of the site's funds`, `The analysis already has ${MAX_ANALYSED} funds, stocks and ETFs. Untick one in Settings, then tick ${have.key}.`); return; }
     analysis.excluded.delete(have.key);
     if (typeof renderSettings === "function") renderSettings();
     refresh();
-    searchNotice(`${have.key} switched on`, "It is one of the funds this site already loads, so it is now back in every section of the analysis.");
+    searchNotice(`Loaded: ${result.name || have.key} is in every chart`, "It is one of the funds this site already loads, so it was switched on straight away. Untick it in Settings to leave it out.");
     return;
   }
   if (have?.kind === "watch") {
@@ -430,7 +434,7 @@ async function chooseResult(result) {
     return;
   }
   if (analysis.watch.size >= MAX_ADDED) {
-    searchNotice(`You have added ${MAX_ADDED}, the most at once`, "Remove one from Your additions under the search bars, then add this one. The limit keeps every chart and heatmap readable.");
+    searchNotice(`You have added ${MAX_ADDED}, the most at once`, "Remove one with the × beside its name under the search bars, then add this one. The limit keeps every chart and heatmap readable.");
     return null;
   }
   const key = readableName(result);
@@ -526,23 +530,59 @@ function sparkline(points, previousClose) {
   return svg;
 }
 
-function addedChip(entry) {
-  const remove = makeElement("button", { className: "added-remove", type: "button", "aria-label": `Remove ${entry.key}`, text: "×" });
-  remove.addEventListener("click", () => removeSecurity(entry.key));
-  const state = entry.error ? " (could not load)" : entry.quote ? "" : " (loading)";
-  return makeElement("li", { className: "added-chip" + (entry.quote ? "" : " is-loading") }, [
-    makeElement("span", { className: "swatch", style: `background:${fundColour(entry.key)}` }),
-    makeElement("span", { text: entry.key + state, title: `${entry.name}, ${entry.symbol}` }), remove]);
+// The row under the search bars, on every page: everything in the analysis, each with a remove button, then
+// anything added that is in Watchlist only (companies), and the reset button. Always shown, so removing is always one click.
+const MIN_ANALYSED = 2;   // overlap and correlation need at least two to compare
+function removeFromAnalysis(fund) {
+  if (includedFunds().length <= MIN_ANALYSED) {
+    pageStatus("error", `Keep at least ${MIN_ANALYSED} in the analysis, so there is something to compare. Add another first, then remove ${fund}.`, 6000);
+    return;
+  }
+  if (analysis.watch.has(fund)) { removeSecurity(fund); pageStatus("ready", `${fund} removed from every chart.`, 4000); return; }
+  analysis.excluded.add(fund);
+  shownInSettings.add(fund);   // stays listed in Settings, unticked, so it can be ticked back
+  if (typeof renderSettings === "function") renderSettings();
+  refresh();
+  pageStatus("ready", `${fund} removed from every chart. Tick it in Settings, or reset, to bring it back.`, 5000);
 }
-
+function analysisChip(fund) {
+  const entry = analysis.watch.get(fund);
+  const fullName = entry?.name || (TRACKED_INDEX[fund] ? `${fund}, a ${TRACKED_INDEX[fund]} tracker` : fund);
+  const state = entry?.error ? " (could not load)" : entry && !entry.quote ? " (loading)" : "";
+  const remove = makeElement("button", { className: "added-remove", type: "button", "aria-label": `Remove ${fund}`, title: `Remove ${fund} from the analysis`, text: "×" });
+  remove.addEventListener("click", () => removeFromAnalysis(fund));
+  return makeElement("li", { className: "added-chip" + (entry && !entry.quote ? " is-loading" : "") }, [
+    makeElement("span", { className: "swatch", style: `background:${fundColour(fund)}` }),
+    makeElement("span", { text: fund + state, title: fullName }), remove]);
+}
+function watchOnlyChip(entry) {
+  const remove = makeElement("button", { className: "added-remove", type: "button", "aria-label": `Remove ${entry.key}`, title: `Remove ${entry.key}`, text: "×" });
+  remove.addEventListener("click", () => { removeSecurity(entry.key); pageStatus("ready", `${entry.key} removed.`, 4000); });
+  return makeElement("li", { className: "added-chip watch-only" }, [
+    makeElement("span", { className: "swatch", style: `background:${fundColour(entry.key)}` }),
+    isCompany(entry.key)
+      ? makeElement("span", { text: `${entry.key} (Watchlist and Compare)`, title: `${entry.name}, ${entry.symbol}. Stocks are shown on the Watchlist and Compare pages, not in the fund analysis.` })
+      : makeElement("span", { text: `${entry.key} (left out of the analysis)`, title: `${entry.name}. Tick it in Settings to put it back in every chart, or press × to remove it completely.` }),
+    remove]);
+}
 function renderWatchlist() {
   const box = document.getElementById("watchlist");
-  box.hidden = analysis.watch.size === 0 && !changedFromStart();
-  const reset = makeElement("button", { type: "button", className: "reset-funds", text: "Reset to the starting five" });
+  box.hidden = false;
+  const included = includedFunds();
+  const watchOnly = [...analysis.watch.values()].filter((entry) => !included.includes(entry.key));
+  // A circular arrow before the words, so the button reads as "start again" at a glance.
+  const resetIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  resetIcon.setAttribute("viewBox", "0 0 24 24"); resetIcon.setAttribute("aria-hidden", "true"); resetIcon.setAttribute("class", "reset-icon");
+  resetIcon.innerHTML = '<path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+  const changed = changedFromStart();
+  const reset = makeElement("button", { type: "button", className: "reset-funds",
+    title: changed ? "Remove everything you added and go back to VWRP, CNX1, VUSA, BOND and VFEM" : "Already on the starting five" },
+    [resetIcon, makeElement("span", { text: "Reset to the starting five" })]);
+  reset.disabled = !changed;
   reset.addEventListener("click", resetChoices);
   box.replaceChildren(
-    makeElement("span", { className: "added-label", text: `Your additions, ${analysis.watch.size} of ${MAX_ADDED}` }),
-    makeElement("ul", { className: "added-list" }, [...analysis.watch.values()].map(addedChip)), reset);
+    makeElement("span", { className: "added-label", text: `In your analysis, ${included.length} of ${MAX_ANALYSED}` }),
+    makeElement("ul", { className: "added-list" }, [...included.map(analysisChip), ...watchOnly.map(watchOnlyChip)]), reset);
   if (typeof updateExampleLines === "function") updateExampleLines();
 }
 
@@ -561,14 +601,30 @@ document.getElementById("read-legal")?.addEventListener("click", () => {
   document.querySelector(".foot-legal")?.scrollIntoView({ behavior: motionOK ? "smooth" : "auto", block: "start" });
 });
 
-// The examples line under a search bar goes once you start typing there, or once you have added something of that kind.
+// The examples line stays under each search bar. Examples you have already added drop out of it, and once all of
+// them are in, it says what else you can search for instead.
+const exampleLines = new Map();   // line -> { lead, buttons }, read once from the page
+function exampleAdded(query) {
+  const wanted = query.toLowerCase();
+  const inWatch = [...analysis.watch.values()].some((entry) => [entry.name, entry.key, entry.result?.name].some((name) => (name || "").toLowerCase().includes(wanted)));
+  const ownKey = wanted.split(" ")[0].toUpperCase();   // e.g. "fundsmith equity" -> FUNDSMITH, one of the site's own funds
+  return inWatch || (fundNames().includes(ownKey) && !analysis.excluded.has(ownKey));
+}
 function updateExampleLines() {
   for (const [barName, bar] of Object.entries(SEARCH_BARS)) {
-    const input = document.getElementById(bar.input);
-    const line = input?.closest(".search-field")?.querySelector(".field-examples");
+    const line = document.getElementById(bar.input)?.closest(".search-field")?.querySelector(".field-examples");
     if (!line || line.dataset.offline) continue;
-    const added = [...analysis.watch.values()].some((entry) => (barName === "funds") === /fund|trust/i.test(entry.type || ""));
-    line.hidden = added || !!input.value.trim();
+    if (!exampleLines.has(line)) exampleLines.set(line, { lead: line.firstChild.textContent.replace(/such as\s*$/, "").trim(), buttons: [...line.querySelectorAll("button[data-query]")] });
+    const { lead, buttons } = exampleLines.get(line);
+    const left = buttons.filter((button) => !exampleAdded(button.dataset.query));
+    line.hidden = false;
+    if (!left.length) {
+      line.replaceChildren(barName === "funds" ? "Type any other UK fund's name and press Enter to add it." : "Type any other stock or ETF's name and press Enter to add it.");
+      continue;
+    }
+    const parts = [`${lead} such as `];
+    left.forEach((button, n) => { if (n) parts.push(n === left.length - 1 ? " or " : ", "); parts.push(button); });
+    line.replaceChildren(...parts);
   }
 }
 for (const bar of Object.values(SEARCH_BARS)) document.getElementById(bar.input)?.addEventListener("input", updateExampleLines);
@@ -589,6 +645,7 @@ function saveChoices() {
 }
 async function restoreChoices() {
   let saved = null;
+  renderWatchlist();   // the analysis row is there from the start, even before anything is added
   try { saved = JSON.parse(localStorage.getItem(CHOICES_KEY)); } catch { return; }
   if (!saved || !Array.isArray(saved.added)) return;
   const toAdd = saved.added.filter((result) => result?.symbol && !watchBySymbol(result.symbol)).slice(0, MAX_ADDED);
@@ -602,7 +659,7 @@ async function restoreChoices() {
     renderWatchlist();
     runAnalysis();
   } finally { restoringChoices = false; }
-  if (toAdd.length) pageStatus("ready", "Your additions are back.", 4000);
+  if (toAdd.length) pageStatus("ready", "Your funds, stocks and ETFs from last time are back.", 4000);
   saveChoices();
 }
 function resetChoices() {

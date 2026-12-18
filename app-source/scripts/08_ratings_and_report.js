@@ -84,9 +84,8 @@ function recentAgainst(fund, benchmark) {
 }
 
 function allRatings(settings) {
-  // Funds in the analysis, plus any fund you searched for: a searched fund is rated straight away, even if the analysis is full.
-  const searchedFunds = [...(analysis.watch?.keys() || [])].filter((key) => analysis.fundSettings[key]?.benchmark);
-  const funds = [...new Set([...includedFunds(), ...searchedFunds])].filter((fund) => !isCompany(fund)).map((fund) => rateFund(fund, settings)).filter(Boolean);
+  // Exactly the funds in the analysis, so unticking or removing a fund takes it out of the ratings too.
+  const funds = includedFunds().filter((fund) => !isCompany(fund)).map((fund) => rateFund(fund, settings)).filter(Boolean);
   // The same rating over the last 6 and 3 months, for the period switch on each card.
   for (const rating of funds) rating.periods = [12, 6, 3].map((months) => rateFund(rating.name, settings, months)).filter(Boolean);
   return funds;
