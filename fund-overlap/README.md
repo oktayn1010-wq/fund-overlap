@@ -19,7 +19,7 @@ This is a personal educational project. It is not financial advice, investment r
 
 ## Manager metrics used
 
-Excess return, tracking error, information ratio, t statistic, beta, up and down capture, and fee hurdle (active fee minus the cheapest tracker of the benchmark). The Python version is in `src/performance.py` and the website's version in `app-source/scripts/00_shared_analysis.js`. Both give the same results.
+Excess return, tracking error, information ratio, t statistic, beta, up and down capture, and fee hurdle (active fee minus the lowest cost tracker of the benchmark). The Python version is in `src/performance.py` and the website's version in `app-source/scripts/00_shared_analysis.js`. Both give the same results.
 
 ## Known limits
 
