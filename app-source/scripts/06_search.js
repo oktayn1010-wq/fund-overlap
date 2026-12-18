@@ -182,7 +182,7 @@ async function runSearch(query) {
     highlighted = searchResults.length ? 0 : -1;
     if (searchResults.length) renderResults();
     else if ((found.results || []).length) showResultsMessage(`No ${bar.noun} match "${query}". Try the other search bar.`);
-    else if (usesSavedData()) showResultsMessage(`"${query}" is not among the ${savedList.length} funds, stocks and ETFs saved for this site`);
+    else if (usesSavedData()) showResultsMessage(`"${query}" is not on this site's list of ${savedList.length.toLocaleString("en-GB")}. It covers every S&P 500, FTSE 100 and FTSE 250 company, plus popular UK funds and ETFs. Try the company's full name or ticker.`);
     else showResultsMessage(`Nothing found for "${query}"`);
   } catch (error) {
     showResultsMessage(`Search failed: ${error.message}`);

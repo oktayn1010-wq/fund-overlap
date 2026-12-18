@@ -4660,5 +4660,2603 @@
   "name": "Fidelity Global Dividend Pl W Acc GBP",
   "type": "Fund",
   "exchange": "London"
+ },
+ {
+  "symbol": "AOS",
+  "name": "A. O. Smith",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "A",
+  "name": "Agilent Technologies",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "AKAM",
+  "name": "Akamai Technologies",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ALB",
+  "name": "Albemarle Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ARE",
+  "name": "Alexandria Real Estate Equities",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ALGN",
+  "name": "Align Technology",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ALLE",
+  "name": "Allegion",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "LNT",
+  "name": "Alliant Energy",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "GOOG",
+  "name": "Alphabet Inc. (Class C)",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "AMCR",
+  "name": "Amcor",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "AEE",
+  "name": "Ameren",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "AWK",
+  "name": "American Water Works",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "AMP",
+  "name": "Ameriprise Financial",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "AME",
+  "name": "Ametek",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "APH",
+  "name": "Amphenol",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "APA",
+  "name": "APA Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "APP",
+  "name": "AppLovin",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "APTV",
+  "name": "Aptiv",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ACGL",
+  "name": "Arch Capital Group",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ADM",
+  "name": "Archer Daniels Midland",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ARES",
+  "name": "Ares Management",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "AJG",
+  "name": "Arthur J. Gallagher & Co.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "AIZ",
+  "name": "Assurant",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ATO",
+  "name": "Atmos Energy",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "AVY",
+  "name": "Avery Dennison",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "AXON",
+  "name": "Axon Enterprise",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "BKR",
+  "name": "Baker Hughes",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "BALL",
+  "name": "Ball Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "BAX",
+  "name": "Baxter International",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "BBY",
+  "name": "Best Buy",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "XYZ",
+  "name": "Block, Inc.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "BE",
+  "name": "Bloom Energy",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "BNY",
+  "name": "BNY Mellon",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "BR",
+  "name": "Broadridge Financial Solutions",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "BRO",
+  "name": "Brown & Brown",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "BF-B",
+  "name": "Brown–Forman",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "BG",
+  "name": "Bunge Global",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "BXP",
+  "name": "BXP, Inc.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CHRW",
+  "name": "C.H. Robinson",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CPT",
+  "name": "Camden Property Trust",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CAH",
+  "name": "Cardinal Health",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CARR",
+  "name": "Carrier Global",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CVNA",
+  "name": "Carvana",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CASY",
+  "name": "Casey's",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CBOE",
+  "name": "Cboe Global Markets",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CBRE",
+  "name": "CBRE Group",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CDW",
+  "name": "CDW Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "COR",
+  "name": "Cencora",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CNC",
+  "name": "Centene Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CNP",
+  "name": "CenterPoint Energy",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CF",
+  "name": "CF Industries",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CRL",
+  "name": "Charles River Laboratories",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CHD",
+  "name": "Church & Dwight",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CIEN",
+  "name": "Ciena",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CINF",
+  "name": "Cincinnati Financial",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CFG",
+  "name": "Citizens Financial Group",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CLX",
+  "name": "Clorox",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CMS",
+  "name": "CMS Energy",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CTSH",
+  "name": "Cognizant",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "COHR",
+  "name": "Coherent Corp.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "FIX",
+  "name": "Comfort Systems USA",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ED",
+  "name": "Consolidated Edison",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CEG",
+  "name": "Constellation Energy",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "COO",
+  "name": "Cooper Companies (The)",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CPRT",
+  "name": "Copart",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CPAY",
+  "name": "Corpay",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CSGP",
+  "name": "CoStar Group",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CRH",
+  "name": "CRH plc",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "CMI",
+  "name": "Cummins",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "DRI",
+  "name": "Darden Restaurants",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "DVA",
+  "name": "DaVita",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "DECK",
+  "name": "Deckers Brands",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "DXCM",
+  "name": "Dexcom",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "FANG",
+  "name": "Diamondback Energy",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "DLR",
+  "name": "Digital Realty",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "DOV",
+  "name": "Dover Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "DOW",
+  "name": "Dow Inc.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "DTE",
+  "name": "DTE Energy",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "DD",
+  "name": "DuPont",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ECHO",
+  "name": "EchoStar",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "EIX",
+  "name": "Edison International",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "EME",
+  "name": "Emcor",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ETR",
+  "name": "Entergy",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "EQT",
+  "name": "EQT Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "EFX",
+  "name": "Equifax",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ERIE",
+  "name": "Erie Indemnity",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ESS",
+  "name": "Essex Property Trust",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "EG",
+  "name": "Everest Group",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "EVRG",
+  "name": "Evergy",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "P",
+  "name": "Everpure",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ES",
+  "name": "Eversource Energy",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "EXE",
+  "name": "Expand Energy",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "EXPD",
+  "name": "Expeditors International",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "EXR",
+  "name": "Extra Space Storage",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "FFIV",
+  "name": "F5, Inc.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "FDS",
+  "name": "FactSet",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "FICO",
+  "name": "Fair Isaac",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "FAST",
+  "name": "Fastenal",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "FRT",
+  "name": "Federal Realty Investment Trust",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "FDXF",
+  "name": "FedEx Freight",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "FERG",
+  "name": "Ferguson Enterprises",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "FIS",
+  "name": "Fidelity National Information Services",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "FITB",
+  "name": "Fifth Third Bancorp",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "FE",
+  "name": "FirstEnergy",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "FISV",
+  "name": "Fiserv",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "FLEX",
+  "name": "Flex Ltd.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "FTV",
+  "name": "Fortive",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "FOXA",
+  "name": "Fox Corporation (Class A)",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "FOX",
+  "name": "Fox Corporation (Class B)",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "BEN",
+  "name": "Franklin Resources",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "GRMN",
+  "name": "Garmin",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "IT",
+  "name": "Gartner",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "GEV",
+  "name": "GE Vernova",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "GEN",
+  "name": "Gen Digital",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "GNRC",
+  "name": "Generac",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "GPC",
+  "name": "Genuine Parts Company",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "GL",
+  "name": "Globe Life",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "GDDY",
+  "name": "GoDaddy",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "HIG",
+  "name": "Hartford (The)",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "HAS",
+  "name": "Hasbro",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "DOC",
+  "name": "Healthpeak Properties",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "HSIC",
+  "name": "Henry Schein",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "HONA",
+  "name": "Honeywell Aerospace",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "HRL",
+  "name": "Hormel Foods",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "HST",
+  "name": "Host Hotels & Resorts",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "HWM",
+  "name": "Howmet Aerospace",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "HUBB",
+  "name": "Hubbell Incorporated",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "HBAN",
+  "name": "Huntington Bancshares",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "HII",
+  "name": "Huntington Ingalls Industries",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "IEX",
+  "name": "IDEX Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ILMN",
+  "name": "Illumina, Inc.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "INCY",
+  "name": "Incyte",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "IR",
+  "name": "Ingersoll Rand",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "PODD",
+  "name": "Insulet Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "IBKR",
+  "name": "Interactive Brokers",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "IFF",
+  "name": "International Flavors & Fragrances",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "IP",
+  "name": "International Paper",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "IVZ",
+  "name": "Invesco",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "INVH",
+  "name": "Invitation Homes",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "IQV",
+  "name": "IQVIA",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "IRM",
+  "name": "Iron Mountain",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "JBHT",
+  "name": "J.B. Hunt",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "JBL",
+  "name": "Jabil",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "JKHY",
+  "name": "Jack Henry & Associates",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "J",
+  "name": "Jacobs Solutions",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "KEY",
+  "name": "KeyCorp",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "KIM",
+  "name": "Kimco Realty",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "LH",
+  "name": "Labcorp",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "LVS",
+  "name": "Las Vegas Sands",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "LDOS",
+  "name": "Leidos",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "LII",
+  "name": "Lennox International",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "LYV",
+  "name": "Live Nation Entertainment",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "L",
+  "name": "Loews Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "LITE",
+  "name": "Lumentum",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "LYB",
+  "name": "LyondellBasell",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "MTB",
+  "name": "M&T Bank",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "MRSH",
+  "name": "Marsh McLennan",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "MLM",
+  "name": "Martin Marietta Materials",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "MAS",
+  "name": "Masco",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "MKC",
+  "name": "McCormick & Company",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "MTD",
+  "name": "Mettler Toledo",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "MGM",
+  "name": "MGM Resorts",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "MAA",
+  "name": "Mid-America Apartment Communities",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "MPWR",
+  "name": "Monolithic Power Systems",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "MOS",
+  "name": "Mosaic Company (The)",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "NDAQ",
+  "name": "Nasdaq, Inc.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "NTAP",
+  "name": "NetApp",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "NEM",
+  "name": "Newmont",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "NWSA",
+  "name": "News Corp (Class A)",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "NWS",
+  "name": "News Corp (Class B)",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "NI",
+  "name": "NiSource",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "NDSN",
+  "name": "Nordson Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "NTRS",
+  "name": "Northern Trust",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "NCLH",
+  "name": "Norwegian Cruise Line Holdings",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "NRG",
+  "name": "NRG Energy",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "NVR",
+  "name": "NVR, Inc.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ODFL",
+  "name": "Old Dominion",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "OMC",
+  "name": "Omnicom Group",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "OTIS",
+  "name": "Otis Worldwide",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "PKG",
+  "name": "Packaging Corporation of America",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "PNR",
+  "name": "Pentair",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "PCG",
+  "name": "PG&E Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "PNW",
+  "name": "Pinnacle West Capital",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "PPG",
+  "name": "PPG Industries",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "PPL",
+  "name": "PPL Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "PFG",
+  "name": "Principal Financial Group",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "PRU",
+  "name": "Prudential Financial",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "PTC",
+  "name": "PTC Inc.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "PEG",
+  "name": "Public Service Enterprise Group",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "PHM",
+  "name": "PulteGroup",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "Q",
+  "name": "Qnity Electronics",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "PWR",
+  "name": "Quanta Services",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "DGX",
+  "name": "Quest Diagnostics",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "RL",
+  "name": "Ralph Lauren Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "RJF",
+  "name": "Raymond James Financial",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "RDDT",
+  "name": "Reddit",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "REG",
+  "name": "Regency Centers",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "RF",
+  "name": "Regions Financial Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "RSG",
+  "name": "Republic Services",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "RMD",
+  "name": "ResMed",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "RVTY",
+  "name": "Revvity",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "RKT",
+  "name": "Rocket Companies",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ROK",
+  "name": "Rockwell Automation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ROL",
+  "name": "Rollins, Inc.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "SNDK",
+  "name": "Sandisk",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "SBAC",
+  "name": "SBA Communications",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "SRE",
+  "name": "Sempra",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "SN",
+  "name": "SharkNinja",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "SKYD",
+  "name": "Skydance",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "SWKS",
+  "name": "Skyworks Solutions",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "SJM",
+  "name": "J.M. Smucker Company (The)",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "SW",
+  "name": "Smurfit Westrock",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "SNA",
+  "name": "Snap-on",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "SOLV",
+  "name": "Solventum",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "SWK",
+  "name": "Stanley Black & Decker",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "STT",
+  "name": "State Street Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "STLD",
+  "name": "Steel Dynamics",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "STE",
+  "name": "Steris",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "SYF",
+  "name": "Synchrony Financial",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "TROW",
+  "name": "T. Rowe Price",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "TTWO",
+  "name": "Take-Two Interactive",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "TPR",
+  "name": "Tapestry, Inc.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "TRGP",
+  "name": "Targa Resources",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "TEL",
+  "name": "TE Connectivity",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "TDY",
+  "name": "Teledyne Technologies",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "TER",
+  "name": "Teradyne",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "TPL",
+  "name": "Texas Pacific Land Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "TXT",
+  "name": "Textron",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "TKO",
+  "name": "TKO Group Holdings",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "TSCO",
+  "name": "Tractor Supply",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "TDG",
+  "name": "TransDigm Group",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "TRMB",
+  "name": "Trimble Inc.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "TYL",
+  "name": "Tyler Technologies",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "TSN",
+  "name": "Tyson Foods",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "UDR",
+  "name": "UDR, Inc.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ULTA",
+  "name": "Ulta Beauty",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "URI",
+  "name": "United Rentals",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "UHS",
+  "name": "Universal Health Services",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "VEEV",
+  "name": "Veeva Systems",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "VTR",
+  "name": "Ventas",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "VLTO",
+  "name": "Veralto",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "VRSN",
+  "name": "Verisign",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "VRSK",
+  "name": "Verisk Analytics",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "VRT",
+  "name": "Vertiv",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "VTRS",
+  "name": "Viatris",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "VICI",
+  "name": "Vici Properties",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "VST",
+  "name": "Vistra Corp.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "VMRK",
+  "name": "Vivmark Residential",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "VMC",
+  "name": "Vulcan Materials Company",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "VYLR",
+  "name": "Vylor",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "WRB",
+  "name": "W. R. Berkley Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "GWW",
+  "name": "W. W. Grainger",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "WAB",
+  "name": "Wabtec",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "WAT",
+  "name": "Waters Corporation",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "WEC",
+  "name": "WEC Energy Group",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "WST",
+  "name": "West Pharmaceutical Services",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "WY",
+  "name": "Weyerhaeuser",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "WSM",
+  "name": "Williams-Sonoma, Inc.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "WMB",
+  "name": "Williams Companies",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "WTW",
+  "name": "Willis Towers Watson",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "WYNN",
+  "name": "Wynn Resorts",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "XYL",
+  "name": "Xylem Inc.",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ZBRA",
+  "name": "Zebra Technologies",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "ZBH",
+  "name": "Zimmer Biomet",
+  "type": "Equity",
+  "exchange": "United States"
+ },
+ {
+  "symbol": "BTRW.L",
+  "name": "Barratt Redrow",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "CCEP.L",
+  "name": "Coca-Cola Europacific Partners",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "INVP.L",
+  "name": "Investec",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BGEO.L",
+  "name": "Lion Finance Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "MTLN.L",
+  "name": "Metlen Energy & Metals",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SDLF.L",
+  "name": "Standard Life",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "3IN.L",
+  "name": "3i Infrastructure",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "FOUR.L",
+  "name": "4imprint",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "AAS.L",
+  "name": "Aberdeen Asia Focus",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "AEP.L",
+  "name": "AEP Plantations",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ALFA.L",
+  "name": "Alfa Financial Software",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "AMRQ.L",
+  "name": "Amaroq",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "APN.L",
+  "name": "Applied Nutrition",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ASHM.L",
+  "name": "Ashmore Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "AIE.L",
+  "name": "Ashoka India Equity Investment Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ASC.L",
+  "name": "ASOS",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ATYM.L",
+  "name": "Atalaya Mining",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ATG.L",
+  "name": "Auction Technology Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "AVON.L",
+  "name": "Avon Technologies",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "USA.L",
+  "name": "Baillie Gifford US Growth Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BCG.L",
+  "name": "Baltic Classifieds",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BHMG.L",
+  "name": "BH Macro",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BPCR.L",
+  "name": "Biopharma Credit",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BMY.L",
+  "name": "Bloomsbury Publishing",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BOY.L",
+  "name": "Bodycote",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BREE.L",
+  "name": "Breedon Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BPT.L",
+  "name": "Bridgepoint Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BYIT.L",
+  "name": "Bytes Technology Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "CWR.L",
+  "name": "Ceres Power",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "CSN.L",
+  "name": "Chesnara",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "CBG.L",
+  "name": "Close Brothers Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "COA.L",
+  "name": "Coats Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "CORD.L",
+  "name": "Cordiant Digital Infrastructure",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "COST.L",
+  "name": "Costain Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "CWK.L",
+  "name": "Cranswick",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "CURY.L",
+  "name": "Currys",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "CVSG.L",
+  "name": "CVS Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "DSCV.L",
+  "name": "discoverIE",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "DOCS.L",
+  "name": "Dr. Martens",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "DNLM.L",
+  "name": "Dunelm Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ELM.L",
+  "name": "Elementis",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ENQ.L",
+  "name": "EnQuest",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ESCT.L",
+  "name": "European Smaller Companies Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "EWG.L",
+  "name": "Eurowag",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "FCSS.L",
+  "name": "Fidelity China Special Situations",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "FEML.L",
+  "name": "Fidelity Emerging Markets",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "FEV.L",
+  "name": "Fidelity European Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "FSV.L",
+  "name": "Fidelity Special Values",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "FGEN.L",
+  "name": "Foresight Environmental Infrastructure",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "FSG.L",
+  "name": "Foresight Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "FCH.L",
+  "name": "Funding Circle",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "GFRD.L",
+  "name": "Galliford Try",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "GAMA.L",
+  "name": "Gamma Communications",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "GCP.L",
+  "name": "GCP Infrastructure Investments",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "GEN.L",
+  "name": "Genuit Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "DATA.L",
+  "name": "GlobalData",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "GSCT.L",
+  "name": "Global Smaller Companies Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "GDWN.L",
+  "name": "Goodwin",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "GRI.L",
+  "name": "Grainger",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "GPE.L",
+  "name": "Great Portland Estates",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "GNC.L",
+  "name": "Greencore",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "HFD.L",
+  "name": "Halfords",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "HMSO.L",
+  "name": "Hammerson",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "HANA.L",
+  "name": "Hansa Investment Company",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "HTWS.L",
+  "name": "Helios Towers",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "HSL.L",
+  "name": "Henderson Smaller Companies Investment Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "HRI.L",
+  "name": "Herald Investment Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "HGT.L",
+  "name": "Hg Capital Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "HILS.L",
+  "name": "Hill & Smith",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "HFG.L",
+  "name": "Hilton Food Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BOWL.L",
+  "name": "Hollywood Bowl Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ICGT.L",
+  "name": "ICG Enterprise Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "IHP.L",
+  "name": "IntegraFin Holdings",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "IAD.L",
+  "name": "Invesco Asia Dragon Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "IGET.L",
+  "name": "Invesco Global Equity Income Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "IPO.L",
+  "name": "IP Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "JMAT.L",
+  "name": "Johnson Matthey",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "JSG.L",
+  "name": "Johnson Service Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "JCH.L",
+  "name": "JPMorgan Claverhouse Investment Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "JEMI.L",
+  "name": "JPMorgan Emerging Markets Dividend Income",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "JMGI.L",
+  "name": "JPMorgan Emerging Markets Growth & Income",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "JEDT.L",
+  "name": "JPMorgan European Discovery",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "JEGI.L",
+  "name": "JPMorgan European Growth & Income",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "JUP.L",
+  "name": "Jupiter Fund Management",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "KNOS.L",
+  "name": "Kainos",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "KLR.L",
+  "name": "Keller Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "LRE.L",
+  "name": "Lancashire Holdings",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "LWDB.L",
+  "name": "Law Debenture",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "EMG.L",
+  "name": "Man Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "MEGP.L",
+  "name": "ME Group International",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "MRC.L",
+  "name": "Mercantile Investment Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "MNO.L",
+  "name": "Meridian Mining",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "MTRO.L",
+  "name": "Metro Bank",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "GROW.L",
+  "name": "Molten Ventures",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "MONY.L",
+  "name": "MONY Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "MOON.L",
+  "name": "Moonpig",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "MGAM.L",
+  "name": "Morgan Advanced Materials",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "MUT.L",
+  "name": "Murray Income Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "NCC.L",
+  "name": "NCC Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "NBPE.L",
+  "name": "Neuberger Private Equity Partners",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "N91.L",
+  "name": "Ninety One",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "NAIT.L",
+  "name": "North American Income Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "NAS.L",
+  "name": "North Atlantic Smaller Companies Investment Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "OCI.L",
+  "name": "Oakley Capital Investments",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "OXB.L",
+  "name": "Oxford Biomedica",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "OXIG.L",
+  "name": "Oxford Instruments",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ONT.L",
+  "name": "Oxford Nanopore Technologies",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "PHI.L",
+  "name": "Pacific Horizon Investment Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "PAF.L",
+  "name": "Pan African Resources",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "PINT.L",
+  "name": "Pantheon Infrastructure",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "PEY.L",
+  "name": "Partners Group Private Equity",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "PPET.L",
+  "name": "Patria Private Equity Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "PNN.L",
+  "name": "Pennon Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "PETS.L",
+  "name": "Pets at Home",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "PTEC.L",
+  "name": "Playtech",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "PCGH.L",
+  "name": "Polar Capital Global Healthcare Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "POLN.L",
+  "name": "Pollen Street Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "PPH.L",
+  "name": "PPHE Hotel Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "PHP.L",
+  "name": "Primary Health Properties",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "PRN.L",
+  "name": "Princes Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "QLT.L",
+  "name": "Quilter",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "RNK.L",
+  "name": "Rank Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "RPI.L",
+  "name": "Raspberry Pi Holdings",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "RAT.L",
+  "name": "Rathbones",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "RHIM.L",
+  "name": "RHI Magnesita",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ROSE.L",
+  "name": "Rosebank Industries",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ROR.L",
+  "name": "Rotork",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "RS1.L",
+  "name": "RS Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "RTW.L",
+  "name": "RTW Biotech Opportunities",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SAGA.L",
+  "name": "Saga",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SVS.L",
+  "name": "Savills",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "MNTN.L",
+  "name": "Schiehallion Fund",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ATR.L",
+  "name": "Schroder Asian Total Return Investment Company",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SDP.L",
+  "name": "Schroder AsiaPacific Fund",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SOI.L",
+  "name": "Schroder Oriental Income Fund",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SAIN.L",
+  "name": "Scottish American Investment Company",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SEIT.L",
+  "name": "SDCL Efficiency Income Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SSIT.L",
+  "name": "Seraphim Space Investment Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SHAW.L",
+  "name": "Shawbrook Bank",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SRE.L",
+  "name": "Sirius Real Estate",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SCT.L",
+  "name": "Softcat",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SSPG.L",
+  "name": "SSP Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SUPR.L",
+  "name": "Supermarket Income REIT",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SYNC.L",
+  "name": "Syncona",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "THRL.L",
+  "name": "Target Healthcare REIT",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "TBCG.L",
+  "name": "TBC Bank",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "TEP.L",
+  "name": "Telecom Plus",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "TMPL.L",
+  "name": "Temple Bar Investment Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "THG.L",
+  "name": "THG",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "TCAP.L",
+  "name": "TP ICAP",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "TRY.L",
+  "name": "TR Property Investment Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "TRST.L",
+  "name": "Trustpilot",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "TFIF.L",
+  "name": "Twentyfour Income Fund",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "UEM.L",
+  "name": "Utilico Emerging Markets",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "VSVS.L",
+  "name": "Vesuvius",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "VCT.L",
+  "name": "Victrex",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "VEIL.L",
+  "name": "Vietnam Enterprise Investments",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "VOF.L",
+  "name": "VinaCapital Vietnam Opportunity Fund",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "VLX.L",
+  "name": "Volex",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "FAN.L",
+  "name": "Volution Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "JDW.L",
+  "name": "Wetherspoons",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SMWH.L",
+  "name": "WHSmith",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "WIX.L",
+  "name": "Wickes",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "WKP.L",
+  "name": "Workspace Group",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "WWH.L",
+  "name": "Worldwide Healthcare Trust",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "XPP.L",
+  "name": "XP Power",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "XPS.L",
+  "name": "XPS Pensions",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "YNGA.L",
+  "name": "Young's",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ZIG.L",
+  "name": "Zigup",
+  "type": "Equity",
+  "exchange": "London"
  }
 ]
