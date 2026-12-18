@@ -10,11 +10,20 @@ function chartWidth() {
   return Math.round(Math.min(1400, Math.max(320, usable)));
 }
 
-function compactPounds(value) {
+function compactPounds(value, extraDigits = 0) {
   const size = Math.abs(value);
-  if (size >= 1e6) return `£${+(value / 1e6).toFixed(size >= 1e7 ? 0 : 1)}m`;
-  if (size >= 1000) return `£${+(value / 1000).toFixed(size >= 10000 ? 0 : 1)}k`;
+  if (size >= 1e6) return `£${+(value / 1e6).toFixed((size >= 1e7 ? 0 : 1) + extraDigits)}m`;
+  if (size >= 1000) return `£${+(value / 1000).toFixed((size >= 10000 ? 0 : 1) + extraDigits)}k`;
   return `£${Math.round(value)}`;
+}
+
+// Axis labels: add decimals until every tick reads differently (a 3 month chart can span £9.8k to £10.2k).
+function axisLabels(ticks) {
+  for (let extra = 0; extra <= 2; extra += 1) {
+    const labels = ticks.map((tick) => compactPounds(tick, extra));
+    if (new Set(labels).size === labels.length) return labels;
+  }
+  return ticks.map((tick) => compactPounds(tick, 2));
 }
 
 // Round-number ticks that always reach past the lowest and highest value, so nothing is cut off.
@@ -52,10 +61,11 @@ function growthChart(box, months, lines, { baseline = null, format = pounds } = 
     parent.append(node);
     return node;
   };
-  for (const tick of ticks) {
+  const tickText = axisLabels(ticks);
+  ticks.forEach((tick, i) => {
     add("line", { x1: left, x2: width - right, y1: y(tick), y2: y(tick), class: "grid" });
-    add("text", { x: left - 12, y: y(tick) + 5, "text-anchor": "end" }, compactPounds(tick));
-  }
+    add("text", { x: left - 12, y: y(tick) + 5, "text-anchor": "end" }, tickText[i]);
+  });
   if (baseline !== null) add("line", { x1: left, x2: width - right, y1: y(baseline), y2: y(baseline), class: "baseline" });
   const labelCount = narrow ? 3 : 6;
   const picks = [...new Set(Array.from({ length: labelCount }, (_, labelIndex) => Math.round((labelIndex / (labelCount - 1)) * (months.length - 1))))];
@@ -151,7 +161,7 @@ function rebased(keys, months) {
 
 function rangePills(box, current, onPick) {
   box.replaceChildren(...RANGES.map(([label]) => {
-    const pill = makeElement("button", { type: "button", text: label === "Max" ? "All" : label.replace("Y", " yr"), "aria-pressed": String(label === current) });
+    const pill = makeElement("button", { type: "button", text: rangeName(label), "aria-pressed": String(label === current) });
     pill.addEventListener("click", () => onPick(label));
     return pill;
   }));
@@ -293,8 +303,8 @@ function keyFigures(item) {
   const fee = analysis.fundSettings[item.key]?.ocf || factors?.fund?.fee || null;
   if (factors?.kind === "company") return [["Revenue", money(factors.basic.revenue_gbp_m)], ["Market cap", money(factors.basic.market_cap_gbp_m)]];
   const feeRow = ["Yearly fee", fee ? percent(fee, 2) : "N/A, not published by Yahoo"];
-  if (factors?.kind === "fund") return [["Fund size", money(factors.fund.assets_gbp_m)], ["3 year return", signedPercent(horizonReturn(item.key, 36))], feeRow];
-  return [["1 year return", signedPercent(horizonReturn(item.key, 12))], ["3 year return", signedPercent(horizonReturn(item.key, 36))], feeRow];
+  if (factors?.kind === "fund") return [["Fund size", money(factors.fund.assets_gbp_m)], ["6 month return", signedPercent(horizonReturn(item.key, 6))], ["3 year return", signedPercent(horizonReturn(item.key, 36))], feeRow];
+  return [["6 month return", signedPercent(horizonReturn(item.key, 6))], ["1 year return", signedPercent(horizonReturn(item.key, 12))], ["3 year return", signedPercent(horizonReturn(item.key, 36))], feeRow];
 }
 
 function chipRow(box, items, chosen, other, onPick) {
@@ -354,6 +364,8 @@ function renderCompare() {
   const riskA = riskFigures(itemA.key, 36), riskB = riskFigures(itemB.key, 36);
   // Higher is better for returns and return per risk; lower for swings; a smaller fall is better.
   const rows = [
+    ["3 month return", horizonReturn(itemA.key, 3), horizonReturn(itemB.key, 3), signedPercent, 1],
+    ["6 month return", horizonReturn(itemA.key, 6), horizonReturn(itemB.key, 6), signedPercent, 1],
     ["1 year return", horizonReturn(itemA.key, 12), horizonReturn(itemB.key, 12), signedPercent, 1],
     ["3 year return", horizonReturn(itemA.key, 36), horizonReturn(itemB.key, 36), signedPercent, 1],
     ["5 year return", horizonReturn(itemA.key, 60), horizonReturn(itemB.key, 60), signedPercent, 1],
@@ -388,7 +400,7 @@ function renderCompare() {
       makeElement("p", {}, [makeElement("strong", { text: together ? ratio(together.value) : "–" }), makeElement("span", { text: `Correlation of monthly returns. ${verdict}` })]),
       makeElement("p", {}, [makeElement("strong", { text: shared === null ? "–" : percent(shared, 0) }), makeElement("span", { text: shared === null ? "Overlap: needs holdings for both." : "Overlap, from each fund's top 10 holdings." })]),
     ]),
-    makeElement("p", { className: "table-intro", text: "Better figure marked in each row. Total returns in pounds, dividends reinvested." }),
+    makeElement("p", { className: "table-intro", text: "Marked in each row: the higher return, the lower volatility and the smaller fall. Total returns in pounds, dividends reinvested." }),
     makeElement("div", { className: "table-wrap" }, table));
 }
 
@@ -416,7 +428,7 @@ const GLOSSARY = [
   ["Excess return", "How far ahead of, or behind, the benchmark a fund was each year.", "Average of (fund return − benchmark return), annualised."],
   ["Tracking error", "How far a fund strays from its benchmark from year to year.", "Standard deviation of the excess returns, annualised."],
   ["t statistic", "Whether a fund's lead is steady enough to trust rather than luck.", "Excess return ÷ tracking error × √years. 2 or more is significant."],
-  ["Information ratio", "Extra return for each 1% a manager strays from the benchmark. Higher is better.", "Excess return ÷ tracking error, both annualised. 0.5 or more is good; above 1 is rare."],
+  ["Information ratio", "Extra return for each 1% a manager strays from the benchmark.", "Excess return ÷ tracking error, both annualised. Above 0.5 is uncommon and above 1 is rare."],
   ["Beta", "How strongly a fund follows its benchmark's moves.", "Covariance of fund and benchmark monthly returns ÷ variance of the benchmark's monthly returns."],
   ["Up and down capture", "How much of the benchmark's good months a fund kept, and how much of its bad months it took.", "Average fund return ÷ average benchmark return, over months when the benchmark rose (up) or fell (down)."],
   ["Fee hurdle", "The extra return an active fund needs just to match a low cost tracker of the same market.", "Active fund's ongoing charge − ongoing charge of the cheapest tracker of its benchmark."],

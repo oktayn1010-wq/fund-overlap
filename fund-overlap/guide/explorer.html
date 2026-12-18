@@ -3840,6 +3840,53 @@ html body .app table.heat tr:first-child th { padding:0 2px 4px !important; }
   html body .app table.heat tr > th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
   html body .app .table-wrap[data-scrolls]::before { content: "Swipe sideways to see every fund"; display: block; position: sticky; left: 0; margin:0 0 8px; font-size:12px;line-height:16px; line-height: 20px; color: var(--muted, #A9B4CC); }
 }
+
+/* Top bar: slides up out of view while scrolling down, back down when scrolling up */
+html body .topnav { transition: transform 260ms ease, opacity 200ms ease; will-change: transform; }
+html body .topnav.topnav-away { transform: translateY(calc(-100% - 16px)); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { html body .topnav { transition: none; } }
+
+/* Growth bars in the fund ratings: long names wrap onto a second line instead of running under the bar */
+html body .app .growth-bar { grid-template-columns: 184px minmax(0, 1fr) 104px; }
+html body .app .growth-name { white-space: normal; min-width: 0; }
+html body .app .growth-label { min-width: 0; line-height: 20px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* The rated fund's own row: a faint tint, like a selected row elsewhere, with no outline or underline */
+html body .app .growth-bar.is-fund { background: rgba(110, 168, 255, 0.07) !important; border: 0 !important; box-shadow: none !important; outline: 0 !important; }
+html body .app .growth-bar.is-fund strong, html body .app .growth-bar.is-fund .growth-name { color: var(--paper); text-decoration: none; }
+@media (max-width: 760px) { html body .app .growth-bar { grid-template-columns: 120px minmax(0, 1fr) 84px; } }
+
+/* Anything marked hidden stays hidden, whatever display a later rule gives it (the empty chart tooltip showed as a blue bar) */
+html body [hidden] { display: none !important; }
+
+/* Recent periods in each fund rating card: a compact table under the verdict */
+html body .recent-verdicts { margin-top:16px; display: flex; flex-direction: column; gap:8px; }
+html body .recent-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size:14px;line-height:20px; }
+html body .recent-table th, html body .recent-table td { padding:8px 8px; text-align: right; border-bottom: 1px solid rgba(148, 163, 184, 0.16); color: var(--paper); white-space: nowrap; }
+html body .recent-table thead th { font-weight: 600; color: var(--muted); font-size:12px;line-height:16px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+html body .recent-table th:first-child, html body .recent-table td:first-child { text-align: left; padding-left:0; }
+html body .recent-table tbody th { font-weight: 600; }
+html body .recent-table td:last-child, html body .recent-table th:last-child { padding-right:0; }
+html body .recent-table td.up { color: #4ade80; font-weight: 700; }
+html body .recent-table td.down { color: #f87171; font-weight: 700; }
+html body .recent-table .rating { font-size:12px;line-height:16px; padding:2px 8px; }
+html body .recent-note { margin:0; font-size:12px;line-height:16px; line-height: 20px; color: var(--muted); }
+@media (max-width: 760px) {
+  html body .recent-table { font-size:12px;line-height:16px; }
+  html body .recent-table th, html body .recent-table td { padding:8px 4px; }
+}
+
+/* Period switch on each fund rating card */
+html body .rating-card .rc-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap:16px; }
+html body .rating-card .rc-period { flex: none; }
+@media (max-width: 760px) { html body .rating-card .rc-period { width: 100%; } }
+
+/* Reset to the starting funds: a clear secondary button in line with the added chips */
+html body .app .watchlist { align-items: center; }
+html body .app .watchlist .reset-funds { margin:0 0 0 4px; padding:4px 12px; font: inherit; font-size: 14px !important; font-weight: 600; line-height: 20px;
+  color: #dbe6ff; background: rgba(121, 161, 230, 0.12); border: 1px solid rgba(121, 161, 230, 0.5) !important; border-radius:9999px; cursor: pointer; }
+html body .app .watchlist .reset-funds:hover { background: rgba(121, 161, 230, 0.22); color: #fff; }
+html body .app .watchlist .reset-funds:focus-visible { outline: 2px solid #79a1e6; outline-offset: 2px; }
+html body .rating-card .rc-note { display: block; margin-top:4px; color: var(--muted); }
 </style>
 
 <script>document.documentElement.dataset.theme = "dark";</script>
@@ -3874,7 +3921,7 @@ html body .app table.heat tr:first-child th { padding:0 2px 4px !important; }
     <section class="view" id="view-overview" data-view="overview" aria-labelledby="overview-title">
       <div class="intro hero-centre" id="overview">
         <h1 id="overview-title" class="hero-title">See what your funds really hold</h1>
-        <p class="lede">Search any company or fund to see what it owns, how it moves and how much it overlaps with the rest of your money. Five low cost index trackers to start: world, US, Nasdaq, emerging markets and UK gilts. Add any fund or ETF you hold. An active fund is compared with a low cost tracker of the same market, to see whether its manager earned the higher fee.</p>
+        <p class="lede">Search a fund, stock or ETF to see what it owns, how it moves and how much it overlaps with the rest of your money. Five low cost index trackers to start: world, US, Nasdaq, emerging markets and UK gilts. Add up to five more to compare. An active fund is compared with a low cost tracker of the same market, to see whether its manager earned the higher fee.</p>
         <div class="hero-search-slot" id="hero-search-slot">
           <div class="search-hero search-pair">
             <div class="search-field">
@@ -3885,7 +3932,7 @@ html body .app table.heat tr:first-child th { padding:0 2px 4px !important; }
                        role="combobox" aria-expanded="false" aria-controls="fund-search-results" aria-autocomplete="list">
                 <ul class="search-results" id="fund-search-results" role="listbox" hidden></ul>
               </div>
-              <p class="field-examples">Any UK fund, such as <button type="button" data-bar="funds" data-query="Fundsmith Equity">Fundsmith</button>, <button type="button" data-bar="funds" data-query="Fidelity Index World">Fidelity World</button> or <button type="button" data-bar="funds" data-query="Baillie Gifford American">Baillie Gifford American</button></p>
+              <p class="field-examples">UK funds, such as <button type="button" data-bar="funds" data-query="Fundsmith Equity">Fundsmith</button>, <button type="button" data-bar="funds" data-query="Fidelity Index World">Fidelity World</button> or <button type="button" data-bar="funds" data-query="Baillie Gifford American">Baillie Gifford American</button></p>
             </div>
             <div class="search-field">
               <label class="search-field-label" for="security-search">Stocks and ETFs</label>
@@ -3895,7 +3942,7 @@ html body .app table.heat tr:first-child th { padding:0 2px 4px !important; }
                        role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
                 <ul class="search-results" id="search-results" role="listbox" hidden></ul>
               </div>
-              <p class="field-examples">Any stock or ETF, such as <button type="button" data-bar="shares" data-query="Apple">Apple</button>, <button type="button" data-bar="shares" data-query="Shell">Shell</button> or <button type="button" data-bar="shares" data-query="iShares Core MSCI World">iShares MSCI World</button></p>
+              <p class="field-examples">Stocks and ETFs worldwide, such as <button type="button" data-bar="shares" data-query="Apple">Apple</button>, <button type="button" data-bar="shares" data-query="Shell">Shell</button> or <button type="button" data-bar="shares" data-query="iShares Core MSCI World">iShares MSCI World</button></p>
             </div>
             <div class="search-status" id="search-status" role="status" aria-live="polite" hidden></div>
           </div>
@@ -3994,7 +4041,7 @@ html body .app table.heat tr:first-child th { padding:0 2px 4px !important; }
         <div class="pick-row compare-add">
           <label class="pick-label" for="compare-search">Against</label>
           <div class="compare-search">
-            <input type="search" id="compare-search" placeholder="Search an ETF or fund, for example iShares Core MSCI World" autocomplete="off"
+            <input type="search" id="compare-search" placeholder="Search a fund, stock or ETF" autocomplete="off"
                    role="combobox" aria-expanded="false" aria-controls="compare-results" aria-autocomplete="list">
             <ul class="compare-results" id="compare-results" role="listbox" hidden></ul>
             <p class="compare-search-note" id="compare-search-note">Pick one and it becomes the second choice above.</p>
@@ -4602,7 +4649,7 @@ function ensureSettings() {
   for (const fund of fundNames()) {
     if (!analysis.fundSettings[fund]) {
       const guessedBenchmark = analysis.prices[`${fund}_BENCHMARK`] ? `${fund}_BENCHMARK` : "";
-      analysis.fundSettings[fund] = { ocf: 0, expected: 0.05, benchmark: guessedBenchmark };
+      analysis.fundSettings[fund] = { ocf: 0, expected: 0.055, benchmark: guessedBenchmark };
     }
   }
   for (const name of PORTFOLIO_NAMES) analysis.portfolios[name] = analysis.portfolios[name] || {};
@@ -4953,10 +5000,10 @@ function reportExposure() {
 
   return finding({
     ...meta,
-    headline: [`Splitting money equally across all ${funds.length} funds puts `, [percent(portfolioTop, 0)], " into just 10 companies, ",
+    headline: [`Splitting money equally across all ${funds.length} (${describeMix(funds)}) puts `, [percent(portfolioTop, 0)], " into just 10 companies, ",
       moreConcentrated ? "more than " : "less than ", "the ", [percent(marketTop, 0)], ` in ${marketFund} on its own.`,
       moreConcentrated ? " More funds made the portfolio less diversified, not more." : ""],
-    figure: [makeElement("h3", { text: `Top 10 companies across all ${funds.length} funds` }), barList(top, top[0][1]),
+    figure: [makeElement("h3", { text: `Top 10 companies across all ${funds.length}: ${describeMix(funds)}` }), barList(top, top[0][1]),
       exposureComparison(funds, sectors, countries, marketFund),
       covered < 0.995 ? makeElement("p", { className: "muted", text: `${percent(1 - covered)} of the money isn't covered by the holdings files (only each fund's 10 largest holdings are listed).` }) : null,
     ].filter(Boolean),
@@ -5074,7 +5121,7 @@ function reportSkill(settings) {
     excessSeries.push({ name: fund, values: stats.excess, months: months.slice(settings.window - 1) });
   }
   if (!rows.length) return notEnough(meta.id, meta.section, meta.title, `Not enough shared months (needs more than ${settings.window}).`);
-  const skilled = rows.filter((row) => row.tStat > 2).map((row) => row.fund);
+  const skilled = rows.filter((row) => row.tStat >= 2).map((row) => row.fund);
   const beat = rows.filter((row) => row.averageActiveReturn > 0).map((row) => row.fund);
   const longest = excessSeries.reduce((seriesA, seriesB) => (seriesA.months.length >= seriesB.months.length ? seriesA : seriesB));
   const listNames = (names) => names.length ? names.join(" and ") : "none";
@@ -5119,8 +5166,8 @@ function reportRisk() {
   analysis.kpi.avgCorrelation = averageCorrelation;
   return finding({
     ...meta,
-    headline: [`${rows[0].fund} is your calmest fund (`, [percent(rows[0].volatility, 0)], ` volatility) and ${rows.at(-1).fund} the bumpiest (`, [percent(rows.at(-1).volatility, 0)],
-      `). Your share funds have an average correlation of `, [fixed(averageCorrelation)],
+    headline: [`Over ${Math.round(months.length / 12)} years, ${withKind(rows[0].fund)} was the calmest (`, [percent(rows[0].volatility, 0)], ` volatility) and ${withKind(rows.at(-1).fund)} the bumpiest (`, [percent(rows.at(-1).volatility, 0)],
+      `). The share funds, stocks and ETFs (everything except the gilt fund) have an average correlation of `, [fixed(averageCorrelation)],
       averageCorrelation >= 0.6 ? ", so in a bad month they tend to fall together."
         : averageCorrelation >= 0.3 ? ", so they only partly move together."
         : ", so they mostly move independently, which helps spread risk."],
@@ -5388,7 +5435,7 @@ function simulateFund(fund, settings) {
   const horizon = 120;
   const [values] = simulatePortfolios([returns[fund]], means, [[1]], horizon, settings.sims, settings.start, settings.seed);
   const bands = projectionPercentiles(values, settings.sims, horizon);
-  return { fund, bands, p5: bands[0].at(-1), p50: bands[2].at(-1), p95: bands[4].at(-1), expected: analysis.fundSettings[fund]?.expected ?? 0.05 };
+  return { fund, bands, p5: bands[0].at(-1), p50: bands[2].at(-1), p95: bands[4].at(-1), expected: analysis.fundSettings[fund]?.expected ?? 0.055 };
 }
 
 reportMonteCarlo = function (settings) {
@@ -5683,8 +5730,8 @@ reportOverlapVsCorrelation = function () {
 (function heatmapReadout() {
   const meaning = (section, value) => {
     const number = parseFloat(String(value).replace("−", "-"));
-    if (section === "finding-overlap") return `${value} of their money is in the same companies${number >= 30 ? ", high" : number >= 10 ? ", moderate" : ", low"}.`;
-    return `correlation ${value}: ${number >= 0.9 ? "they move almost in step" : number >= 0.7 ? "they move closely together" : number >= 0.4 ? "they partly move together" : "they move largely independently"}.`;
+    if (section === "finding-overlap") return `${value} of their 10 largest holdings are the same companies. ${number >= 30 ? "High overlap (30% or more)." : number >= 10 ? "Moderate overlap (10% to 30%)." : "Low overlap (under 10%)."}`;
+    return `their monthly returns have a correlation of ${value}. ${number >= 0.9 ? "Very high (0.9 or more): they rose and fell almost in step." : number >= 0.7 ? "High (0.7 to 0.9): they usually moved the same way." : number >= 0.4 ? "Moderate (0.4 to 0.7): they partly moved together." : "Low (under 0.4): they often moved differently."}`;
   };
   const readoutFor = (wrap) => {
     let box = wrap.previousElementSibling;
@@ -5705,7 +5752,7 @@ reportOverlapVsCorrelation = function () {
     const wrap = table.closest(".table-wrap") || table;
     const section = table.closest(".finding")?.id || "";
     readoutFor(wrap).textContent = rowName === colName ? `${rowName} with itself, always 1.00, so it is left plain.`
-      : `${rowName} and ${colName}: ${meaning(section, cell.textContent.trim())}`;
+      : `${withKind(rowName)} and ${withKind(colName)}: ${meaning(section, cell.textContent.trim())}`;
   });
   document.addEventListener("pointerout", (event) => {
     const table = event.target.closest?.("table.heat");
@@ -5719,8 +5766,7 @@ reportOverlapVsCorrelation = function () {
 /* Start-up: the fund settings panel, the overview figures and the first run of the analysis. */
 
 analysis.excluded = new Set();
-// The analysis starts with four funds. The others, and anything searched, can be ticked in Settings.
-// The site starts with trackers only; the two active funds stay one tick away in Settings.
+// The analysis starts with the five trackers. The two active funds, and anything searched, can be ticked in Settings.
 const STARTING_OFF = ["FUNDSMITH", "SMT"];
 const MAX_ANALYSED = 10;   // 10 funds make 45 pairs, the most the heatmaps and tables stay readable with
 function analysedCount() { return includedFunds().length; }
@@ -5754,7 +5800,7 @@ function renderFundControls() {
       if (include.checked && analysedCount() >= MAX_ANALYSED) {
         include.checked = false;
         const note = document.getElementById("fund-add-note");
-        if (note) { note.textContent = `The analysis takes up to ${MAX_ANALYSED} funds. Untick one first.`; note.dataset.state = "error"; }
+        if (note) { note.textContent = `The analysis takes up to ${MAX_ANALYSED} funds, stocks and ETFs. Untick one first.`; note.dataset.state = "error"; }
         return;
       }
       if (include.checked) analysis.excluded.delete(fund); else analysis.excluded.add(fund);
@@ -5914,6 +5960,8 @@ function refresh() {
   document.body.classList.add("busy");
   clearTimeout(refreshTimer);
   refreshTimer = setTimeout(runAnalysis, 220);
+  if (typeof saveChoices === "function") saveChoices();
+  if (typeof renderWatchlist === "function") renderWatchlist();
 }
 
 // The Fidelity fund was dropped from the project, so the example data leaves it out too.
@@ -5972,12 +6020,12 @@ document.getElementById("toggle-controls").addEventListener("click", (event) => 
     close(); input.value = "";
     const existing = watchBySymbol(result.symbol)?.key;
     if (existing && includedFunds().includes(existing)) { say(`${existing} is already in the analysis.`, "ready"); return; }
-    if (analysedCount() >= MAX_ANALYSED) { say(`The analysis takes up to ${MAX_ANALYSED} funds. Untick one below first.`, "error"); return; }
+    if (analysedCount() >= MAX_ANALYSED) { say(`The analysis takes up to ${MAX_ANALYSED} funds, stocks and ETFs. Untick one below first.`, "error"); return; }
     if (!existing && analysis.watch.size >= MAX_ADDED) { say(`You have added ${MAX_ADDED}, the most at once. Remove one under the search bars first.`, "error"); return; }
-    say(`Loading ${result.name} from Yahoo…`, "loading");
+    say(`Loading ${result.name}…`, "loading");
     const key = existing || (await chooseResult(result));
     const entry = key && analysis.watch.get(key);
-    if (!entry || entry.error) { say(`Yahoo couldn't load ${result.name}. Try again in a minute.`, "error"); return; }
+    if (!entry || entry.error) { say(usesSavedData() ? `${result.name} could not be loaded.` : `Yahoo couldn't load ${result.name}. Try again in a minute.`, "error"); return; }
     analysis.excluded.delete(key); renderSettings(); refresh();
     say(`${key} added and analysed. It is ticked below.`, "ready");
   }
@@ -6028,6 +6076,7 @@ const BENCHMARK_TRACKER_FEES = {
   VWRP: [0.0014, "Vanguard FTSE All World (VWRP), Vanguard, 28 July 2026"],
   VUSA: [0.0007, "Vanguard S&P 500 (VUSA), Vanguard cost and charges document, 2026"],
   CNX1: [0.0030, "iShares Nasdaq 100 (CNX1), iShares product page, 2026"],
+  VFEM: [0.0017, "Vanguard FTSE Emerging Markets (VFEM), Vanguard factsheet, 30 November 2025"],
 };
 
 // The project's starting portfolios (config.py), using only funds that have prices, scaled to 100%.
@@ -6143,12 +6192,14 @@ function applyLiveData(name, data, displayName) {
     if (held.kind === "fund") analysis.yahooHoldings.add(name);
   } else if (PUBLISHED_HOLDINGS[name]) {
     const published = PUBLISHED_HOLDINGS[name];
-    analysis.holdings[name] = published.holdings.map(([id, holding, weight, sector]) => ({
-      isin: id, name: holding, weight, sector: sector || "Government bonds", country: "Unknown" }));
+    analysis.holdings[name] = published.holdings.map(([id, holdingName, weight, sector]) => ({
+      isin: id, name: holdingName, weight, sector: sector || "Government bonds", country: "Unknown" }));
     analysis.sectorWeights[name] = published.sectors || sectorsFromHoldings(published.holdings);
   }
   if (Object.keys(held.sectors).length) analysis.sectorWeights[name] = held.sectors;
-  analysis.fundSettings[name] = analysis.fundSettings[name] || { ocf: 0, expected: EXPECTED_RETURNS[name] ?? 0.05, benchmark: "" };
+  // Anything added gets the same Vanguard outlook as the site's own funds: 5.2% for a bond fund, 5.5% for shares.
+  const isBondFund = /gilt|bond|treasur|government/i.test(`${displayName || ""} ${name}`);
+  analysis.fundSettings[name] = analysis.fundSettings[name] || { ocf: 0, expected: EXPECTED_RETURNS[name] ?? (isBondFund ? 0.052 : 0.055), benchmark: "" };
   const settings = analysis.fundSettings[name];
   const bySymbol = SYMBOL_FEES[data.symbol || (analysis.watch?.get(name)?.symbol)];
   if (PUBLISHED_FEES[name]) settings.ocf = PUBLISHED_FEES[name][0];   // the fund's own documents win
@@ -6232,7 +6283,7 @@ function useSnapshot() {
   document.getElementById("live-box").hidden = true;   // no refreshing without the server
   const off = document.getElementById("live-off");
   off.hidden = false;
-  off.textContent = `This copy uses Yahoo data saved on ${saved.savedAt}. Live prices and search work when the page runs on your own computer.`;
+  off.textContent = `Prices are Yahoo data saved on ${saved.savedAt}. Search covers the funds, stocks and ETFs saved the same morning.`;
   return true;
 }
 
@@ -6240,8 +6291,8 @@ async function checkLiveLink() {
   const onThisComputer = ["localhost", "127.0.0.1"].includes(location.hostname);
   const off = document.getElementById("live-off");
   if (!onThisComputer) {
-    disableSearch();
-    if (!useSnapshot()) off.hidden = false;
+    if (useSnapshot()) enableSearch();   // search reads the list saved with this copy
+    else { disableSearch(); off.hidden = false; }
     return;
   }
   try {
@@ -6310,6 +6361,28 @@ function currentMonthKey() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
+// What each item is, in plain words, so text about a mixed list says which are funds, stocks and ETFs.
+const OWN_KINDS = { VWRP: "ETF", CNX1: "ETF", VUSA: "ETF", VFEM: "ETF", BOND: "ETF", FUNDSMITH: "fund", SMT: "investment trust" };
+function kindOf(key) {
+  if (OWN_KINDS[key]) return OWN_KINDS[key];
+  const entry = analysis.watch?.get(key);
+  const type = String(entry?.type || "").toLowerCase();
+  if (entry?.company || /equity|stock/.test(type) || isCompany(key)) return "stock";
+  if (/etf/.test(type)) return "ETF";
+  if (/trust/.test(type)) return "investment trust";
+  if (/fund|mutual/.test(type)) return "fund";
+  return "";
+}
+const withKind = (key) => (kindOf(key) ? `${key} (${kindOf(key)})` : key);
+// "6: 5 ETFs and 1 fund"
+function describeMix(keys) {
+  const counts = new Map();
+  for (const key of keys) { const kind = kindOf(key) || "fund"; counts.set(kind, (counts.get(kind) || 0) + 1); }
+  const plural = (kind, count) => (count === 1 ? kind : kind === "ETF" ? "ETFs" : kind === "investment trust" ? "investment trusts" : `${kind}s`);
+  const parts = [...counts].map(([kind, count]) => `${count} ${plural(kind, count)}`);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0] || "";
+}
+
 // While anything the reader is waiting for is loading, a thin blue bar runs across the top of the page.
 // Background refreshes (quotes every minute) pass quiet, so the bar only means "wait".
 let pendingLoads = 0;
@@ -6321,9 +6394,57 @@ function trackLoad(change) {
   document.body.toggleAttribute("aria-busy", pendingLoads > 0);
 }
 
+// The online copy has no server to ask Yahoo, so it reads the funds, stocks and ETFs saved each morning
+// by save_search_data.py: data/index.json lists them, and data/<symbol>.json holds each one's figures.
+const usesSavedData = () => !["localhost", "127.0.0.1"].includes(location.hostname);
+const savedFileName = (symbol) => `${symbol.replace(/[^A-Za-z0-9]/g, "_")}.json`;   // must match file_name() in save_search_data.py
+let savedList = null;
+
+async function loadSavedList() {
+  if (!savedList) {
+    const response = await fetch("data/index.json");
+    if (!response.ok) throw new Error("the saved list of funds, stocks and ETFs could not be loaded");
+    savedList = await response.json();
+  }
+  return savedList;
+}
+
+// Best matches first: an exact ticker, then names that start with what was typed, then any name containing every word.
+function searchSaved(query) {
+  const text = query.toLowerCase().trim(), words = text.split(/\s+/).filter(Boolean);
+  const score = (entry) => {
+    const symbol = entry.symbol.toLowerCase(), ticker = symbol.split(".")[0], name = entry.name.toLowerCase();
+    if (!words.every((word) => name.includes(word) || symbol.includes(word))) return 0;
+    return ticker === text || symbol === text ? 4 : name.startsWith(text) ? 3 : ticker.startsWith(text) ? 2 : 1;
+  };
+  return savedList.map((entry) => [score(entry), entry]).filter(([matchScore]) => matchScore > 0)
+    .sort((first, second) => second[0] - first[0] || first[1].name.localeCompare(second[1].name))
+    .slice(0, 10).map(([, entry]) => entry);
+}
+
+// Answers the same questions as the local server (search, security, quote, screener) from the saved files.
+async function savedAnswer(url) {
+  const address = new URL(url, location.href);
+  if (address.pathname.endsWith("/api/search")) {
+    await loadSavedList();
+    return { results: searchSaved(address.searchParams.get("q") || "") };
+  }
+  const symbol = address.searchParams.get("symbol");
+  if (!symbol) throw new Error("this copy has no server to ask");
+  const response = await fetch(`data/${savedFileName(symbol)}`);
+  if (!response.ok) throw new Error(`${symbol} is not in the saved list`);
+  const saved = await response.json();
+  if (address.pathname.endsWith("/api/screener")) {
+    if (!saved.screener) throw new Error(`no key figures were saved for ${symbol}`);
+    return saved.screener;
+  }
+  return saved.security;
+}
+
 async function getJson(url, { quiet = false } = {}) {
   if (!quiet) trackLoad(1);
   try {
+    if (usesSavedData()) return await savedAnswer(url);
     const response = await fetch(url, { cache: "no-store" });
     const body = await response.json();
     if (!response.ok || body.error) throw new Error(body.error || `server answered ${response.status}`);
@@ -6397,7 +6518,7 @@ function showSearching(query) {
   searchResults = [];
   const list = searchList();
   list.replaceChildren(makeElement("li", { className: "search-message searching", role: "status" }, [
-    makeElement("span", { text: `Searching Yahoo for "${query}"` }), makeElement("span", { className: "search-status-bar", "aria-hidden": "true" })]));
+    makeElement("span", { text: usesSavedData() ? `Searching for "${query}"` : `Searching Yahoo for "${query}"` }), makeElement("span", { className: "search-status-bar", "aria-hidden": "true" })]));
   list.hidden = false;
   searchInput().setAttribute("aria-expanded", "true");
 }
@@ -6412,6 +6533,7 @@ async function runSearch(query) {
     highlighted = searchResults.length ? 0 : -1;
     if (searchResults.length) renderResults();
     else if ((found.results || []).length) showResultsMessage(`No ${bar.noun} match "${query}". Try the other search bar.`);
+    else if (usesSavedData()) showResultsMessage(`"${query}" is not among the ${savedList.length} funds, stocks and ETFs saved for this site`);
     else showResultsMessage(`Nothing found for "${query}"`);
   } catch (error) {
     showResultsMessage(`Search failed: ${error.message}`);
@@ -6427,19 +6549,33 @@ function showResultsMessage(text) {
 }
 
 // What you add is shown by a readable name, never Yahoo's code: "Fidelity Index World P Acc" becomes "Fidelity Index World".
+let restoringChoices = false;   // true while a refresh puts back what you had added, so no messages pop up
 const MAX_ADDED = 5;   // added funds, stocks and ETFs at once, on top of the site's own trackers
+// Words that only describe the share class, currency or legal form. They are removed from the end of a name only,
+// so "Artemis Income" and "Fidelity Index US" keep their meaning.
+const CLASS_WORDS = new Set(["acc", "inc", "accumulation", "accumulating", "dist", "dis", "distributing", "hedged", "gbp", "usd", "eur",
+  "gbpacc", "gbpinc", "net", "ucits", "etf", "plc", "corporation", "corp", "ltd", "limited", "incorporated", "class", "share",
+  "shares", "unit", "units", "fund", "a/s", "se", "ag", "nv", "n.v", "sa", "asa", "ord", "européenne", "société"]);
+const isShareClassCode = (word) => /^[A-Z]\d{0,2}$/.test(word);   // "P", "B", "W4"; never "US" or "UK"
+
 function readableName(result) {
-  let name = String(result.name || result.symbol).replace(/\(.*?\)/g, " ").replace(/[,.]/g, " ");
-  name = name.replace(/\b(UCITS|ETF|Acc|Inc|Accumulation|Income|Dist|Distributing|Hedged|GBP|USD|EUR|plc|PLC|Inc|Corporation|Corp|Ltd|Limited|Class|Shares?|Units?|Fund)\b/g, " ").replace(/\s+/g, " ").trim();
-  const words = name.split(" ");
-  while (words.length > 1 && /^([A-Z]{1,2}\d?|[A-Z]\d)$/.test(words.at(-1))) words.pop();   // share class letters, e.g. "P", "B", "W3"
-  name = words.join(" ") || result.symbol;
+  const clean = (part) => {
+    const words = part.replace(/\(.*?\)/g, " ").replace(/\.com\b/gi, "").replace(/,/g, " ")
+      .replace(/-(?=(Acc|Inc|Dis|GBP|USD|EUR|Hedged)\b)/gi, " ")   // "W-Acc-GBP" becomes "W Acc GBP"; "Rolls-Royce" keeps its hyphen
+      .split(/\s+/).map((word) => word.replace(/\.$/, "")).filter(Boolean);
+    while (words.length > 1 && (CLASS_WORDS.has(words.at(-1).toLowerCase()) || isShareClassCode(words.at(-1)))) words.pop();
+    return words.join(" ");
+  };
+  // "iShares VII PLC - iShares Core FTSE 100 ETF" keeps the fund's own name; "Cloud Computing ETF - USD Acc" drops the class part.
+  let parts = String(result.name || result.symbol).split(/\s+-\s+/).map(clean).filter((part) => part && !CLASS_WORDS.has(part.toLowerCase()));
+  if (parts.length > 1 && /\b[IVX]+\b/.test(parts[0])) parts = parts.slice(1);   // an umbrella company such as "iShares VII"
+  let name = parts.join(" - ") || result.symbol;
   if (name === name.toUpperCase() && name.length > 4) name = name.charAt(0) + name.slice(1).toLowerCase();   // "NVIDIA" stays readable
   let key = name, copyNumber = 2;
-  while ((fundNames().includes(key) || [...analysis.watch.values()].some((weight) => weight.key === key && weight.symbol !== result.symbol))) key = `${name} ${copyNumber++}`;
+  while ((fundNames().includes(key) || [...analysis.watch.values()].some((entry) => entry.key === key && entry.symbol !== result.symbol))) key = `${name} ${copyNumber++}`;
   return key;
 }
-const watchBySymbol = (symbol) => [...analysis.watch.values()].find((weight) => weight.symbol === symbol);
+const watchBySymbol = (symbol) => [...analysis.watch.values()].find((entry) => entry.symbol === symbol);
 
 // Never the same fund, stock or ETF twice. A search result matches something you have if it is one of the site's own funds
 // (by its Yahoo code, or VWRP's own listing), or the same code or the same name as something you already added.
@@ -6451,12 +6587,13 @@ function alreadyHave(result) {
   if (own) return { kind: "own", key: own, on: !analysis.excluded.has(own) };
   const bySymbol = watchBySymbol(result.symbol);
   if (bySymbol) return { kind: "watch", key: bySymbol.key };
-  const same = [...analysis.watch.values()].find((weight) => plainName(weight.name) && plainName(weight.name) === plainName(result.name));
+  const same = [...analysis.watch.values()].find((entry) => plainName(entry.name) && plainName(entry.name) === plainName(result.name));
   return same ? { kind: "watch", key: same.key } : null;
 }
 
 // A short note in the status card, for when nothing new is loaded.
 function searchNotice(title, text) {
+  if (restoringChoices) return;
   const box = document.getElementById("search-status");
   if (!box) return;
   clearTimeout(statusTimer);
@@ -6516,6 +6653,7 @@ function pageStatus(state, text, hideAfter = 0) {
 }
 
 function searchStatus(state, result, detail = "") {
+  if (restoringChoices) return;
   const box = document.getElementById("search-status");
   clearTimeout(statusTimer);
   const label = result.key || result.name;
@@ -6532,13 +6670,13 @@ function searchStatus(state, result, detail = "") {
     settingsLink.addEventListener("click", () => { box.hidden = true; document.getElementById("toggle-controls")?.click(); });
     box.replaceChildren(statusMark(state), makeElement("span", { className: "search-status-text" }, [
       makeElement("strong", { text: company || full ? `${label} added to your list` : `${label} added and analysed` }),
-      makeElement("span", { text: full ? `The analysis already has ${MAX_ANALYSED} funds, so it is in Settings but unticked. Untick another fund to swap it in.` : company
+      makeElement("span", { text: full ? `The analysis already has ${MAX_ANALYSED} funds, stocks and ETFs, so it is in Settings but unticked. Untick another to swap it in.` : company
         ? "It is in Watchlist and Compare. Companies are not counted as funds in the analysis."
         : "It is now in Settings and included in every section of the analysis. Untick it in Settings to leave it out." })]),
       makeElement("span", { className: "status-links" }, company ? [open] : [settingsLink, open]));
     fadeStatus(box, 8000);
   } else {
-    box.replaceChildren(statusMark(state), makeElement("span", { className: "search-status-text", text: `Yahoo couldn't load ${label}: ${detail}. Try again in a minute.` }));
+    box.replaceChildren(statusMark(state), makeElement("span", { className: "search-status-text", text: usesSavedData() ? `${label} could not be loaded: ${detail}.` : `Yahoo couldn't load ${label}: ${detail}. Try again in a minute.` }));
     fadeStatus(box, 12000);
   }
   showStatus(box);
@@ -6546,7 +6684,14 @@ function searchStatus(state, result, detail = "") {
 
 // The tracker an added fund is measured against: its peer group's yardstick when that is one of
 // the project's own trackers, otherwise VWRP, the cheapest way to own the whole world.
+// The tracker of the market an active fund invests in, read from its name: a US fund is judged against the S&P 500,
+// not the whole world. First match wins, so "Global Technology" goes to the Nasdaq 100.
+const MARKET_TRACKERS = [[/nasdaq|technology/i, "CNX1"], [/emerging|china|india/i, "VFEM"], [/s&p ?500|americ|\bu\.?s\.?\b|north america/i, "VUSA"]];
+
 function defaultBenchmark(symbol) {
+  const name = `${analysis.watch?.get(symbol)?.name || ""} ${analysis.screens?.[symbol]?.basic?.name || ""} ${analysis.screens?.[symbol]?.basic?.category || ""}`;
+  const byMarket = MARKET_TRACKERS.find(([pattern, tracker]) => pattern.test(name) && analysis.prices[tracker])?.[1];
+  if (byMarket) return byMarket;
   const group = typeof peerGroupFor === "function" ? PEER_GROUPS[peerGroupFor(symbol)] : null;
   const own = group && Object.keys(OWN_SYMBOLS).find((key) => OWN_SYMBOLS[key] === group.benchmark);
   return own && BENCHMARK_TRACKER_FEES[own] && analysis.prices[own] ? own : "VWRP";
@@ -6624,7 +6769,7 @@ async function chooseResult(result) {
   const have = alreadyHave(result);
   if (have?.kind === "own") {
     if (have.on) { searchNotice(`${have.key} is already in your list`, "It is one of the funds this site starts with, so there is nothing new to add."); return; }
-    if (includedFunds().length >= MAX_ANALYSED) { searchNotice(`${have.key} is one of the site's funds`, `The analysis already has ${MAX_ANALYSED} funds. Untick one in Settings, then tick ${have.key}.`); return; }
+    if (includedFunds().length >= MAX_ANALYSED) { searchNotice(`${have.key} is one of the site's funds`, `The analysis already has ${MAX_ANALYSED} funds, stocks and ETFs. Untick one in Settings, then tick ${have.key}.`); return; }
     analysis.excluded.delete(have.key);
     if (typeof renderSettings === "function") renderSettings();
     refresh();
@@ -6642,7 +6787,7 @@ async function chooseResult(result) {
     return null;
   }
   const key = readableName(result);
-  analysis.watch.set(key, { ...result, key, quote: null, monthly: null });
+  analysis.watch.set(key, { ...result, key, quote: null, monthly: null, result });
   updateSearchNudges();
   renderWatchlist();
   searchStatus("loading", { ...result, name: key });
@@ -6660,9 +6805,12 @@ async function chooseResult(result) {
     }
     applyLiveData(key, data, result.name);
     const isCompany = data.holdings && data.holdings.kind === "company";
-    // A fund or trust you add is checked against a low cost tracker of its market, like Fundsmith and SMT. ETFs are trackers themselves.
+    // Any fund you add is checked against a low cost tracker of its market, like Fundsmith and SMT, so it appears in the
+    // fund ratings straight away. An index fund is marked as one: the comparison then shows what its fee and tracking cost.
     const addedSettings = analysis.fundSettings[key];
+    const isTracker = /\bindex\b|tracker/i.test(result.name || "");
     if (!isCompany && addedSettings && !addedSettings.benchmark && /fund|trust/i.test(result.type || "")) addedSettings.benchmark = defaultBenchmark(key);
+    analysis.watch.get(key).tracker = isTracker;
     const full = !isCompany && includedFunds().filter((fund) => fund !== key).length >= MAX_ANALYSED;
     if (isCompany || full) analysis.excluded.add(key);
     analysis.watch.get(key).full = full;
@@ -6671,6 +6819,7 @@ async function chooseResult(result) {
     ensureSettings();
     renderSettings();
     runAnalysis();
+    saveChoices();
     searchStatus("ready", { ...result, name: key });
   } catch (error) {
     if (analysis.watch.has(key)) analysis.watch.get(key).error = error.message;
@@ -6691,11 +6840,12 @@ function removeSecurity(key) {
   renderWatchlist();
   renderSettings();
   runAnalysis();
+  saveChoices();
 }
 
 function formatPrice(value, currency) {
   if (!Number.isFinite(value)) return "–";
-  if (currency === "GBp" || currency === "GBX") return `${value.toLocaleString("en-GB", { maximumFractionDigits: 1 })}p`;
+  if (currency === "GBp" || currency === "GBX") return formatPrice(value / 100, "GBP");   // pence shown as pounds, like the charts
   const symbols = { GBP: "£", USD: "$", EUR: "€", JPY: "¥" };
   const digits = value >= 1000 ? 0 : 2;
   const number = value.toLocaleString("en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -6740,15 +6890,17 @@ function addedChip(entry) {
 
 function renderWatchlist() {
   const box = document.getElementById("watchlist");
-  box.hidden = analysis.watch.size === 0;
+  box.hidden = analysis.watch.size === 0 && !changedFromStart();
+  const reset = makeElement("button", { type: "button", className: "reset-funds", text: "Reset to the starting five" });
+  reset.addEventListener("click", resetChoices);
   box.replaceChildren(
     makeElement("span", { className: "added-label", text: `Your additions, ${analysis.watch.size} of ${MAX_ADDED}` }),
-    makeElement("ul", { className: "added-list" }, [...analysis.watch.values()].map(addedChip)));
+    makeElement("ul", { className: "added-list" }, [...analysis.watch.values()].map(addedChip)), reset);
   if (typeof updateExampleLines === "function") updateExampleLines();
 }
 
 async function refreshQuotes() {
-  if (document.hidden || !analysis.watch.size) return;
+  if (usesSavedData() || document.hidden || !analysis.watch.size) return;   // saved prices only change each morning
   await Promise.all([...analysis.watch.values()].filter((entry) => entry.quote).map(async (entry) => {
     try { entry.quote = { ...entry.quote, ...(await getJson(`/api/quote?symbol=${encodeURIComponent(entry.symbol)}`, { quiet: true })) }; }
     catch { /* keep the last good quote; the next refresh tries again */ }
@@ -6762,17 +6914,60 @@ document.getElementById("read-legal")?.addEventListener("click", () => {
   document.querySelector(".foot-legal")?.scrollIntoView({ behavior: motionOK ? "smooth" : "auto", block: "start" });
 });
 
-// The "Try …" line under a search bar goes once you start typing there, or once you have added something of that kind.
+// The examples line under a search bar goes once you start typing there, or once you have added something of that kind.
 function updateExampleLines() {
   for (const [barName, bar] of Object.entries(SEARCH_BARS)) {
     const input = document.getElementById(bar.input);
     const line = input?.closest(".search-field")?.querySelector(".field-examples");
     if (!line || line.dataset.offline) continue;
-    const added = [...analysis.watch.values()].some((weight) => (barName === "funds") === /fund|trust/i.test(weight.type || ""));
+    const added = [...analysis.watch.values()].some((entry) => (barName === "funds") === /fund|trust/i.test(entry.type || ""));
     line.hidden = added || !!input.value.trim();
   }
 }
 for (const bar of Object.values(SEARCH_BARS)) document.getElementById(bar.input)?.addEventListener("input", updateExampleLines);
+
+
+/* What you have added and ticked is kept in this browser, so a refresh puts it back. */
+const CHOICES_KEY = "fund-overlap-choices";
+function changedFromStart() {
+  const starting = new Set(STARTING_OFF);
+  return analysis.watch.size > 0 || analysis.excluded.size !== starting.size || [...starting].some((fund) => !analysis.excluded.has(fund));
+}
+function saveChoices() {
+  if (restoringChoices) return;
+  try {
+    const added = [...analysis.watch.values()].filter((entry) => entry.result && !entry.error).map((entry) => entry.result);
+    localStorage.setItem(CHOICES_KEY, JSON.stringify({ added, excluded: [...analysis.excluded] }));
+  } catch { /* remembering is only a convenience */ }
+}
+async function restoreChoices() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(CHOICES_KEY)); } catch { return; }
+  if (!saved || !Array.isArray(saved.added)) return;
+  const toAdd = saved.added.filter((result) => result?.symbol && !watchBySymbol(result.symbol)).slice(0, MAX_ADDED);
+  if (toAdd.length) pageStatus("loading", `Putting back the ${toAdd.length === 1 ? "fund, stock or ETF" : `${toAdd.length} funds, stocks and ETFs`} you added.`);
+  restoringChoices = true;
+  try {
+    for (const result of toAdd) await chooseResult(result);
+    analysis.excluded.clear();
+    for (const fund of saved.excluded || []) if (fundNames().includes(fund)) analysis.excluded.add(fund);
+    renderSettings();
+    renderWatchlist();
+    runAnalysis();
+  } finally { restoringChoices = false; }
+  if (toAdd.length) pageStatus("ready", "Your additions are back.", 4000);
+  saveChoices();
+}
+function resetChoices() {
+  restoringChoices = true;
+  try { for (const key of [...analysis.watch.keys()]) removeSecurity(key); } finally { restoringChoices = false; }
+  startingExclusions();
+  renderSettings();
+  renderWatchlist();
+  runAnalysis();
+  saveChoices();
+  pageStatus("ready", "Back to the starting five trackers.", 4000);
+}
 /* Price figures shared by the Watchlist, Compare and Learn pages: returns over set periods, volatility and falls. */
 
 analysis.screens = {};                 // symbol -> Yahoo figures for each company or fund you search (server.py /api/screener)
@@ -6781,7 +6976,7 @@ function priceSeries(name) {
   return [...(analysis.prices[name] || new Map()).entries()];
 }
 
-// Total return over the last `months` months, using only months both series have.
+// Total return over the last `months` months of this one price series, or null if it is shorter than that.
 function horizonReturn(name, months) {
   const series = priceSeries(name);
   if (series.length <= months) return null;
@@ -6843,11 +7038,15 @@ function infoRows(rows, className = "") {
 /* Fund ratings and the report: how each active fund did against its benchmark, and the printable report. */
 
 
-function rateFund(fund, settings) {
+// period: rate only the last 3 or 6 months. Every figure on the card is then worked out from those months alone.
+function rateFund(fund, settings, period = null) {
   const benchmark = analysis.fundSettings[fund]?.benchmark;
   if (!benchmark || !analysis.prices[fund] || !analysis.prices[benchmark]) return null;
-  const { months, returns } = monthlyReturns([fund, benchmark]);
-  if (months.length <= settings.window) return null;
+  const all = monthlyReturns([fund, benchmark]);
+  if (all.months.length <= settings.window) return null;
+  if (period && all.months.length < period) return null;
+  const months = period ? all.months.slice(-period) : all.months;
+  const returns = period ? { [fund]: all.returns[fund].slice(-period), [benchmark]: all.returns[benchmark].slice(-period) } : all.returns;
   const stats = skillStatistics(returns[fund], returns[benchmark], settings.window);
   const trackerFees = fundNames().filter((fund) => !analysis.fundSettings[fund]?.benchmark && analysis.fundSettings[fund]?.ocf && !isCompany(fund)
     && fund !== "BOND").map((fund) => analysis.fundSettings[fund].ocf);   // share trackers: a gilt fund is not an alternative to a share fund
@@ -6859,39 +7058,69 @@ function rateFund(fund, settings) {
   const gap = `${percent(Math.abs(stats.averageActiveReturn))} a year`;
   const yearsText = `${Math.round(stats.years)} years`;
   let rating, reason, tone, order;
-  if (stats.tStat >= 2) {
+  const totalReturn = (series) => series.reduce((value, monthReturn) => value * (1 + monthReturn), 1) - 1;
+  const fundTotal = totalReturn(returns[fund]), benchmarkTotal = totalReturn(returns[benchmark]);
+  if (period) {
+    // A few months: say which way the gap went, and that it is too short to test.
+    const gapTotal = fundTotal - benchmarkTotal;
+    const name = periodName(period);
+    rating = `${gapTotal >= 0 ? "Ahead of" : "Behind"} ${benchmark} over ${name}`; tone = gapTotal >= 0 ? "buy" : "sell"; order = 1;
+    reason = `Over the ${lastPeriod(period)} (${monthLabel(all.months.at(-period - 1) ?? months[0])} to ${monthLabel(months.at(-1))}) it returned ${plusMinus(fundTotal)} against ${plusMinus(benchmarkTotal)} for ${benchmark}, `
+      + `${gapTotal >= 0 ? "ahead" : "behind"} by ${percent(Math.abs(gapTotal), 1)}. `
+      + (Math.abs(stats.tStat) >= 2 ? `The t statistic is ${fixed(stats.tStat)}, past 2, though ${period} monthly returns is a short record.`
+        : `With ${period} monthly returns the t statistic is ${fixed(stats.tStat)}, below 2, so this gives the direction of the gap, not whether it is reliable.`);
+  } else if (stats.tStat >= 2) {
     rating = `Reliably beat ${benchmark}`; tone = "buy"; order = 0;
-    reason = `Over ${yearsText} it beat ${benchmark} by ${gap}, steadily enough that luck is unlikely.`;
-  } else if (stats.tStat <= -1) {
+    reason = `Over ${yearsText} it beat ${benchmark} by ${gap}, consistently enough to be statistically reliable (t statistic ${fixed(stats.tStat)}).`;
+  } else if (stats.tStat <= -2) {   // the same bar as beating: a t statistic of 2 either way
     rating = `Reliably trailed ${benchmark}`; tone = "sell"; order = 2;
-    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}, consistently. A tracker of ${benchmark} would have done better.`;
+    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}, consistently enough to be statistically reliable (t statistic ${fixed(stats.tStat)}). A tracker of ${benchmark} returned more over the period.`;
   } else if (!ahead && pricey) {
-    // Not proven worse, but it cost several times more and still came out behind: the fee bought nothing.
+    // Behind its benchmark, not reliably, at several times a tracker's fee.
     rating = `Trailed ${benchmark} at a higher fee`; tone = "sell"; order = 2;
-    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}. That gap swung too much to prove the manager is worse, but it charges ${percent(fee, 2)} a year against ${percent(cheapest, 2)} for the cheapest tracker, so the extra fee bought nothing.`;
+    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}. The gap varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}). It charges ${percent(fee, 2)} a year, against ${percent(cheapest, 2)} for the cheapest tracker.`;
   } else if (ahead) {
     rating = `Beat ${benchmark}, not reliably`; tone = "hold"; order = 1;
-    reason = `Over ${yearsText} it beat ${benchmark} by ${gap}, but the lead swung so much from year to year that it could be luck.`;
+    reason = `Over ${yearsText} it beat ${benchmark} by ${gap}. The lead varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}).`;
   } else {
     rating = `Trailed ${benchmark}, not reliably`; tone = "hold"; order = 1;
-    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}, but not consistently enough to say the manager is worse.`;
+    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}. The gap varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}).`;
   }
   const growth = (series) => series.reduce((value, monthReturn) => value * (1 + monthReturn), currentAmount());
   const overlap = analysis.holdings[fund] && analysis.holdings[benchmark] ? calculateOverlap(analysis.holdings[fund], analysis.holdings[benchmark]) : null;
   return { name: fund, symbol: fund, kind: "Active fund", rating, reason, tone, order, reliablyBeat: tone === "buy",
            fundGrowth: growth(returns[fund]), benchmarkGrowth: growth(returns[benchmark]),
-           trackerGrowth: trackerComparison(fund, benchmark),
+           trackerGrowth: trackerComparison(fund, benchmark, period),
+           period, fundTotal, benchmarkTotal, excessTotal: fundTotal - benchmarkTotal,
            consensus: null, counts: null, analysts: null, targets: null,
            benchmark, standIn: false,
            excess: stats.averageActiveReturn, tStat: stats.tStat,
            trackingError: stats.trackingError, years: stats.years, overlap,
            informationRatio: stats.informationRatio, beta: stats.beta, upCapture: stats.upCapture, downCapture: stats.downCapture,
            trust: typeof peerFor === "function" ? peerFor(liveStatus?.tickers?.[fund]) || null : null,
+           recent: recentAgainst(fund, benchmark),
+           gap3: recentGap(recentAgainst(fund, benchmark), 3), gap6: recentGap(recentAgainst(fund, benchmark), 6),
            fee, feeHurdle: fee && BENCHMARK_TRACKER_FEES[benchmark] ? fee - BENCHMARK_TRACKER_FEES[benchmark][0] : null };
 }
 
+// The fund and its benchmark over the last 3 and 6 months, using only months both have prices for,
+// so a fund whose price lags a month behind is not compared with a different period.
+const plusMinus = (value) => `${value >= 0 ? "+" : "−"}${percent(Math.abs(value), 1)}`;
+const periodName = (months) => (months === 12 ? "1 year" : `${months} months`);
+const lastPeriod = (months) => (months === 12 ? "last year" : `last ${months} months`);
+const recentGap = (recent, months) => { const period = recent.find((row) => row.months === months); return period ? period.fund - period.benchmark : null; };
+function recentAgainst(fund, benchmark) {
+  const shared = [...(analysis.prices[fund]?.keys() || [])].filter((month) => analysis.prices[benchmark]?.has(month)).sort();
+  const change = (name, months) => analysis.prices[name].get(shared.at(-1)) / analysis.prices[name].get(shared.at(-1 - months)) - 1;
+  return [3, 6].filter((months) => shared.length > months).map((months) => ({ months, fund: change(fund, months), benchmark: change(benchmark, months) }));
+}
+
 function allRatings(settings) {
-  const funds = includedFunds().filter((fund) => !isCompany(fund)).map((fund) => rateFund(fund, settings)).filter(Boolean);
+  // Funds in the analysis, plus any fund you searched for: a searched fund is rated straight away, even if the analysis is full.
+  const searchedFunds = [...(analysis.watch?.keys() || [])].filter((key) => analysis.fundSettings[key]?.benchmark);
+  const funds = [...new Set([...includedFunds(), ...searchedFunds])].filter((fund) => !isCompany(fund)).map((fund) => rateFund(fund, settings)).filter(Boolean);
+  // The same rating over the last 6 and 3 months, for the period switch on each card.
+  for (const rating of funds) rating.periods = [12, 6, 3].map((months) => rateFund(rating.name, settings, months)).filter(Boolean);
   return funds;
 }
 
@@ -6918,13 +7147,15 @@ function reportRecommendations(settings) {
       { key: "feeHurdle", label: "Fee hurdle", format: (value) => (value === null ? "" : percent(value, 2)) },
       funds.some((fund) => fund.overlap !== null) ? { key: "overlap", label: "Overlap with benchmark", format: (value) => (value === null ? "" : percent(value, 0)) } : null,
       { key: "years", label: "Years", format: (value) => value.toFixed(1) }, { key: "rating", label: "Verdict" },
+      { key: "gap6", label: "Last 6 months against benchmark", format: (value) => (value === null ? "" : plusMinus(value)) },
+      { key: "gap3", label: "Last 3 months against benchmark", format: (value) => (value === null ? "" : plusMinus(value)) },
     ].filter(Boolean), funds)],
   });
 }
 
-function ratingChip(label) {
-  const tone = /^Reliably beat/.test(label) ? "buy" : /^Reliably trailed|at a higher fee$/.test(label) ? "sell"
-    : /not reliably$/.test(label) ? "hold" : "none";
+function ratingChip(label, toneOverride = null) {
+  const tone = toneOverride || (/^Reliably beat/.test(label) ? "buy" : /^Reliably trailed|at a higher fee$/.test(label) ? "sell"
+    : /not reliably$/.test(label) ? "hold" : "none");
   return makeElement("span", { className: `rating rating-${tone}`, text: label });
 }
 
@@ -6936,15 +7167,17 @@ function benchmarkNote(fund, benchmark) {
 }
 
 // Your amount in the fund and in each of your share trackers, over the months they all share.
-function trackerComparison(fund, benchmark) {
+function trackerComparison(fund, benchmark, period = null) {
   const trackers = includedFunds().filter((otherFund) => otherFund !== fund && !analysis.fundSettings[otherFund]?.benchmark && !isCompany(otherFund)
     && analysis.prices[otherFund] && analysis.holdings[otherFund]);   // share trackers only: the gilt fund holds no companies
   if (!trackers.length) return null;
-  const { months, returns } = monthlyReturns([fund, ...trackers]);
-  if (months.length < 12) return null;
+  const all = monthlyReturns([fund, ...trackers]);
+  if (all.months.length < (period || 12)) return null;
+  const months = period ? all.months.slice(-period) : all.months;
+  const returns = Object.fromEntries(Object.entries(all.returns).map(([name, series]) => [name, period ? series.slice(-period) : series]));
   const grow = (series) => series.reduce((value, monthReturn) => value * (1 + monthReturn), currentAmount());
   return {
-    years: months.length / 12, from: months[0], to: months.at(-1),
+    years: months.length / 12, from: period ? (all.months.at(-period - 1) ?? months[0]) : months[0], to: months.at(-1),
     rows: [fund, ...trackers].map((name) => ({ name, value: grow(returns[name]), isFund: name === fund, isBenchmark: name === benchmark }))
       .sort((barA, barB) => barB.value - barA.value),
   };
@@ -6954,7 +7187,7 @@ function growthBars(rating) {
   const growth = rating.trackerGrowth;
   if (!growth) {
     return makeElement("div", { className: "growth-compare" }, [
-      makeElement("span", { className: "rc-label", text: `${pounds(currentAmount())} invested ${Math.round(rating.years)} years ago` }),
+      makeElement("span", { className: "rc-label", text: rating.period ? `${pounds(currentAmount())} invested ${rating.period} months ago` : `${pounds(currentAmount())} invested ${Math.round(rating.years)} years ago` }),
       makeElement("div", { className: "growth-pair" }, [
         makeElement("div", {}, [makeElement("span", { text: rating.name }), makeElement("strong", { className: rating.fundGrowth >= rating.benchmarkGrowth ? "up" : "down", text: pounds(rating.fundGrowth) })]),
         makeElement("div", {}, [makeElement("span", { text: rating.benchmark }), makeElement("strong", { text: pounds(rating.benchmarkGrowth) })]),
@@ -6964,13 +7197,13 @@ function growthBars(rating) {
   return makeElement("div", { className: "growth-compare" }, [
     makeElement("span", { className: "rc-label", text: `${pounds(currentAmount())} invested ${monthLabel(growth.from)} to ${monthLabel(growth.to)}: ${rating.name} against your trackers` }),
     makeElement("div", { className: "growth-bars" }, growth.rows.map((row) => makeElement("div", { className: `growth-bar${row.isFund ? " is-fund" : ""}` }, [
-      makeElement("span", { className: "growth-name" }, [
-        makeElement("i", { style: `background:${fundColour(row.name)}`, "aria-hidden": "true" }), row.name,
+      makeElement("span", { className: "growth-name", title: row.name }, [
+        makeElement("i", { style: `background:${fundColour(row.name)}`, "aria-hidden": "true" }), makeElement("span", { className: "growth-label", text: row.name }),
         row.isBenchmark ? makeElement("em", { text: "benchmark" }) : null].filter(Boolean)),
       makeElement("span", { className: "growth-track" }, makeElement("i", { style: `width:${(row.value / top) * 100}%;background:${fundColour(row.name)}` })),
       makeElement("strong", { text: pounds(row.value) }),
     ]))),
-    makeElement("p", { className: "growth-note", text: `The verdict uses ${rating.benchmark}${benchmarkNote(rating.name, rating.benchmark)}. VUSA and CNX1 hold only US shares, so beating or trailing them mostly reflects how US tech did, not the manager.` }),
+    makeElement("p", { className: "growth-note", text: `The verdict uses ${rating.benchmark}${benchmarkNote(rating.name, rating.benchmark)}. VUSA and CNX1 hold only US shares, so the gap against them mostly reflects how US shares did over the period.` }),
   ]);
 }
 
@@ -6993,21 +7226,39 @@ function fundRatingSentence(funds) {
   const tail = reliable.length === funds.length ? `, and ${gaps} reliable.`
     : reliable.length ? `, but only ${names(reliable)} did so reliably.`
     : `, but ${funds.length === 1 ? "the gap is not" : "neither gap is"} reliable enough to rule out luck.`;
-  const feeLine = feeOnly.length ? ` ${names(feeOnly)} also ${feeOnly.length === 1 ? "charges" : "charge"} several times a tracker's fee, so the extra cost bought nothing.` : "";
-  return parts.join(" and ") + tail + feeLine;
+  const feeLine = feeOnly.length ? ` ${names(feeOnly)} also ${feeOnly.length === 1 ? "charges" : "charge"} several times a tracker's fee and returned less than the benchmark.` : "";
+  const recent = funds.filter((fund) => Number.isFinite(fund.gap3)).map((fund) =>
+    `${fund.name} was ${fund.gap3 >= 0 ? "ahead of" : "behind"} ${fund.benchmark} by ${percent(Math.abs(fund.gap3), 1)}`);
+  const recentLine = recent.length ? ` Over the last 3 months, ${recent.join(" and ")}.` : "";
+  return parts.join(" and ") + tail + feeLine + recentLine;
+}
+
+// One period choice for every rating card, kept in this browser.
+const RATING_PERIOD_KEY = "fund-overlap-rating-period";
+let ratingPeriod = (() => { try { return localStorage.getItem(RATING_PERIOD_KEY) || "all"; } catch { return "all"; } })();
+function setRatingPeriod(period) {
+  ratingPeriod = period;
+  try { localStorage.setItem(RATING_PERIOD_KEY, period); } catch { /* remembering is only a convenience */ }
+  document.querySelectorAll(".rating-card").forEach((card) => {
+    const has = [...card.querySelectorAll(".rc-body")].some((node) => node.dataset.period === period);
+    const show = has ? period : "all";
+    card.querySelectorAll(".rc-body").forEach((node) => { node.hidden = node.dataset.period !== show; });
+    card.querySelectorAll(".rc-period button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.period === show)));
+  });
 }
 
 function fundVerdictCards(funds) {
   const metric = (label, value, note, tone = "") => makeElement("div", { className: "fund-metric" }, [
     makeElement("span", { className: "rc-label", text: label }), makeElement("strong", { className: tone, text: value }), makeElement("span", { className: "fund-metric-note", text: note })]);
-  return makeElement("div", { className: "rating-cards" }, funds.map((fund) => makeElement("article", { className: "rating-card" }, [
-    makeElement("div", { className: "rc-head" }, [
-      makeElement("div", {}, [makeElement("h4", { text: fund.name }), makeElement("span", { className: "rc-kind",
-        text: `Active fund, compared with ${fund.benchmark}${benchmarkNote(fund.name, fund.benchmark)}` })]),
-    ]),
-    makeElement("div", { className: "rc-body" }, [
+  const signed = (value, digits = 1) => `${value >= 0 ? "+" : "−"}${percent(Math.abs(value), digits)}`;
+  // One card body: the verdict, its reason, the bars and the figures, for the full record or a recent period.
+  const body = (fund) => {
+    const span = fund.period ? `over ${periodName(fund.period)}` : "a year";
+    const hurdle = fund.feeHurdle === null ? null : fund.period ? fund.feeHurdle * fund.period / 12 : fund.feeHurdle;
+    return makeElement("div", { className: "rc-body" }, [
       makeElement("div", { className: "rc-ours" }, [
-        makeElement("span", { className: "rc-label", text: `Verdict against ${fund.benchmark}` }), ratingChip(fund.rating),
+        makeElement("span", { className: "rc-label", text: fund.period ? `The ${lastPeriod(fund.period)} against ${fund.benchmark}` : `Verdict against ${fund.benchmark}, all time` }),
+        ratingChip(fund.rating, fund.period ? fund.tone : null),
         makeElement("p", { className: "rc-reason", text: fund.reason }),
         growthBars(fund),
         fund.trust ? noteBox(`${fund.name} is an investment trust`, [
@@ -7017,21 +7268,46 @@ function fundVerdictCards(funds) {
         ], "Discount and gearing: AIC.") : null,
       ].filter(Boolean)),
       makeElement("div", { className: "fund-metrics" }, [
-        metric("Excess return", `${fund.excess >= 0 ? "+" : "−"}${percent(Math.abs(fund.excess), 1)}`, "a year, against the benchmark", fund.excess >= 0 ? "up" : "down"),
-        metric("t statistic", fixed(fund.tStat), "2 or more means the gap is reliable"),
-        metric("Tracking error", percent(fund.trackingError, 1), "how far it strays a year"),
-        fund.overlap === null ? null : metric("Overlap with benchmark", percent(fund.overlap, 0), "low overlap adds diversification"),
+        fund.period
+          ? metric("Excess return", signed(fund.excessTotal), `over ${periodName(fund.period)}: ${plusMinus(fund.fundTotal)} against ${plusMinus(fund.benchmarkTotal)}`, fund.excessTotal >= 0 ? "up" : "down")
+          : metric("Excess return", signed(fund.excess), "a year, against the benchmark", fund.excess >= 0 ? "up" : "down"),
+        metric("t statistic", fixed(fund.tStat), fund.period ? `from ${fund.period} monthly returns; 2 or more means reliable` : "2 or more means the gap is reliable"),
+        metric("Tracking error", percent(fund.trackingError, 1), fund.period ? `how far it strayed, a yearly rate from ${fund.period} months` : "how far it strays a year"),
+        fund.overlap === null ? null : metric("Overlap with benchmark", percent(fund.overlap, 0), "of its 10 largest holdings in common with the benchmark, today"),
         Number.isFinite(fund.informationRatio) ? metric("Information ratio", fixed(fund.informationRatio), "excess return per 1% of tracking error") : null,
         Number.isFinite(fund.beta) ? metric("Beta", fixed(fund.beta), `moves ${fixed(fund.beta)}% for each 1% move in ${fund.benchmark}`) : null,
-        Number.isFinite(fund.upCapture) && Number.isFinite(fund.downCapture) ? metric("Up and down capture",
-          `${percent(fund.upCapture, 0)} / ${percent(fund.downCapture, 0)}`, `share of ${fund.benchmark}'s rising and falling months it took`) : null,
+        metric("Up and down capture",
+          `${Number.isFinite(fund.upCapture) ? signedPercent(fund.upCapture, 0) : "N/A"} / ${Number.isFinite(fund.downCapture) ? signedPercent(fund.downCapture, 0) : "N/A"}`,
+          `share of ${fund.benchmark}'s rising and falling months it took${fund.period && !(Number.isFinite(fund.upCapture) && Number.isFinite(fund.downCapture)) ? `; N/A: no ${Number.isFinite(fund.upCapture) ? "falling" : "rising"} months in the period` : ""}`),
         fund.trust ? metric("Discount to NAV", `${percent(Math.abs(fund.trust.discount), 1)} ${fund.trust.discount < 0 ? "below" : "above"}`, "share price against the value of its holdings, AIC, 4 Dec 2026") : null,
         fund.trust ? metric("Gearing", percent(fund.trust.gearing, 0), "borrowed money as a share of shareholders' funds, AIC") : null,
-        fund.feeHurdle === null ? null : metric("Fee hurdle", `${percent(fund.feeHurdle, 2)} a year`,
+        hurdle === null ? null : metric("Fee hurdle", `${percent(hurdle, 2)} ${span}`,
           `what it must beat ${fund.benchmark} by just to match a ${percent(BENCHMARK_TRACKER_FEES[fund.benchmark][0], 2)} tracker`),
       ].filter(Boolean)),
-    ]),
-  ])));
+    ]);
+  };
+  return makeElement("div", { className: "rating-cards" }, funds.map((fund) => {
+    const views = [fund, ...(fund.periods || [])];
+    const label = (view) => (view.period ? periodName(view.period) : `All time, ${Math.round(view.years)} years`);
+    const keyOf = (view) => String(view.period || "all");
+    const chosen = views.some((view) => keyOf(view) === ratingPeriod) ? ratingPeriod : "all";
+    const bodies = views.map((view) => { const node = body(view); node.dataset.period = keyOf(view); node.hidden = keyOf(view) !== chosen; return node; });
+    const tabs = views.length > 1 ? makeElement("div", { className: "range-tabs rc-period", role: "group", "aria-label": `Period for ${fund.name}` }, views.map((view) => {
+      const button = makeElement("button", { type: "button", text: label(view), "aria-pressed": String(keyOf(view) === chosen) });
+      button.dataset.period = keyOf(view);
+      button.addEventListener("click", () => setRatingPeriod(keyOf(view)));
+      return button;
+    })) : null;
+    return makeElement("article", { className: "rating-card" }, [
+      makeElement("div", { className: "rc-head" }, [
+        makeElement("div", {}, [makeElement("h4", { text: fund.name }), makeElement("span", { className: "rc-kind",
+          text: `${analysis.watch?.get(fund.name)?.tracker ? "Index fund" : "Active fund"}, compared with ${fund.benchmark}${benchmarkNote(fund.name, fund.benchmark)}` }),
+        analysis.excluded.has(fund.name) ? makeElement("span", { className: "rc-kind rc-note", text: "Rated here only. Tick it in Settings to add it to the other sections too." }) : null].filter(Boolean)),
+        tabs,
+      ].filter(Boolean)),
+      ...bodies,
+    ]);
+  }));
 }
 
 // A copy of a finding for the report: its header, headline and main figure, without controls.
@@ -7115,7 +7391,7 @@ function heldThroughFunds(key, funds) {
     const per = funds.map((fund) => [fund, (analysis.holdings[fund] || []).filter((holding) => holding.isin === isin || (name && String(holding.name || "").toLowerCase().replace(/[^a-z ]/g, "").startsWith(name)))
       .reduce((sum, holding) => sum + holding.weight, 0)]).filter(([, weight]) => weight > 0);
     const average = per.reduce((sum, [, weight]) => sum + weight, 0) / (funds.length || 1);
-    return per.length ? `${percent(average, 1)} of an equal split, through ${per.map(([fund, weight]) => `${fund} (${percent(weight, 1)})`).join(", ")}` : "None of your funds lists it among its 10 largest holdings";
+    return per.length ? `${percent(average, 1)} of your money if it is split equally across your funds, through ${per.map(([fund, weight]) => `${fund} (${percent(weight, 1)})`).join(", ")}` : "None of your funds lists it among its 10 largest holdings";
   }
   if (own.length) {   // a fund: its largest overlap with one of yours
     const best = funds.map((fund) => [fund, analysis.holdings[fund] ? calculateOverlap(own, analysis.holdings[fund]) : 0]).sort((fundA, fundB) => fundB[1] - fundA[1])[0];
@@ -7129,9 +7405,11 @@ function searchComparison(funds) {
   if (!searched.length) return null;
   const shown = searched.slice(-REPORT_SEARCH_LIMIT);
   const reference = funds.includes("VWRP") ? "VWRP" : funds[0];
-  const columns = [...shown.map((entry) => ({ key: entry.symbol, name: entry.name })), ...(reference ? [{ key: reference, name: `${reference} (your fund)` }] : [])];
+  const columns = [...shown.map((entry) => ({ key: entry.key, name: entry.key })), ...(reference ? [{ key: reference, name: `${reference} (in your list)` }] : [])];
   const risk = Object.fromEntries(columns.map((column) => [column.key, riskFigures(column.key, 36)]));
   const rows = [
+    ["3 month return", (symbol) => signedPercent(horizonReturn(symbol, 3))],
+    ["6 month return", (symbol) => signedPercent(horizonReturn(symbol, 6))],
     ["1 year return", (symbol) => signedPercent(horizonReturn(symbol, 12))],
     ["3 year return", (symbol) => signedPercent(horizonReturn(symbol, 36))],
     ["5 year return", (symbol) => signedPercent(horizonReturn(symbol, 60))],
@@ -7146,11 +7424,11 @@ function searchComparison(funds) {
   return {
     count: searched.length,
     children: [
-      makeElement("p", { className: "report-lead", text: `${shown.map((entry) => entry.name).join(", ")} against ${reference}, in pounds with dividends reinvested.`
+      makeElement("p", { className: "report-lead", text: `${shown.map((entry) => entry.key).join(", ")} against ${reference}, in pounds with dividends reinvested.`
         + (searched.length > REPORT_SEARCH_LIMIT ? ` Showing the ${REPORT_SEARCH_LIMIT} most recent of ${searched.length} searches.` : "") }),
       makeElement("div", { className: "table-wrap" }, table),
-      makeElement("h3", { text: "Already in your funds?" }),
-      infoRows(shown.map((entry) => [entry.name, heldThroughFunds(entry.symbol, funds)]), "report-rows"),
+      makeElement("h3", { text: "Already held through your list?" }),
+      infoRows(shown.map((entry) => [entry.key, heldThroughFunds(entry.key, funds)]), "report-rows"),
     ],
   };
 }
@@ -7192,7 +7470,7 @@ function buildReport() {
       "This report is for education only. It is not a recommendation to buy, hold or sell any investment, it does not know your circumstances, and the author is not authorised by the Financial Conduct Authority and accepts no liability for any loss. Past performance is not a reliable guide to future returns."]),
     searched.length ? null : makeElement("aside", { className: "report-nothing-searched" }, [
       makeElement("p", {}, [makeElement("strong", { text: "Nothing searched yet. " }),
-        `This report covers your ${funds.length} funds only. Search up to ${REPORT_SEARCH_LIMIT} funds, stocks or ETFs, then build the report again to compare them with your funds here.`]),
+        `This report covers your ${funds.length} only (${describeMix(funds)}). Search up to ${REPORT_SEARCH_LIMIT} funds, stocks or ETFs, then build the report again to compare them with your funds here.`]),
       searchButtons()]),
     makeElement("section", { className: "report-keypoints" }, [
       makeElement("h2", { text: "Key points" }),
@@ -7233,7 +7511,7 @@ function buildReport() {
     ["Prices", "Month end closes, plus the latest price for the month so far, so the figures run up to today. Untick \"Include this month so far\" in Settings to use finished months only."],
     ["Projections", `${settings.sims.toLocaleString("en-GB")} possible 10 year futures for each fund on its own (random seed ${settings.seed}, so results can be repeated).`],
     ["Expected returns", "Midpoints of Vanguard's 10 year outlook for UK investors (data as at 30 June 2026): 5.5% a year for share funds, 5.2% for UK government bonds. Values typed in Settings replace them."],
-    ["t statistic", `Worked out over rolling ${settings.window} month periods.`],
+    ["t statistic", `The average monthly lead over the benchmark, divided by how much it varied, times the square root of the number of months. 2 or more means the lead is unlikely to be luck. The chart of rolling ${settings.window} month periods shows how steady it was.`],
     ["Fee comparison", `Every fund earns ${percent(settings.gross, 1)} a year before fees for ${settings.years} years, so the only difference is the fee.`],
   ], "report-rows")]);
   section("Key terms", [makeElement("dl", { className: "report-glossary" }, GLOSSARY.flatMap(glossaryEntry))]);
@@ -7351,7 +7629,8 @@ async function loadPeers() {
 
 function peerPrices(rows) {
   const prices = new Map();
-  for (const [day, price] of rows || []) if (day.slice(0, 7) !== currentMonthKey()) prices.set(day.slice(0, 7), price);
+  const includeThisMonth = document.getElementById("include-partial")?.checked ?? true;   // the same rule as every other figure
+  for (const [day, price] of rows || []) if (includeThisMonth || day.slice(0, 7) !== currentMonthKey()) prices.set(day.slice(0, 7), price);
   return prices;
 }
 
@@ -7532,11 +7811,15 @@ function withCostNote(section) {
 }
 /* Watchlist: a list of your funds and searches, and a detail view with a price chart for the one you pick. */
 
-const RANGES = [["1Y", 12], ["3Y", 36], ["5Y", 60], ["Max", Infinity]];
+const RANGES = [["3M", 3], ["6M", 6], ["1Y", 12], ["3Y", 36], ["5Y", 60], ["Max", Infinity]];
+const rangeName = (label) => (label === "Max" ? "All" : label.replace("Y", " yr").replace("M", " mo"));
 let selectedMarket = null;
 let selectedRange = "3Y";
 
 const unitPrice = (value) => (Number.isFinite(value) ? "£" + value.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "–");
+
+// The online copy's prices were saved this morning, so its daily move is the last trading day's, not today's.
+const dayLabel = () => (usesSavedData() ? "on the day" : "today");
 
 function initials(name) {
   const words = String(name).replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/);
@@ -7576,7 +7859,7 @@ function marketRow(item) {
   const loading = item.kind === "watch" && !quote && !item.entry.error;
   const series = priceSeries(item.key);
   const price = quote ? formatPrice(quote.last_price, quote.currency) : series.length ? unitPrice(series.at(-1)[1]) : "–";
-  const change = quote ? changeText(quote.change_pct, "today") : changeText(monthChange(item.key), "");
+  const change = changeText(monthChange(item.key), "");   // every row shows the same 1 month change, as the heading says
   const row = makeElement("button", { type: "button", className: "market-row" + (loading ? " loading" : ""), role: "listitem",
     "aria-current": String(item.key === selectedMarket), "aria-label": `${item.name}, ${price}` }, [
     avatar(item),
@@ -7653,7 +7936,8 @@ function priceChart(key, months) {
   const cross = make("line", { x1: 0, x2: 0, y1: 0, y2: height, class: "pc-cross", "vector-effect": "non-scaling-stroke", visibility: "hidden" }, svg);
   plot.append(svg);
   // Labels and markers in HTML, so they keep their shape when the chart stretches.
-  plot.append(...ticks.map((tick) => makeElement("span", { className: "pc-tick", style: `top:${(y(tick) / height) * 100}%`, text: compactPounds(tick) })));
+  const tickText = axisLabels(ticks);
+  plot.append(...ticks.map((tick, i) => makeElement("span", { className: "pc-tick", style: `top:${(y(tick) / height) * 100}%`, text: tickText[i] })));
   const marker = makeElement("i", { className: `pc-dot ${tone}` });
   const tag = makeElement("span", { className: `pc-tag ${tone}` });
   plot.append(marker, tag);
@@ -7736,11 +8020,11 @@ function marketDetail(item) {
   const price = quote ? formatPrice(quote.last_price, quote.currency) : series.length ? unitPrice(series.at(-1)[1]) : "–";
   const priceRow = makeElement("div", { className: "detail-price" }, [
     makeElement("strong", { text: price }),
-    quote ? changeText(quote.change_pct, "today") : changeText(monthChange(item.key), "last month"),
+    quote ? changeText(quote.change_pct, dayLabel()) : changeText(monthChange(item.key), "last month"),
     !quote && series.length ? makeElement("span", { className: "caption", text: `Month end close, ${monthLabel(series.at(-1)[0])}` }) : null,
   ].filter(Boolean));
   const tabs = makeElement("div", { className: "range-tabs", role: "group", "aria-label": "Chart range" }, RANGES.map(([label]) => {
-    const tab = makeElement("button", { type: "button", text: label === "Max" ? "All" : label.replace("Y", " yr"), "aria-pressed": String(label === selectedRange) });
+    const tab = makeElement("button", { type: "button", text: rangeName(label), "aria-pressed": String(label === selectedRange) });
     tab.addEventListener("click", () => { selectedRange = label; marketDetail(item); });
     return tab;
   }));
@@ -8071,6 +8355,26 @@ for (const button of document.querySelectorAll("[data-focus-search]")) {
     requestAnimationFrame(() => { queued = false; const nodes = pending; pending = new Set(); nodes.forEach(walk); });
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
+
+// The top bar moves out of the way while you scroll down, so it never covers a chart or table,
+// and comes back as soon as you scroll up. It stays while you are typing in one of its search boxes.
+(function hideTopBarWhileScrollingDown() {
+  const bar = document.querySelector(".topnav");
+  if (!bar) return;
+  const SMALL_MOVE = 6;   // pixels; ignores the jitter of a trackpad
+  let lastY = window.scrollY;
+  const typingInBar = () => bar.contains(document.activeElement) && document.activeElement.matches("input, select, textarea");
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+    if (Math.abs(y - lastY) < SMALL_MOVE) return;
+    const goingDown = y > lastY;
+    lastY = y;
+    const nearTop = y < bar.offsetHeight;
+    bar.classList.toggle("topnav-away", goingDown && !nearTop && !typingInBar());
+  }, { passive: true });
+  bar.addEventListener("focusin", () => bar.classList.remove("topnav-away"));   // keyboard users can always reach it
+  window.addEventListener("hashchange", () => bar.classList.remove("topnav-away"));
+})();
 /* Analysis page: every question as a button, with one answer shown at a time. */
 
 const ANALYSIS_GROUPS = [
@@ -8242,11 +8546,11 @@ const READ_HINTS = {
 
 // For anyone new to investing: what each section means for your money.
 const WHY_IT_MATTERS = {
-  "finding-recommendations": "Active funds cost more than trackers. If the manager cannot beat a tracker reliably, the extra fee buys nothing.",
-  "finding-monte-carlo": "Nobody knows the future, so a range is more honest than one number. The bad case shows what you may need to live with.",
+  "finding-recommendations": "Active funds cost more than trackers. This checks whether the higher fee came with a higher return, and whether the gap is statistically reliable.",
+  "finding-monte-carlo": "Future returns are uncertain, so the simulation shows a range of outcomes rather than one number. The 5th percentile shows a weak outcome.",
   "finding-risk": "Funds that fall together protect you less in a bad year, whatever their names.",
   "finding-fees": "Fees are taken every year, good or bad, so small differences grow large over decades.",
-  "finding-skill": "Many active funds trail their benchmark over time, so a lead has to be steady to count.",
+  "finding-skill": "A lead over the benchmark is only statistically reliable when it is large and steady from year to year.",
   "finding-peers": "One fund's record can be luck. Setting it against every similar fund shows how often beating the index happens at all.",
   "finding-overlap": "Two funds that own the same companies are close to one fund held twice.",
   "finding-exposure": "A few very large companies can become a big share of your money without you choosing them.",
@@ -8406,11 +8710,20 @@ function chartWidth() {
   return Math.round(Math.min(1400, Math.max(320, usable)));
 }
 
-function compactPounds(value) {
+function compactPounds(value, extraDigits = 0) {
   const size = Math.abs(value);
-  if (size >= 1e6) return `£${+(value / 1e6).toFixed(size >= 1e7 ? 0 : 1)}m`;
-  if (size >= 1000) return `£${+(value / 1000).toFixed(size >= 10000 ? 0 : 1)}k`;
+  if (size >= 1e6) return `£${+(value / 1e6).toFixed((size >= 1e7 ? 0 : 1) + extraDigits)}m`;
+  if (size >= 1000) return `£${+(value / 1000).toFixed((size >= 10000 ? 0 : 1) + extraDigits)}k`;
   return `£${Math.round(value)}`;
+}
+
+// Axis labels: add decimals until every tick reads differently (a 3 month chart can span £9.8k to £10.2k).
+function axisLabels(ticks) {
+  for (let extra = 0; extra <= 2; extra += 1) {
+    const labels = ticks.map((tick) => compactPounds(tick, extra));
+    if (new Set(labels).size === labels.length) return labels;
+  }
+  return ticks.map((tick) => compactPounds(tick, 2));
 }
 
 // Round-number ticks that always reach past the lowest and highest value, so nothing is cut off.
@@ -8448,10 +8761,11 @@ function growthChart(box, months, lines, { baseline = null, format = pounds } = 
     parent.append(node);
     return node;
   };
-  for (const tick of ticks) {
+  const tickText = axisLabels(ticks);
+  ticks.forEach((tick, i) => {
     add("line", { x1: left, x2: width - right, y1: y(tick), y2: y(tick), class: "grid" });
-    add("text", { x: left - 12, y: y(tick) + 5, "text-anchor": "end" }, compactPounds(tick));
-  }
+    add("text", { x: left - 12, y: y(tick) + 5, "text-anchor": "end" }, tickText[i]);
+  });
   if (baseline !== null) add("line", { x1: left, x2: width - right, y1: y(baseline), y2: y(baseline), class: "baseline" });
   const labelCount = narrow ? 3 : 6;
   const picks = [...new Set(Array.from({ length: labelCount }, (_, labelIndex) => Math.round((labelIndex / (labelCount - 1)) * (months.length - 1))))];
@@ -8547,7 +8861,7 @@ function rebased(keys, months) {
 
 function rangePills(box, current, onPick) {
   box.replaceChildren(...RANGES.map(([label]) => {
-    const pill = makeElement("button", { type: "button", text: label === "Max" ? "All" : label.replace("Y", " yr"), "aria-pressed": String(label === current) });
+    const pill = makeElement("button", { type: "button", text: rangeName(label), "aria-pressed": String(label === current) });
     pill.addEventListener("click", () => onPick(label));
     return pill;
   }));
@@ -8689,8 +9003,8 @@ function keyFigures(item) {
   const fee = analysis.fundSettings[item.key]?.ocf || factors?.fund?.fee || null;
   if (factors?.kind === "company") return [["Revenue", money(factors.basic.revenue_gbp_m)], ["Market cap", money(factors.basic.market_cap_gbp_m)]];
   const feeRow = ["Yearly fee", fee ? percent(fee, 2) : "N/A, not published by Yahoo"];
-  if (factors?.kind === "fund") return [["Fund size", money(factors.fund.assets_gbp_m)], ["3 year return", signedPercent(horizonReturn(item.key, 36))], feeRow];
-  return [["1 year return", signedPercent(horizonReturn(item.key, 12))], ["3 year return", signedPercent(horizonReturn(item.key, 36))], feeRow];
+  if (factors?.kind === "fund") return [["Fund size", money(factors.fund.assets_gbp_m)], ["6 month return", signedPercent(horizonReturn(item.key, 6))], ["3 year return", signedPercent(horizonReturn(item.key, 36))], feeRow];
+  return [["6 month return", signedPercent(horizonReturn(item.key, 6))], ["1 year return", signedPercent(horizonReturn(item.key, 12))], ["3 year return", signedPercent(horizonReturn(item.key, 36))], feeRow];
 }
 
 function chipRow(box, items, chosen, other, onPick) {
@@ -8750,11 +9064,13 @@ function renderCompare() {
   const riskA = riskFigures(itemA.key, 36), riskB = riskFigures(itemB.key, 36);
   // Higher is better for returns and return per risk; lower for swings; a smaller fall is better.
   const rows = [
+    ["3 month return", horizonReturn(itemA.key, 3), horizonReturn(itemB.key, 3), signedPercent, 1],
+    ["6 month return", horizonReturn(itemA.key, 6), horizonReturn(itemB.key, 6), signedPercent, 1],
     ["1 year return", horizonReturn(itemA.key, 12), horizonReturn(itemB.key, 12), signedPercent, 1],
     ["3 year return", horizonReturn(itemA.key, 36), horizonReturn(itemB.key, 36), signedPercent, 1],
     ["5 year return", horizonReturn(itemA.key, 60), horizonReturn(itemB.key, 60), signedPercent, 1],
-    ["Volatility, annualised", riskA.volatility, riskB.volatility, signedPercent, -1],
-    ["Maximum drawdown, 3 yr", riskA.drawdown, riskB.drawdown, signedPercent, 1],
+    ["Volatility, 3 yr", riskA.volatility, riskB.volatility, signedPercent, -1],
+    ["Worst fall, 3 yr", riskA.drawdown, riskB.drawdown, signedPercent, 1],
     ["Return to volatility, 3 yr", riskA.returnPerRisk, riskB.returnPerRisk, ratio, 1],
   ];
   const better = (x, y, direction) => (Number.isFinite(x) && Number.isFinite(y) && x !== y ? ((x - y) * direction > 0 ? "a" : "b") : null);
@@ -8784,14 +9100,14 @@ function renderCompare() {
       makeElement("p", {}, [makeElement("strong", { text: together ? ratio(together.value) : "–" }), makeElement("span", { text: `Correlation of monthly returns. ${verdict}` })]),
       makeElement("p", {}, [makeElement("strong", { text: shared === null ? "–" : percent(shared, 0) }), makeElement("span", { text: shared === null ? "Overlap: needs holdings for both." : "Overlap, from each fund's top 10 holdings." })]),
     ]),
-    makeElement("p", { className: "table-intro", text: "Better figure marked in each row. Total returns in GBP." }),
+    makeElement("p", { className: "table-intro", text: "Marked in each row: the higher return, the lower volatility and the smaller fall. Total returns in pounds, dividends reinvested." }),
     makeElement("div", { className: "table-wrap" }, table));
 }
 
 /* About the data */
 const DATA_SOURCES = [
   ["Prices", "Month end closing prices for 10 years from Yahoo Finance, converted to pounds with Yahoo's exchange rates. Prices quoted in pence are divided by 100, and all are adjusted so dividends count as reinvested."],
-  ["Live quotes", "The latest price and today's move for anything you search, refreshed every minute while this page is open."],
+  ["Latest prices", "The latest price and today's move for anything you add. Run on your own computer, the site refreshes them every minute; this online copy uses prices saved each morning."],
   ["Holdings", "Each fund's 10 largest holdings and its sector split, as Yahoo lists them. Yahoo has none for Scottish Mortgage or the gilt fund, so theirs come from the managers' own websites, as at 31 October 2026: scottishmortgage.com and vanguardinvestor.co.uk."],
   ["Company figures", "Revenue and market value for each company you search, from Yahoo's latest figures."],
   ["Expected returns", "The Monte Carlo simulation uses the midpoints of Vanguard's 10 year return outlook for UK investors in pounds (Vanguard Capital Markets Model, data as at 30 June 2026): 5.5% a year for global and US equity funds, and 5.2% for the UK government bond fund, using UK aggregate bonds as the closest published figure. You can change any of them under Settings, Funds."],
@@ -8812,7 +9128,7 @@ const GLOSSARY = [
   ["Excess return", "How far ahead of, or behind, the benchmark a fund was each year.", "Average of (fund return − benchmark return), annualised."],
   ["Tracking error", "How far a fund strays from its benchmark from year to year.", "Standard deviation of the excess returns, annualised."],
   ["t statistic", "Whether a fund's lead is steady enough to trust rather than luck.", "Excess return ÷ tracking error × √years. 2 or more is significant."],
-  ["Information ratio", "Extra return for each 1% a manager strays from the benchmark. Higher is better.", "Excess return ÷ tracking error, both annualised. 0.5 or more is good; above 1 is rare."],
+  ["Information ratio", "Extra return for each 1% a manager strays from the benchmark.", "Excess return ÷ tracking error, both annualised. Above 0.5 is uncommon and above 1 is rare."],
   ["Beta", "How strongly a fund follows its benchmark's moves.", "Covariance of fund and benchmark monthly returns ÷ variance of the benchmark's monthly returns."],
   ["Up and down capture", "How much of the benchmark's good months a fund kept, and how much of its bad months it took.", "Average fund return ÷ average benchmark return, over months when the benchmark rose (up) or fell (down)."],
   ["Fee hurdle", "The extra return an active fund needs just to match a low cost tracker of the same market.", "Active fund's ongoing charge − ongoing charge of the cheapest tracker of its benchmark."],
@@ -8832,7 +9148,7 @@ const glossaryTerm = (name) => GLOSSARY.find(([term]) => term === name);
 const LIMITS = [
   ["Past figures", "Past returns, volatility and correlation describe history. They do not predict the future."],
   ["Holdings", "Overlap uses each fund's 10 largest holdings unless you load full files, so the true overlap is higher."],
-  ["Scottish Mortgage sectors", "It publishes no sector split this page can read, so its sectors come from its 10 largest holdings, about half the trust. Four of those are private companies with no share price."],
+  ["Scottish Mortgage sectors", "If you switch it on in Settings: it publishes no sector split this page can read, so its sectors come from its 10 largest holdings, about half the trust. Four of those are private companies with no share price."],
   ["Expected returns", "Every share fund is given the same 5.5% a year, so the simulation tells them apart only by how much they rise and fall."],
   ["Benchmarks", "An index is priced through a tracker fund, whose small fee makes the index look very slightly worse than it is."],
   ["Monthly prices", "Prices are month end closes, so moves within a month are not counted in the risk figures."],
@@ -8928,7 +9244,7 @@ route();
     renderCompare();
   }
   function render() {
-    if (!results.length) { list.replaceChildren(makeElement("li", { className: "compare-empty", text: "No ETFs or funds match. Try the fund's full name or its ticker." })); }
+    if (!results.length) { list.replaceChildren(makeElement("li", { className: "compare-empty", text: "Nothing matches. Try the full name or the ticker." })); }
     else list.replaceChildren(...results.map((result, i) => {
       const option = makeElement("li", { role: "option", id: `compare-opt-${i}`, "aria-selected": "false" }, [
         makeElement("strong", { text: result.name }), makeElement("span", { text: `${result.symbol}, ${result.exchange}, ${result.type}` })]);
@@ -8945,7 +9261,7 @@ route();
       try {
         const found = await getJson(`/api/search?q=${encodeURIComponent(query)}`, { quiet: true });
         if (input.value.trim() !== query) return;
-        results = (found.results || []).filter((result) => /etf|fund|trust/i.test(result.type || ""));
+        results = (found.results || []).filter((result) => /etf|fund|equity/i.test(result.type || ""));   // anything that can go head to head
         active = results.length ? 0 : -1; render(); paint();
       } catch (error) {
         list.replaceChildren(makeElement("li", { className: "compare-empty", text: `Search failed: ${error.message}` })); list.hidden = false;
@@ -9360,7 +9676,7 @@ const TERMS = [
   ["benchmark", "The index a fund is compared with to judge how well it did."],
   ["excess return", "How much more, or less, a fund returned than its benchmark each year."],
   ["tracking error", "How much a fund's lead or lag on its benchmark changes from year to year."],
-  ["information ratio", "Excess return divided by tracking error: how much extra return a manager earned for each 1% they strayed from the benchmark. 0.5 or more is good."],
+  ["information ratio", "Excess return divided by tracking error: how much extra return a manager earned for each 1% they strayed from the benchmark. Above 0.5 is uncommon."],
   ["beta", "How far a fund moves for each 1% move in its benchmark. 1.3 means it rises and falls about 30% more than the benchmark."],
   ["up capture", "The share of the benchmark's rising months a fund kept. Above 100% means it rose more."],
   ["down capture", "The share of the benchmark's falling months a fund took. Below 100% means it fell less."],
@@ -9506,7 +9822,7 @@ function setUpHeroLines() {
   view.prepend(canvas);
   const context = canvas.getContext("2d");
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-  // The six funds' real month end prices, each scaled to start at 1, drawn on a log scale like a growth chart.
+  // The analysed funds' real month end prices, each scaled to start at 1, drawn on a log scale like a growth chart.
   let loadedFor = "", stripTop = 0, series = [], months = [], low = 0, high = 1, born = 0, frame = 0, onScreen = true, width = 0, height = 0;
   function load() {
     const pool = typeof includedFunds === "function" ? includedFunds() : (typeof fundNames === "function" ? fundNames() : []);
@@ -9651,6 +9967,6 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
   document.body.prepend(layer);
 })();
 
-checkLiveLink();
+checkLiveLink().then(restoreChoices);
 </script>
 </body></html>

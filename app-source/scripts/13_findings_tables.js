@@ -57,11 +57,11 @@ const READ_HINTS = {
 
 // For anyone new to investing: what each section means for your money.
 const WHY_IT_MATTERS = {
-  "finding-recommendations": "Active funds cost more than trackers. If the manager cannot beat a tracker reliably, the extra fee buys nothing.",
-  "finding-monte-carlo": "Nobody knows the future, so a range is more honest than one number. The bad case shows what you may need to live with.",
+  "finding-recommendations": "Active funds cost more than trackers. This checks whether the higher fee came with a higher return, and whether the gap is statistically reliable.",
+  "finding-monte-carlo": "Future returns are uncertain, so the simulation shows a range of outcomes rather than one number. The 5th percentile shows a weak outcome.",
   "finding-risk": "Funds that fall together protect you less in a bad year, whatever their names.",
   "finding-fees": "Fees are taken every year, good or bad, so small differences grow large over decades.",
-  "finding-skill": "Many active funds trail their benchmark over time, so a lead has to be steady to count.",
+  "finding-skill": "A lead over the benchmark is only statistically reliable when it is large and steady from year to year.",
   "finding-peers": "One fund's record can be luck. Setting it against every similar fund shows how often beating the index happens at all.",
   "finding-overlap": "Two funds that own the same companies are close to one fund held twice.",
   "finding-exposure": "A few very large companies can become a big share of your money without you choosing them.",

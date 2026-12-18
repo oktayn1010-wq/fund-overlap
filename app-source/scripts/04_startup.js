@@ -35,7 +35,7 @@ function renderFundControls() {
       if (include.checked && analysedCount() >= MAX_ANALYSED) {
         include.checked = false;
         const note = document.getElementById("fund-add-note");
-        if (note) { note.textContent = `The analysis takes up to ${MAX_ANALYSED} funds. Untick one first.`; note.dataset.state = "error"; }
+        if (note) { note.textContent = `The analysis takes up to ${MAX_ANALYSED} funds, stocks and ETFs. Untick one first.`; note.dataset.state = "error"; }
         return;
       }
       if (include.checked) analysis.excluded.delete(fund); else analysis.excluded.add(fund);
@@ -195,6 +195,8 @@ function refresh() {
   document.body.classList.add("busy");
   clearTimeout(refreshTimer);
   refreshTimer = setTimeout(runAnalysis, 220);
+  if (typeof saveChoices === "function") saveChoices();
+  if (typeof renderWatchlist === "function") renderWatchlist();
 }
 
 // The Fidelity fund was dropped from the project, so the example data leaves it out too.
@@ -253,7 +255,7 @@ document.getElementById("toggle-controls").addEventListener("click", (event) => 
     close(); input.value = "";
     const existing = watchBySymbol(result.symbol)?.key;
     if (existing && includedFunds().includes(existing)) { say(`${existing} is already in the analysis.`, "ready"); return; }
-    if (analysedCount() >= MAX_ANALYSED) { say(`The analysis takes up to ${MAX_ANALYSED} funds. Untick one below first.`, "error"); return; }
+    if (analysedCount() >= MAX_ANALYSED) { say(`The analysis takes up to ${MAX_ANALYSED} funds, stocks and ETFs. Untick one below first.`, "error"); return; }
     if (!existing && analysis.watch.size >= MAX_ADDED) { say(`You have added ${MAX_ADDED}, the most at once. Remove one under the search bars first.`, "error"); return; }
     say(`Loading ${result.name}…`, "loading");
     const key = existing || (await chooseResult(result));

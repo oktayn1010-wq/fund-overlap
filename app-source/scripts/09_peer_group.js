@@ -68,7 +68,8 @@ async function loadPeers() {
 
 function peerPrices(rows) {
   const prices = new Map();
-  for (const [day, price] of rows || []) if (day.slice(0, 7) !== currentMonthKey()) prices.set(day.slice(0, 7), price);
+  const includeThisMonth = document.getElementById("include-partial")?.checked ?? true;   // the same rule as every other figure
+  for (const [day, price] of rows || []) if (includeThisMonth || day.slice(0, 7) !== currentMonthKey()) prices.set(day.slice(0, 7), price);
   return prices;
 }
 

@@ -1,11 +1,15 @@
 /* Fund ratings and the report: how each active fund did against its benchmark, and the printable report. */
 
 
-function rateFund(fund, settings) {
+// period: rate only the last 3 or 6 months. Every figure on the card is then worked out from those months alone.
+function rateFund(fund, settings, period = null) {
   const benchmark = analysis.fundSettings[fund]?.benchmark;
   if (!benchmark || !analysis.prices[fund] || !analysis.prices[benchmark]) return null;
-  const { months, returns } = monthlyReturns([fund, benchmark]);
-  if (months.length <= settings.window) return null;
+  const all = monthlyReturns([fund, benchmark]);
+  if (all.months.length <= settings.window) return null;
+  if (period && all.months.length < period) return null;
+  const months = period ? all.months.slice(-period) : all.months;
+  const returns = period ? { [fund]: all.returns[fund].slice(-period), [benchmark]: all.returns[benchmark].slice(-period) } : all.returns;
   const stats = skillStatistics(returns[fund], returns[benchmark], settings.window);
   const trackerFees = fundNames().filter((fund) => !analysis.fundSettings[fund]?.benchmark && analysis.fundSettings[fund]?.ocf && !isCompany(fund)
     && fund !== "BOND").map((fund) => analysis.fundSettings[fund].ocf);   // share trackers: a gilt fund is not an alternative to a share fund
@@ -17,39 +21,69 @@ function rateFund(fund, settings) {
   const gap = `${percent(Math.abs(stats.averageActiveReturn))} a year`;
   const yearsText = `${Math.round(stats.years)} years`;
   let rating, reason, tone, order;
-  if (stats.tStat >= 2) {
+  const totalReturn = (series) => series.reduce((value, monthReturn) => value * (1 + monthReturn), 1) - 1;
+  const fundTotal = totalReturn(returns[fund]), benchmarkTotal = totalReturn(returns[benchmark]);
+  if (period) {
+    // A few months: say which way the gap went, and that it is too short to test.
+    const gapTotal = fundTotal - benchmarkTotal;
+    const name = periodName(period);
+    rating = `${gapTotal >= 0 ? "Ahead of" : "Behind"} ${benchmark} over ${name}`; tone = gapTotal >= 0 ? "buy" : "sell"; order = 1;
+    reason = `Over the ${lastPeriod(period)} (${monthLabel(all.months.at(-period - 1) ?? months[0])} to ${monthLabel(months.at(-1))}) it returned ${plusMinus(fundTotal)} against ${plusMinus(benchmarkTotal)} for ${benchmark}, `
+      + `${gapTotal >= 0 ? "ahead" : "behind"} by ${percent(Math.abs(gapTotal), 1)}. `
+      + (Math.abs(stats.tStat) >= 2 ? `The t statistic is ${fixed(stats.tStat)}, past 2, though ${period} monthly returns is a short record.`
+        : `With ${period} monthly returns the t statistic is ${fixed(stats.tStat)}, below 2, so this gives the direction of the gap, not whether it is reliable.`);
+  } else if (stats.tStat >= 2) {
     rating = `Reliably beat ${benchmark}`; tone = "buy"; order = 0;
-    reason = `Over ${yearsText} it beat ${benchmark} by ${gap}, steadily enough that luck is unlikely.`;
+    reason = `Over ${yearsText} it beat ${benchmark} by ${gap}, consistently enough to be statistically reliable (t statistic ${fixed(stats.tStat)}).`;
   } else if (stats.tStat <= -2) {   // the same bar as beating: a t statistic of 2 either way
     rating = `Reliably trailed ${benchmark}`; tone = "sell"; order = 2;
-    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}, consistently. A tracker of ${benchmark} would have done better.`;
+    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}, consistently enough to be statistically reliable (t statistic ${fixed(stats.tStat)}). A tracker of ${benchmark} returned more over the period.`;
   } else if (!ahead && pricey) {
-    // Not proven worse, but it cost several times more and still came out behind: the fee bought nothing.
+    // Behind its benchmark, not reliably, at several times a tracker's fee.
     rating = `Trailed ${benchmark} at a higher fee`; tone = "sell"; order = 2;
-    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}. That gap swung too much to prove the manager is worse, but it charges ${percent(fee, 2)} a year against ${percent(cheapest, 2)} for the cheapest tracker, so the extra fee bought nothing.`;
+    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}. The gap varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}). It charges ${percent(fee, 2)} a year, against ${percent(cheapest, 2)} for the cheapest tracker.`;
   } else if (ahead) {
     rating = `Beat ${benchmark}, not reliably`; tone = "hold"; order = 1;
-    reason = `Over ${yearsText} it beat ${benchmark} by ${gap}, but the lead swung so much from year to year that it could be luck.`;
+    reason = `Over ${yearsText} it beat ${benchmark} by ${gap}. The lead varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}).`;
   } else {
     rating = `Trailed ${benchmark}, not reliably`; tone = "hold"; order = 1;
-    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}, but not consistently enough to say the manager is worse.`;
+    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}. The gap varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}).`;
   }
   const growth = (series) => series.reduce((value, monthReturn) => value * (1 + monthReturn), currentAmount());
   const overlap = analysis.holdings[fund] && analysis.holdings[benchmark] ? calculateOverlap(analysis.holdings[fund], analysis.holdings[benchmark]) : null;
   return { name: fund, symbol: fund, kind: "Active fund", rating, reason, tone, order, reliablyBeat: tone === "buy",
            fundGrowth: growth(returns[fund]), benchmarkGrowth: growth(returns[benchmark]),
-           trackerGrowth: trackerComparison(fund, benchmark),
+           trackerGrowth: trackerComparison(fund, benchmark, period),
+           period, fundTotal, benchmarkTotal, excessTotal: fundTotal - benchmarkTotal,
            consensus: null, counts: null, analysts: null, targets: null,
            benchmark, standIn: false,
            excess: stats.averageActiveReturn, tStat: stats.tStat,
            trackingError: stats.trackingError, years: stats.years, overlap,
            informationRatio: stats.informationRatio, beta: stats.beta, upCapture: stats.upCapture, downCapture: stats.downCapture,
            trust: typeof peerFor === "function" ? peerFor(liveStatus?.tickers?.[fund]) || null : null,
+           recent: recentAgainst(fund, benchmark),
+           gap3: recentGap(recentAgainst(fund, benchmark), 3), gap6: recentGap(recentAgainst(fund, benchmark), 6),
            fee, feeHurdle: fee && BENCHMARK_TRACKER_FEES[benchmark] ? fee - BENCHMARK_TRACKER_FEES[benchmark][0] : null };
 }
 
+// The fund and its benchmark over the last 3 and 6 months, using only months both have prices for,
+// so a fund whose price lags a month behind is not compared with a different period.
+const plusMinus = (value) => `${value >= 0 ? "+" : "−"}${percent(Math.abs(value), 1)}`;
+const periodName = (months) => (months === 12 ? "1 year" : `${months} months`);
+const lastPeriod = (months) => (months === 12 ? "last year" : `last ${months} months`);
+const recentGap = (recent, months) => { const period = recent.find((row) => row.months === months); return period ? period.fund - period.benchmark : null; };
+function recentAgainst(fund, benchmark) {
+  const shared = [...(analysis.prices[fund]?.keys() || [])].filter((month) => analysis.prices[benchmark]?.has(month)).sort();
+  const change = (name, months) => analysis.prices[name].get(shared.at(-1)) / analysis.prices[name].get(shared.at(-1 - months)) - 1;
+  return [3, 6].filter((months) => shared.length > months).map((months) => ({ months, fund: change(fund, months), benchmark: change(benchmark, months) }));
+}
+
 function allRatings(settings) {
-  const funds = includedFunds().filter((fund) => !isCompany(fund)).map((fund) => rateFund(fund, settings)).filter(Boolean);
+  // Funds in the analysis, plus any fund you searched for: a searched fund is rated straight away, even if the analysis is full.
+  const searchedFunds = [...(analysis.watch?.keys() || [])].filter((key) => analysis.fundSettings[key]?.benchmark);
+  const funds = [...new Set([...includedFunds(), ...searchedFunds])].filter((fund) => !isCompany(fund)).map((fund) => rateFund(fund, settings)).filter(Boolean);
+  // The same rating over the last 6 and 3 months, for the period switch on each card.
+  for (const rating of funds) rating.periods = [12, 6, 3].map((months) => rateFund(rating.name, settings, months)).filter(Boolean);
   return funds;
 }
 
@@ -76,13 +110,15 @@ function reportRecommendations(settings) {
       { key: "feeHurdle", label: "Fee hurdle", format: (value) => (value === null ? "" : percent(value, 2)) },
       funds.some((fund) => fund.overlap !== null) ? { key: "overlap", label: "Overlap with benchmark", format: (value) => (value === null ? "" : percent(value, 0)) } : null,
       { key: "years", label: "Years", format: (value) => value.toFixed(1) }, { key: "rating", label: "Verdict" },
+      { key: "gap6", label: "Last 6 months against benchmark", format: (value) => (value === null ? "" : plusMinus(value)) },
+      { key: "gap3", label: "Last 3 months against benchmark", format: (value) => (value === null ? "" : plusMinus(value)) },
     ].filter(Boolean), funds)],
   });
 }
 
-function ratingChip(label) {
-  const tone = /^Reliably beat/.test(label) ? "buy" : /^Reliably trailed|at a higher fee$/.test(label) ? "sell"
-    : /not reliably$/.test(label) ? "hold" : "none";
+function ratingChip(label, toneOverride = null) {
+  const tone = toneOverride || (/^Reliably beat/.test(label) ? "buy" : /^Reliably trailed|at a higher fee$/.test(label) ? "sell"
+    : /not reliably$/.test(label) ? "hold" : "none");
   return makeElement("span", { className: `rating rating-${tone}`, text: label });
 }
 
@@ -94,15 +130,17 @@ function benchmarkNote(fund, benchmark) {
 }
 
 // Your amount in the fund and in each of your share trackers, over the months they all share.
-function trackerComparison(fund, benchmark) {
+function trackerComparison(fund, benchmark, period = null) {
   const trackers = includedFunds().filter((otherFund) => otherFund !== fund && !analysis.fundSettings[otherFund]?.benchmark && !isCompany(otherFund)
     && analysis.prices[otherFund] && analysis.holdings[otherFund]);   // share trackers only: the gilt fund holds no companies
   if (!trackers.length) return null;
-  const { months, returns } = monthlyReturns([fund, ...trackers]);
-  if (months.length < 12) return null;
+  const all = monthlyReturns([fund, ...trackers]);
+  if (all.months.length < (period || 12)) return null;
+  const months = period ? all.months.slice(-period) : all.months;
+  const returns = Object.fromEntries(Object.entries(all.returns).map(([name, series]) => [name, period ? series.slice(-period) : series]));
   const grow = (series) => series.reduce((value, monthReturn) => value * (1 + monthReturn), currentAmount());
   return {
-    years: months.length / 12, from: months[0], to: months.at(-1),
+    years: months.length / 12, from: period ? (all.months.at(-period - 1) ?? months[0]) : months[0], to: months.at(-1),
     rows: [fund, ...trackers].map((name) => ({ name, value: grow(returns[name]), isFund: name === fund, isBenchmark: name === benchmark }))
       .sort((barA, barB) => barB.value - barA.value),
   };
@@ -112,7 +150,7 @@ function growthBars(rating) {
   const growth = rating.trackerGrowth;
   if (!growth) {
     return makeElement("div", { className: "growth-compare" }, [
-      makeElement("span", { className: "rc-label", text: `${pounds(currentAmount())} invested ${Math.round(rating.years)} years ago` }),
+      makeElement("span", { className: "rc-label", text: rating.period ? `${pounds(currentAmount())} invested ${rating.period} months ago` : `${pounds(currentAmount())} invested ${Math.round(rating.years)} years ago` }),
       makeElement("div", { className: "growth-pair" }, [
         makeElement("div", {}, [makeElement("span", { text: rating.name }), makeElement("strong", { className: rating.fundGrowth >= rating.benchmarkGrowth ? "up" : "down", text: pounds(rating.fundGrowth) })]),
         makeElement("div", {}, [makeElement("span", { text: rating.benchmark }), makeElement("strong", { text: pounds(rating.benchmarkGrowth) })]),
@@ -122,13 +160,13 @@ function growthBars(rating) {
   return makeElement("div", { className: "growth-compare" }, [
     makeElement("span", { className: "rc-label", text: `${pounds(currentAmount())} invested ${monthLabel(growth.from)} to ${monthLabel(growth.to)}: ${rating.name} against your trackers` }),
     makeElement("div", { className: "growth-bars" }, growth.rows.map((row) => makeElement("div", { className: `growth-bar${row.isFund ? " is-fund" : ""}` }, [
-      makeElement("span", { className: "growth-name" }, [
-        makeElement("i", { style: `background:${fundColour(row.name)}`, "aria-hidden": "true" }), row.name,
+      makeElement("span", { className: "growth-name", title: row.name }, [
+        makeElement("i", { style: `background:${fundColour(row.name)}`, "aria-hidden": "true" }), makeElement("span", { className: "growth-label", text: row.name }),
         row.isBenchmark ? makeElement("em", { text: "benchmark" }) : null].filter(Boolean)),
       makeElement("span", { className: "growth-track" }, makeElement("i", { style: `width:${(row.value / top) * 100}%;background:${fundColour(row.name)}` })),
       makeElement("strong", { text: pounds(row.value) }),
     ]))),
-    makeElement("p", { className: "growth-note", text: `The verdict uses ${rating.benchmark}${benchmarkNote(rating.name, rating.benchmark)}. VUSA and CNX1 hold only US shares, so beating or trailing them mostly reflects how US tech did, not the manager.` }),
+    makeElement("p", { className: "growth-note", text: `The verdict uses ${rating.benchmark}${benchmarkNote(rating.name, rating.benchmark)}. VUSA and CNX1 hold only US shares, so the gap against them mostly reflects how US shares did over the period.` }),
   ]);
 }
 
@@ -151,21 +189,39 @@ function fundRatingSentence(funds) {
   const tail = reliable.length === funds.length ? `, and ${gaps} reliable.`
     : reliable.length ? `, but only ${names(reliable)} did so reliably.`
     : `, but ${funds.length === 1 ? "the gap is not" : "neither gap is"} reliable enough to rule out luck.`;
-  const feeLine = feeOnly.length ? ` ${names(feeOnly)} also ${feeOnly.length === 1 ? "charges" : "charge"} several times a tracker's fee, so the extra cost bought nothing.` : "";
-  return parts.join(" and ") + tail + feeLine;
+  const feeLine = feeOnly.length ? ` ${names(feeOnly)} also ${feeOnly.length === 1 ? "charges" : "charge"} several times a tracker's fee and returned less than the benchmark.` : "";
+  const recent = funds.filter((fund) => Number.isFinite(fund.gap3)).map((fund) =>
+    `${fund.name} was ${fund.gap3 >= 0 ? "ahead of" : "behind"} ${fund.benchmark} by ${percent(Math.abs(fund.gap3), 1)}`);
+  const recentLine = recent.length ? ` Over the last 3 months, ${recent.join(" and ")}.` : "";
+  return parts.join(" and ") + tail + feeLine + recentLine;
+}
+
+// One period choice for every rating card, kept in this browser.
+const RATING_PERIOD_KEY = "fund-overlap-rating-period";
+let ratingPeriod = (() => { try { return localStorage.getItem(RATING_PERIOD_KEY) || "all"; } catch { return "all"; } })();
+function setRatingPeriod(period) {
+  ratingPeriod = period;
+  try { localStorage.setItem(RATING_PERIOD_KEY, period); } catch { /* remembering is only a convenience */ }
+  document.querySelectorAll(".rating-card").forEach((card) => {
+    const has = [...card.querySelectorAll(".rc-body")].some((node) => node.dataset.period === period);
+    const show = has ? period : "all";
+    card.querySelectorAll(".rc-body").forEach((node) => { node.hidden = node.dataset.period !== show; });
+    card.querySelectorAll(".rc-period button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.period === show)));
+  });
 }
 
 function fundVerdictCards(funds) {
   const metric = (label, value, note, tone = "") => makeElement("div", { className: "fund-metric" }, [
     makeElement("span", { className: "rc-label", text: label }), makeElement("strong", { className: tone, text: value }), makeElement("span", { className: "fund-metric-note", text: note })]);
-  return makeElement("div", { className: "rating-cards" }, funds.map((fund) => makeElement("article", { className: "rating-card" }, [
-    makeElement("div", { className: "rc-head" }, [
-      makeElement("div", {}, [makeElement("h4", { text: fund.name }), makeElement("span", { className: "rc-kind",
-        text: `Active fund, compared with ${fund.benchmark}${benchmarkNote(fund.name, fund.benchmark)}` })]),
-    ]),
-    makeElement("div", { className: "rc-body" }, [
+  const signed = (value, digits = 1) => `${value >= 0 ? "+" : "−"}${percent(Math.abs(value), digits)}`;
+  // One card body: the verdict, its reason, the bars and the figures, for the full record or a recent period.
+  const body = (fund) => {
+    const span = fund.period ? `over ${periodName(fund.period)}` : "a year";
+    const hurdle = fund.feeHurdle === null ? null : fund.period ? fund.feeHurdle * fund.period / 12 : fund.feeHurdle;
+    return makeElement("div", { className: "rc-body" }, [
       makeElement("div", { className: "rc-ours" }, [
-        makeElement("span", { className: "rc-label", text: `Verdict against ${fund.benchmark}` }), ratingChip(fund.rating),
+        makeElement("span", { className: "rc-label", text: fund.period ? `The ${lastPeriod(fund.period)} against ${fund.benchmark}` : `Verdict against ${fund.benchmark}, all time` }),
+        ratingChip(fund.rating, fund.period ? fund.tone : null),
         makeElement("p", { className: "rc-reason", text: fund.reason }),
         growthBars(fund),
         fund.trust ? noteBox(`${fund.name} is an investment trust`, [
@@ -175,21 +231,46 @@ function fundVerdictCards(funds) {
         ], "Discount and gearing: AIC.") : null,
       ].filter(Boolean)),
       makeElement("div", { className: "fund-metrics" }, [
-        metric("Excess return", `${fund.excess >= 0 ? "+" : "−"}${percent(Math.abs(fund.excess), 1)}`, "a year, against the benchmark", fund.excess >= 0 ? "up" : "down"),
-        metric("t statistic", fixed(fund.tStat), "2 or more means the gap is reliable"),
-        metric("Tracking error", percent(fund.trackingError, 1), "how far it strays a year"),
-        fund.overlap === null ? null : metric("Overlap with benchmark", percent(fund.overlap, 0), "low overlap adds diversification"),
+        fund.period
+          ? metric("Excess return", signed(fund.excessTotal), `over ${periodName(fund.period)}: ${plusMinus(fund.fundTotal)} against ${plusMinus(fund.benchmarkTotal)}`, fund.excessTotal >= 0 ? "up" : "down")
+          : metric("Excess return", signed(fund.excess), "a year, against the benchmark", fund.excess >= 0 ? "up" : "down"),
+        metric("t statistic", fixed(fund.tStat), fund.period ? `from ${fund.period} monthly returns; 2 or more means reliable` : "2 or more means the gap is reliable"),
+        metric("Tracking error", percent(fund.trackingError, 1), fund.period ? `how far it strayed, a yearly rate from ${fund.period} months` : "how far it strays a year"),
+        fund.overlap === null ? null : metric("Overlap with benchmark", percent(fund.overlap, 0), "of its 10 largest holdings in common with the benchmark, today"),
         Number.isFinite(fund.informationRatio) ? metric("Information ratio", fixed(fund.informationRatio), "excess return per 1% of tracking error") : null,
         Number.isFinite(fund.beta) ? metric("Beta", fixed(fund.beta), `moves ${fixed(fund.beta)}% for each 1% move in ${fund.benchmark}`) : null,
-        Number.isFinite(fund.upCapture) && Number.isFinite(fund.downCapture) ? metric("Up and down capture",
-          `${percent(fund.upCapture, 0)} / ${percent(fund.downCapture, 0)}`, `share of ${fund.benchmark}'s rising and falling months it took`) : null,
+        metric("Up and down capture",
+          `${Number.isFinite(fund.upCapture) ? signedPercent(fund.upCapture, 0) : "N/A"} / ${Number.isFinite(fund.downCapture) ? signedPercent(fund.downCapture, 0) : "N/A"}`,
+          `share of ${fund.benchmark}'s rising and falling months it took${fund.period && !(Number.isFinite(fund.upCapture) && Number.isFinite(fund.downCapture)) ? `; N/A: no ${Number.isFinite(fund.upCapture) ? "falling" : "rising"} months in the period` : ""}`),
         fund.trust ? metric("Discount to NAV", `${percent(Math.abs(fund.trust.discount), 1)} ${fund.trust.discount < 0 ? "below" : "above"}`, "share price against the value of its holdings, AIC, 4 Dec 2026") : null,
         fund.trust ? metric("Gearing", percent(fund.trust.gearing, 0), "borrowed money as a share of shareholders' funds, AIC") : null,
-        fund.feeHurdle === null ? null : metric("Fee hurdle", `${percent(fund.feeHurdle, 2)} a year`,
+        hurdle === null ? null : metric("Fee hurdle", `${percent(hurdle, 2)} ${span}`,
           `what it must beat ${fund.benchmark} by just to match a ${percent(BENCHMARK_TRACKER_FEES[fund.benchmark][0], 2)} tracker`),
       ].filter(Boolean)),
-    ]),
-  ])));
+    ]);
+  };
+  return makeElement("div", { className: "rating-cards" }, funds.map((fund) => {
+    const views = [fund, ...(fund.periods || [])];
+    const label = (view) => (view.period ? periodName(view.period) : `All time, ${Math.round(view.years)} years`);
+    const keyOf = (view) => String(view.period || "all");
+    const chosen = views.some((view) => keyOf(view) === ratingPeriod) ? ratingPeriod : "all";
+    const bodies = views.map((view) => { const node = body(view); node.dataset.period = keyOf(view); node.hidden = keyOf(view) !== chosen; return node; });
+    const tabs = views.length > 1 ? makeElement("div", { className: "range-tabs rc-period", role: "group", "aria-label": `Period for ${fund.name}` }, views.map((view) => {
+      const button = makeElement("button", { type: "button", text: label(view), "aria-pressed": String(keyOf(view) === chosen) });
+      button.dataset.period = keyOf(view);
+      button.addEventListener("click", () => setRatingPeriod(keyOf(view)));
+      return button;
+    })) : null;
+    return makeElement("article", { className: "rating-card" }, [
+      makeElement("div", { className: "rc-head" }, [
+        makeElement("div", {}, [makeElement("h4", { text: fund.name }), makeElement("span", { className: "rc-kind",
+          text: `${analysis.watch?.get(fund.name)?.tracker ? "Index fund" : "Active fund"}, compared with ${fund.benchmark}${benchmarkNote(fund.name, fund.benchmark)}` }),
+        analysis.excluded.has(fund.name) ? makeElement("span", { className: "rc-kind rc-note", text: "Rated here only. Tick it in Settings to add it to the other sections too." }) : null].filter(Boolean)),
+        tabs,
+      ].filter(Boolean)),
+      ...bodies,
+    ]);
+  }));
 }
 
 // A copy of a finding for the report: its header, headline and main figure, without controls.
@@ -287,9 +368,11 @@ function searchComparison(funds) {
   if (!searched.length) return null;
   const shown = searched.slice(-REPORT_SEARCH_LIMIT);
   const reference = funds.includes("VWRP") ? "VWRP" : funds[0];
-  const columns = [...shown.map((entry) => ({ key: entry.key, name: entry.key })), ...(reference ? [{ key: reference, name: `${reference} (your fund)` }] : [])];
+  const columns = [...shown.map((entry) => ({ key: entry.key, name: entry.key })), ...(reference ? [{ key: reference, name: `${reference} (in your list)` }] : [])];
   const risk = Object.fromEntries(columns.map((column) => [column.key, riskFigures(column.key, 36)]));
   const rows = [
+    ["3 month return", (symbol) => signedPercent(horizonReturn(symbol, 3))],
+    ["6 month return", (symbol) => signedPercent(horizonReturn(symbol, 6))],
     ["1 year return", (symbol) => signedPercent(horizonReturn(symbol, 12))],
     ["3 year return", (symbol) => signedPercent(horizonReturn(symbol, 36))],
     ["5 year return", (symbol) => signedPercent(horizonReturn(symbol, 60))],
@@ -307,7 +390,7 @@ function searchComparison(funds) {
       makeElement("p", { className: "report-lead", text: `${shown.map((entry) => entry.key).join(", ")} against ${reference}, in pounds with dividends reinvested.`
         + (searched.length > REPORT_SEARCH_LIMIT ? ` Showing the ${REPORT_SEARCH_LIMIT} most recent of ${searched.length} searches.` : "") }),
       makeElement("div", { className: "table-wrap" }, table),
-      makeElement("h3", { text: "Already in your funds?" }),
+      makeElement("h3", { text: "Already held through your list?" }),
       infoRows(shown.map((entry) => [entry.key, heldThroughFunds(entry.key, funds)]), "report-rows"),
     ],
   };
@@ -350,7 +433,7 @@ function buildReport() {
       "This report is for education only. It is not a recommendation to buy, hold or sell any investment, it does not know your circumstances, and the author is not authorised by the Financial Conduct Authority and accepts no liability for any loss. Past performance is not a reliable guide to future returns."]),
     searched.length ? null : makeElement("aside", { className: "report-nothing-searched" }, [
       makeElement("p", {}, [makeElement("strong", { text: "Nothing searched yet. " }),
-        `This report covers your ${funds.length} funds only. Search up to ${REPORT_SEARCH_LIMIT} funds, stocks or ETFs, then build the report again to compare them with your funds here.`]),
+        `This report covers your ${funds.length} only (${describeMix(funds)}). Search up to ${REPORT_SEARCH_LIMIT} funds, stocks or ETFs, then build the report again to compare them with your funds here.`]),
       searchButtons()]),
     makeElement("section", { className: "report-keypoints" }, [
       makeElement("h2", { text: "Key points" }),

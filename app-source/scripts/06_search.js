@@ -8,6 +8,28 @@ function currentMonthKey() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
+// What each item is, in plain words, so text about a mixed list says which are funds, stocks and ETFs.
+const OWN_KINDS = { VWRP: "ETF", CNX1: "ETF", VUSA: "ETF", VFEM: "ETF", BOND: "ETF", FUNDSMITH: "fund", SMT: "investment trust" };
+function kindOf(key) {
+  if (OWN_KINDS[key]) return OWN_KINDS[key];
+  const entry = analysis.watch?.get(key);
+  const type = String(entry?.type || "").toLowerCase();
+  if (entry?.company || /equity|stock/.test(type) || isCompany(key)) return "stock";
+  if (/etf/.test(type)) return "ETF";
+  if (/trust/.test(type)) return "investment trust";
+  if (/fund|mutual/.test(type)) return "fund";
+  return "";
+}
+const withKind = (key) => (kindOf(key) ? `${key} (${kindOf(key)})` : key);
+// "6: 5 ETFs and 1 fund"
+function describeMix(keys) {
+  const counts = new Map();
+  for (const key of keys) { const kind = kindOf(key) || "fund"; counts.set(kind, (counts.get(kind) || 0) + 1); }
+  const plural = (kind, count) => (count === 1 ? kind : kind === "ETF" ? "ETFs" : kind === "investment trust" ? "investment trusts" : `${kind}s`);
+  const parts = [...counts].map(([kind, count]) => `${count} ${plural(kind, count)}`);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0] || "";
+}
+
 // While anything the reader is waiting for is loading, a thin blue bar runs across the top of the page.
 // Background refreshes (quotes every minute) pass quiet, so the bar only means "wait".
 let pendingLoads = 0;
@@ -174,6 +196,7 @@ function showResultsMessage(text) {
 }
 
 // What you add is shown by a readable name, never Yahoo's code: "Fidelity Index World P Acc" becomes "Fidelity Index World".
+let restoringChoices = false;   // true while a refresh puts back what you had added, so no messages pop up
 const MAX_ADDED = 5;   // added funds, stocks and ETFs at once, on top of the site's own trackers
 // Words that only describe the share class, currency or legal form. They are removed from the end of a name only,
 // so "Artemis Income" and "Fidelity Index US" keep their meaning.
@@ -217,6 +240,7 @@ function alreadyHave(result) {
 
 // A short note in the status card, for when nothing new is loaded.
 function searchNotice(title, text) {
+  if (restoringChoices) return;
   const box = document.getElementById("search-status");
   if (!box) return;
   clearTimeout(statusTimer);
@@ -276,6 +300,7 @@ function pageStatus(state, text, hideAfter = 0) {
 }
 
 function searchStatus(state, result, detail = "") {
+  if (restoringChoices) return;
   const box = document.getElementById("search-status");
   clearTimeout(statusTimer);
   const label = result.key || result.name;
@@ -292,7 +317,7 @@ function searchStatus(state, result, detail = "") {
     settingsLink.addEventListener("click", () => { box.hidden = true; document.getElementById("toggle-controls")?.click(); });
     box.replaceChildren(statusMark(state), makeElement("span", { className: "search-status-text" }, [
       makeElement("strong", { text: company || full ? `${label} added to your list` : `${label} added and analysed` }),
-      makeElement("span", { text: full ? `The analysis already has ${MAX_ANALYSED} funds, so it is in Settings but unticked. Untick another fund to swap it in.` : company
+      makeElement("span", { text: full ? `The analysis already has ${MAX_ANALYSED} funds, stocks and ETFs, so it is in Settings but unticked. Untick another to swap it in.` : company
         ? "It is in Watchlist and Compare. Companies are not counted as funds in the analysis."
         : "It is now in Settings and included in every section of the analysis. Untick it in Settings to leave it out." })]),
       makeElement("span", { className: "status-links" }, company ? [open] : [settingsLink, open]));
@@ -391,7 +416,7 @@ async function chooseResult(result) {
   const have = alreadyHave(result);
   if (have?.kind === "own") {
     if (have.on) { searchNotice(`${have.key} is already in your list`, "It is one of the funds this site starts with, so there is nothing new to add."); return; }
-    if (includedFunds().length >= MAX_ANALYSED) { searchNotice(`${have.key} is one of the site's funds`, `The analysis already has ${MAX_ANALYSED} funds. Untick one in Settings, then tick ${have.key}.`); return; }
+    if (includedFunds().length >= MAX_ANALYSED) { searchNotice(`${have.key} is one of the site's funds`, `The analysis already has ${MAX_ANALYSED} funds, stocks and ETFs. Untick one in Settings, then tick ${have.key}.`); return; }
     analysis.excluded.delete(have.key);
     if (typeof renderSettings === "function") renderSettings();
     refresh();
@@ -409,7 +434,7 @@ async function chooseResult(result) {
     return null;
   }
   const key = readableName(result);
-  analysis.watch.set(key, { ...result, key, quote: null, monthly: null });
+  analysis.watch.set(key, { ...result, key, quote: null, monthly: null, result });
   updateSearchNudges();
   renderWatchlist();
   searchStatus("loading", { ...result, name: key });
@@ -427,11 +452,12 @@ async function chooseResult(result) {
     }
     applyLiveData(key, data, result.name);
     const isCompany = data.holdings && data.holdings.kind === "company";
-    // An active fund you add is checked against a low cost tracker of its market, like Fundsmith and SMT.
-    // ETFs and index funds are trackers themselves, so there is no manager to judge.
+    // Any fund you add is checked against a low cost tracker of its market, like Fundsmith and SMT, so it appears in the
+    // fund ratings straight away. An index fund is marked as one: the comparison then shows what its fee and tracking cost.
     const addedSettings = analysis.fundSettings[key];
     const isTracker = /\bindex\b|tracker/i.test(result.name || "");
-    if (!isCompany && !isTracker && addedSettings && !addedSettings.benchmark && /fund|trust/i.test(result.type || "")) addedSettings.benchmark = defaultBenchmark(key);
+    if (!isCompany && addedSettings && !addedSettings.benchmark && /fund|trust/i.test(result.type || "")) addedSettings.benchmark = defaultBenchmark(key);
+    analysis.watch.get(key).tracker = isTracker;
     const full = !isCompany && includedFunds().filter((fund) => fund !== key).length >= MAX_ANALYSED;
     if (isCompany || full) analysis.excluded.add(key);
     analysis.watch.get(key).full = full;
@@ -440,6 +466,7 @@ async function chooseResult(result) {
     ensureSettings();
     renderSettings();
     runAnalysis();
+    saveChoices();
     searchStatus("ready", { ...result, name: key });
   } catch (error) {
     if (analysis.watch.has(key)) analysis.watch.get(key).error = error.message;
@@ -460,6 +487,7 @@ function removeSecurity(key) {
   renderWatchlist();
   renderSettings();
   runAnalysis();
+  saveChoices();
 }
 
 function formatPrice(value, currency) {
@@ -509,10 +537,12 @@ function addedChip(entry) {
 
 function renderWatchlist() {
   const box = document.getElementById("watchlist");
-  box.hidden = analysis.watch.size === 0;
+  box.hidden = analysis.watch.size === 0 && !changedFromStart();
+  const reset = makeElement("button", { type: "button", className: "reset-funds", text: "Reset to the starting five" });
+  reset.addEventListener("click", resetChoices);
   box.replaceChildren(
     makeElement("span", { className: "added-label", text: `Your additions, ${analysis.watch.size} of ${MAX_ADDED}` }),
-    makeElement("ul", { className: "added-list" }, [...analysis.watch.values()].map(addedChip)));
+    makeElement("ul", { className: "added-list" }, [...analysis.watch.values()].map(addedChip)), reset);
   if (typeof updateExampleLines === "function") updateExampleLines();
 }
 
@@ -542,3 +572,46 @@ function updateExampleLines() {
   }
 }
 for (const bar of Object.values(SEARCH_BARS)) document.getElementById(bar.input)?.addEventListener("input", updateExampleLines);
+
+
+/* What you have added and ticked is kept in this browser, so a refresh puts it back. */
+const CHOICES_KEY = "fund-overlap-choices";
+function changedFromStart() {
+  const starting = new Set(STARTING_OFF);
+  return analysis.watch.size > 0 || analysis.excluded.size !== starting.size || [...starting].some((fund) => !analysis.excluded.has(fund));
+}
+function saveChoices() {
+  if (restoringChoices) return;
+  try {
+    const added = [...analysis.watch.values()].filter((entry) => entry.result && !entry.error).map((entry) => entry.result);
+    localStorage.setItem(CHOICES_KEY, JSON.stringify({ added, excluded: [...analysis.excluded] }));
+  } catch { /* remembering is only a convenience */ }
+}
+async function restoreChoices() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(CHOICES_KEY)); } catch { return; }
+  if (!saved || !Array.isArray(saved.added)) return;
+  const toAdd = saved.added.filter((result) => result?.symbol && !watchBySymbol(result.symbol)).slice(0, MAX_ADDED);
+  if (toAdd.length) pageStatus("loading", `Putting back the ${toAdd.length === 1 ? "fund, stock or ETF" : `${toAdd.length} funds, stocks and ETFs`} you added.`);
+  restoringChoices = true;
+  try {
+    for (const result of toAdd) await chooseResult(result);
+    analysis.excluded.clear();
+    for (const fund of saved.excluded || []) if (fundNames().includes(fund)) analysis.excluded.add(fund);
+    renderSettings();
+    renderWatchlist();
+    runAnalysis();
+  } finally { restoringChoices = false; }
+  if (toAdd.length) pageStatus("ready", "Your additions are back.", 4000);
+  saveChoices();
+}
+function resetChoices() {
+  restoringChoices = true;
+  try { for (const key of [...analysis.watch.keys()]) removeSecurity(key); } finally { restoringChoices = false; }
+  startingExclusions();
+  renderSettings();
+  renderWatchlist();
+  runAnalysis();
+  saveChoices();
+  pageStatus("ready", "Back to the starting five trackers.", 4000);
+}

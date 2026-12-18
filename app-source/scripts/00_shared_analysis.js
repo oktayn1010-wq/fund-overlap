@@ -776,10 +776,10 @@ function reportExposure() {
 
   return finding({
     ...meta,
-    headline: [`Splitting money equally across all ${funds.length} funds puts `, [percent(portfolioTop, 0)], " into just 10 companies, ",
+    headline: [`Splitting money equally across all ${funds.length} (${describeMix(funds)}) puts `, [percent(portfolioTop, 0)], " into just 10 companies, ",
       moreConcentrated ? "more than " : "less than ", "the ", [percent(marketTop, 0)], ` in ${marketFund} on its own.`,
       moreConcentrated ? " More funds made the portfolio less diversified, not more." : ""],
-    figure: [makeElement("h3", { text: `Top 10 companies across all ${funds.length} funds` }), barList(top, top[0][1]),
+    figure: [makeElement("h3", { text: `Top 10 companies across all ${funds.length}: ${describeMix(funds)}` }), barList(top, top[0][1]),
       exposureComparison(funds, sectors, countries, marketFund),
       covered < 0.995 ? makeElement("p", { className: "muted", text: `${percent(1 - covered)} of the money isn't covered by the holdings files (only each fund's 10 largest holdings are listed).` }) : null,
     ].filter(Boolean),
@@ -942,8 +942,8 @@ function reportRisk() {
   analysis.kpi.avgCorrelation = averageCorrelation;
   return finding({
     ...meta,
-    headline: [`Over ${Math.round(months.length / 12)} years, ${rows[0].fund} was your calmest fund (`, [percent(rows[0].volatility, 0)], ` volatility) and ${rows.at(-1).fund} the bumpiest (`, [percent(rows.at(-1).volatility, 0)],
-      `). Your share funds have an average correlation of `, [fixed(averageCorrelation)],
+    headline: [`Over ${Math.round(months.length / 12)} years, ${withKind(rows[0].fund)} was the calmest (`, [percent(rows[0].volatility, 0)], ` volatility) and ${withKind(rows.at(-1).fund)} the bumpiest (`, [percent(rows.at(-1).volatility, 0)],
+      `). The share funds, stocks and ETFs (everything except the gilt fund) have an average correlation of `, [fixed(averageCorrelation)],
       averageCorrelation >= 0.6 ? ", so in a bad month they tend to fall together."
         : averageCorrelation >= 0.3 ? ", so they only partly move together."
         : ", so they mostly move independently, which helps spread risk."],

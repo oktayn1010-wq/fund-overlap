@@ -93,7 +93,7 @@ def explorer_script():
     months = 'const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];\n'
 
     start = "".join((HERE / "scripts" / name).read_text(encoding="utf-8") for name in SCRIPTS)
-    start += "\ncheckLiveLink();\n"
+    start += "\ncheckLiveLink().then(restoreChoices);\n"
     return without_hyphens(months + start)
 
 

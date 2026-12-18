@@ -223,8 +223,8 @@ reportOverlapVsCorrelation = function () {
 (function heatmapReadout() {
   const meaning = (section, value) => {
     const number = parseFloat(String(value).replace("−", "-"));
-    if (section === "finding-overlap") return `${value} of their money is in the same companies${number >= 30 ? ", high" : number >= 10 ? ", moderate" : ", low"}.`;
-    return `correlation ${value}: ${number >= 0.9 ? "they move almost in step" : number >= 0.7 ? "they move closely together" : number >= 0.4 ? "they partly move together" : "they move largely independently"}.`;
+    if (section === "finding-overlap") return `${value} of their 10 largest holdings are the same companies. ${number >= 30 ? "High overlap (30% or more)." : number >= 10 ? "Moderate overlap (10% to 30%)." : "Low overlap (under 10%)."}`;
+    return `their monthly returns have a correlation of ${value}. ${number >= 0.9 ? "Very high (0.9 or more): they rose and fell almost in step." : number >= 0.7 ? "High (0.7 to 0.9): they usually moved the same way." : number >= 0.4 ? "Moderate (0.4 to 0.7): they partly moved together." : "Low (under 0.4): they often moved differently."}`;
   };
   const readoutFor = (wrap) => {
     let box = wrap.previousElementSibling;
@@ -245,7 +245,7 @@ reportOverlapVsCorrelation = function () {
     const wrap = table.closest(".table-wrap") || table;
     const section = table.closest(".finding")?.id || "";
     readoutFor(wrap).textContent = rowName === colName ? `${rowName} with itself, always 1.00, so it is left plain.`
-      : `${rowName} and ${colName}: ${meaning(section, cell.textContent.trim())}`;
+      : `${withKind(rowName)} and ${withKind(colName)}: ${meaning(section, cell.textContent.trim())}`;
   });
   document.addEventListener("pointerout", (event) => {
     const table = event.target.closest?.("table.heat");

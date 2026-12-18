@@ -1,6 +1,7 @@
 /* Watchlist: a list of your funds and searches, and a detail view with a price chart for the one you pick. */
 
-const RANGES = [["1Y", 12], ["3Y", 36], ["5Y", 60], ["Max", Infinity]];
+const RANGES = [["3M", 3], ["6M", 6], ["1Y", 12], ["3Y", 36], ["5Y", 60], ["Max", Infinity]];
+const rangeName = (label) => (label === "Max" ? "All" : label.replace("Y", " yr").replace("M", " mo"));
 let selectedMarket = null;
 let selectedRange = "3Y";
 
@@ -124,7 +125,8 @@ function priceChart(key, months) {
   const cross = make("line", { x1: 0, x2: 0, y1: 0, y2: height, class: "pc-cross", "vector-effect": "non-scaling-stroke", visibility: "hidden" }, svg);
   plot.append(svg);
   // Labels and markers in HTML, so they keep their shape when the chart stretches.
-  plot.append(...ticks.map((tick) => makeElement("span", { className: "pc-tick", style: `top:${(y(tick) / height) * 100}%`, text: compactPounds(tick) })));
+  const tickText = axisLabels(ticks);
+  plot.append(...ticks.map((tick, i) => makeElement("span", { className: "pc-tick", style: `top:${(y(tick) / height) * 100}%`, text: tickText[i] })));
   const marker = makeElement("i", { className: `pc-dot ${tone}` });
   const tag = makeElement("span", { className: `pc-tag ${tone}` });
   plot.append(marker, tag);
@@ -211,7 +213,7 @@ function marketDetail(item) {
     !quote && series.length ? makeElement("span", { className: "caption", text: `Month end close, ${monthLabel(series.at(-1)[0])}` }) : null,
   ].filter(Boolean));
   const tabs = makeElement("div", { className: "range-tabs", role: "group", "aria-label": "Chart range" }, RANGES.map(([label]) => {
-    const tab = makeElement("button", { type: "button", text: label === "Max" ? "All" : label.replace("Y", " yr"), "aria-pressed": String(label === selectedRange) });
+    const tab = makeElement("button", { type: "button", text: rangeName(label), "aria-pressed": String(label === selectedRange) });
     tab.addEventListener("click", () => { selectedRange = label; marketDetail(item); });
     return tab;
   }));

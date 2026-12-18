@@ -397,7 +397,7 @@ const TERMS = [
   ["benchmark", "The index a fund is compared with to judge how well it did."],
   ["excess return", "How much more, or less, a fund returned than its benchmark each year."],
   ["tracking error", "How much a fund's lead or lag on its benchmark changes from year to year."],
-  ["information ratio", "Excess return divided by tracking error: how much extra return a manager earned for each 1% they strayed from the benchmark. 0.5 or more is good."],
+  ["information ratio", "Excess return divided by tracking error: how much extra return a manager earned for each 1% they strayed from the benchmark. Above 0.5 is uncommon."],
   ["beta", "How far a fund moves for each 1% move in its benchmark. 1.3 means it rises and falls about 30% more than the benchmark."],
   ["up capture", "The share of the benchmark's rising months a fund kept. Above 100% means it rose more."],
   ["down capture", "The share of the benchmark's falling months a fund took. Below 100% means it fell less."],
