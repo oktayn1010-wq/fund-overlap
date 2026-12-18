@@ -15,7 +15,7 @@ These come from the first version of the project, which used VWRP, CNX1, VUSA, B
 - Scottish Mortgage beat the FTSE All World by 4.8% a year (15.9% a year against 11.1%), with a t statistic of 1.13 and a beta of 1.47. Its average monthly lead was larger, 6.5% a year, but its bigger swings cost some of that once returns compound. The lead was large but too erratic to rule out luck. On 4 December 2026 it traded at an 8.0% discount to its assets, with 2% gearing (AIC).
 - 2 of the 9 global trusts beat the FTSE All World after fees over 10 years. None had a t statistic of 2 or more.
 
-This is an educational project. It is not financial advice or a recommendation to buy, hold or sell any investment.
+This is a personal educational project. It is not financial advice, investment research or a recommendation to buy, hold or sell any investment, and the author is not authorised or regulated by the Financial Conduct Authority. Past performance is not a reliable guide to future returns, investments can fall as well as rise, and projections are simulations, not forecasts. Figures may be delayed, incomplete or wrong and are provided as they are, without warranty; the author accepts no liability for any loss arising from their use.
 
 ## Manager metrics used
 
