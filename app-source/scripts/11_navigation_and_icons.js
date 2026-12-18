@@ -245,11 +245,11 @@ for (const button of document.querySelectorAll("[data-focus-search]")) {
   let lastY = window.scrollY;
   const typingInBar = () => bar.contains(document.activeElement) && document.activeElement.matches("input, select, textarea");
   window.addEventListener("scroll", () => {
-    const y = window.scrollY;
-    if (Math.abs(y - lastY) < SMALL_MOVE) return;
-    const goingDown = y > lastY;
-    lastY = y;
-    const nearTop = y < bar.offsetHeight;
+    const scrollTop = window.scrollY;
+    if (Math.abs(scrollTop - lastY) < SMALL_MOVE) return;
+    const goingDown = scrollTop > lastY;
+    lastY = scrollTop;
+    const nearTop = scrollTop < bar.offsetHeight;
     bar.classList.toggle("topnav-away", goingDown && !nearTop && !typingInBar());
   }, { passive: true });
   bar.addEventListener("focusin", () => bar.classList.remove("topnav-away"));   // keyboard users can always reach it

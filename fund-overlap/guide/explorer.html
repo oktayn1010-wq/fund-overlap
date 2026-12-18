@@ -3847,13 +3847,14 @@ html body .topnav.topnav-away { transform: translateY(calc(-100% - 16px)); opaci
 @media (prefers-reduced-motion: reduce) { html body .topnav { transition: none; } }
 
 /* Growth bars in the fund ratings: long names wrap onto a second line instead of running under the bar */
-html body .app .growth-bar { grid-template-columns: 184px minmax(0, 1fr) 104px; }
-html body .app .growth-name { white-space: normal; min-width: 0; }
-html body .app .growth-label { min-width: 0; line-height: 20px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* Growth bars, on the site and in the report: a wide name column that wraps long names onto two lines, a clear gap before the bar */
+html body :is(.app, .report-page) .growth-bar { grid-template-columns: minmax(150px, 200px) minmax(0, 1fr) 104px; column-gap:16px; }
+html body :is(.app, .report-page) .growth-name { white-space: normal; min-width: 0; text-decoration: none; }
+html body :is(.app, .report-page) .growth-label { min-width: 0; line-height: 20px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 /* The rated fund's own row: a faint tint, like a selected row elsewhere, with no outline or underline */
-html body .app .growth-bar.is-fund { background: rgba(110, 168, 255, 0.07) !important; border: 0 !important; box-shadow: none !important; outline: 0 !important; }
-html body .app .growth-bar.is-fund strong, html body .app .growth-bar.is-fund .growth-name { color: var(--paper); text-decoration: none; }
-@media (max-width: 760px) { html body .app .growth-bar { grid-template-columns: 120px minmax(0, 1fr) 84px; } }
+html body :is(.app, .report-page) .growth-bar.is-fund { background: rgba(110, 168, 255, 0.07) !important; border: 0 !important; box-shadow: none !important; outline: 0 !important; }
+html body :is(.app, .report-page) .growth-bar.is-fund strong, html body :is(.app, .report-page) .growth-bar.is-fund .growth-name { color: var(--paper); text-decoration: none; }
+@media (max-width: 760px) { html body :is(.app, .report-page) .growth-bar { grid-template-columns: 112px minmax(0, 1fr) 84px; column-gap:12px; } }
 
 /* Anything marked hidden stays hidden, whatever display a later rule gives it (the empty chart tooltip showed as a blue bar) */
 html body [hidden] { display: none !important; }
@@ -3887,6 +3888,47 @@ html body .app .watchlist .reset-funds { margin:0 0 0 4px; padding:4px 12px; fon
 html body .app .watchlist .reset-funds:hover { background: rgba(121, 161, 230, 0.22); color: #fff; }
 html body .app .watchlist .reset-funds:focus-visible { outline: 2px solid #79a1e6; outline-offset: 2px; }
 html body .rating-card .rc-note { display: block; margin-top:4px; color: var(--muted); }
+
+/* Line charts: the latest month on the axis and each line's latest value at its end */
+html body svg.chart text.x-latest { font-weight: 700; fill: var(--paper); }
+html body svg.chart text.end-value { font-weight: 700; font-size:12px;line-height:16px; }
+
+/* Anything you can click shows the pointing hand */
+html body :is(button, [role="button"], a[href], summary, select, label[for], input[type="checkbox"], input[type="radio"], .term, [data-period], .range-tabs button):not(:disabled):not([aria-disabled="true"]) { cursor: pointer !important; }
+html body :is(button, select, input):disabled { cursor: not-allowed !important; }
+
+/* Close settings: once the drawer is open the same button turns into a solid, high contrast Close control */
+html body #toggle-controls[aria-expanded="true"] { background: #f8fafc !important; color: #020617 !important; border: 1px solid #f8fafc !important; font-weight: 700; }
+html body #toggle-controls[aria-expanded="true"] .icon { color: #020617; fill: currentColor; }
+html body #toggle-controls[aria-expanded="true"]:hover { background: #dbe6ff !important; border-color: #dbe6ff !important; }
+html body #toggle-controls:focus-visible, html body #close-report:focus-visible { outline: 2px solid #79a1e6; outline-offset: 2px; }
+
+/* Close report: clearly an exit, not another blue button */
+html body #close-report { background: #f8fafc !important; color: #020617 !important; border: 1px solid #f8fafc !important; font-weight: 700; }
+html body #close-report:hover { background: #dbe6ff !important; }
+
+/* Remove (×) on an added fund: a clear round target that turns red when you point at it */
+html body .added-remove { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius:9999px; font-size:16px;line-height:24px; line-height: 1;
+  color: #e2e8f0; background: rgba(248, 250, 252, 0.1); border: 1px solid rgba(248, 250, 252, 0.28); }
+html body .added-remove:hover, html body .added-remove:focus-visible { color: #fff; background: #dc2626; border-color: #dc2626; outline: none; }
+html body .added-chip:has(.added-remove:hover) { border-color: rgba(220, 38, 38, 0.6); }
+
+/* While Settings is open the top bar stays above the dimmed backdrop, so Close settings is never greyed out behind it */
+html body .app.controls-open .topbar, html body .app.controls-open header { z-index: 61 !important; }
+
+/* Report: the table of every period under each fund's full record */
+html body .rating-card .rc-periods { margin-top:24px; padding-top:24px; border-top: 1px solid var(--line); display: grid; gap:12px; }
+html body .rating-card .rc-periods table { width: 100%; }
+html body .rating-card .rc-periods td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+html body .rating-card .rc-periods td.up { color: #4ade80; } html body .rating-card .rc-periods td.down { color: #f87171; }
+html body .rating-card .rc-periods th[scope="row"], html body .rating-card .rc-periods td:nth-child(2) { white-space: nowrap; }
+/* Report cards sit apart from each other, each with room above its name */
+html body .report-page .rating-cards { display: grid; gap:40px; }
+html body .rating-card .rc-periods th[scope="col"] { white-space: normal; overflow-wrap: break-word; word-break: normal; hyphens: none; vertical-align: bottom; min-width: 64px; }
+html body .rating-card .rc-periods td:last-child { white-space: normal; min-width: 140px; }
+html body .rating-card .rc-periods :is(th, td) { padding-left:8px; padding-right:8px; }
+html body .rating-card .rc-periods th[scope="row"] { font-size: inherit; font-weight: 600; color: var(--paper); text-align: left; }
+html body .rating-card .rc-periods :is(td, th):last-child { text-align: left; }
 </style>
 
 <script>document.documentElement.dataset.theme = "dark";</script>
@@ -4481,6 +4523,10 @@ function skillStatistics(fundReturns, benchmarkReturns, window) {
   return {
     fundReturn: annualisedReturn(fundReturns),
     benchmarkReturn: annualisedReturn(benchmarkReturns),
+    // The gap an investor actually got: compounded yearly return minus the benchmark's. A fund that swings more than its
+    // benchmark can have a positive average monthly gap and still end up behind, so this is the figure stated in words.
+    compoundedGap: annualisedReturn(fundReturns) - annualisedReturn(benchmarkReturns),
+    // Average monthly gap as a yearly rate: the basis of the information ratio and t statistic.
     averageActiveReturn, trackingError, informationRatio,
     tStat: informationRatio * Math.sqrt(years),
     beta: variance ? covariance / variance : NaN,
@@ -4677,7 +4723,7 @@ function fundColour(name) {
   const others = fundNames().filter((fund) => !FUND_ORDER.includes(fund) && !added.includes(fund)).sort();
   const order = [...added, ...others];
   const taken = new Set(FUND_ORDER.filter((fund) => analysis.prices?.[fund] && !analysis.excluded?.has(fund)).map((fund) => FUND_SLOTS[fund]));
-  const pool = [...ADDED_COLOUR_ORDER, ...[3, 6, 2, 1].filter((i) => !taken.has(i))];
+  const pool = [...ADDED_COLOUR_ORDER, ...[3, 6, 2, 1].filter((colourIndex) => !taken.has(colourIndex))];
   const index = order.indexOf(name);
   return index >= 0 && index < pool.length ? SERIES_COLOURS[pool[index]] : "var(--muted)";
 }
@@ -4693,7 +4739,9 @@ function niceTicks(low, high, count = 5) {
 }
 
 function lineChart({ series, xLabels, yFormat, zeroLine = false, band = null, height = 280, yMin = null, yMax = null }) {
-  const width = chartWidth(), left = 84, right = 16, top = 16, bottom = 40;
+  // Up to three lines get their latest value written at their end, so the current position reads straight off the chart.
+  const endValues = series.filter((line) => !line.dashed).length <= 3;
+  const width = chartWidth(), left = 84, right = endValues ? 72 : 16, top = 16, bottom = 40;
   const all = series.flatMap((series) => series.values).concat(band ? [...band.low, ...band.high] : []).filter(Number.isFinite);
   let low = Math.min(...all), high = Math.max(...all);
   if (yMin !== null) low = Math.min(low, yMin);
@@ -4725,10 +4773,14 @@ function lineChart({ series, xLabels, yFormat, zeroLine = false, band = null, he
   }
   if (zeroLine) add("line", { x1: left, x2: width - right, y1: y(0), y2: y(0), class: "zero" });
 
+  // Evenly spaced month labels, always ending on the latest month (the current one), so the chart says how up to date it is.
   const labelEvery = Math.max(1, Math.ceil(count / 8));
+  const last = count - 1;
   for (let i = 0; i < count; i += labelEvery) {
-    if (xLabels[i] !== undefined) add("text", { x: x(i), y: height - 10, "text-anchor": "middle" }, xLabels[i]);
+    if (last - i < labelEvery * 1.1 && i !== last) continue;   // too close to the final label
+    if (xLabels[i] !== undefined) add("text", { x: x(i), y: height - 10, "text-anchor": i === last ? "end" : "middle" }, xLabels[i]);
   }
+  if (last % labelEvery !== 0 && xLabels[last] !== undefined) add("text", { x: x(last), y: height - 10, "text-anchor": "end", class: "x-latest" }, xLabels[last]);
 
   if (band) {
     const points = band.high.map((value, i) => `${x(i)},${y(value)}`).concat(band.low.map((value, i) => `${x(i)},${y(value)}`).reverse());
@@ -4740,6 +4792,19 @@ function lineChart({ series, xLabels, yFormat, zeroLine = false, band = null, he
                       "stroke-width": series.width || 2.5, "stroke-dasharray": series.dashed ? "5 4" : "none", "stroke-linejoin": "round",
                       "stroke-linecap": "round", ...(series.dashed ? {} : { pathLength: "1", class: "draw" }) });
   });
+  if (endValues) {
+    const ends = series.filter((line) => !line.dashed).map((line, index) => {
+      const at = line.values.length - 1 + (line.offset || 0), value = line.values.at(-1);
+      return Number.isFinite(value) ? { at, value, colour: line.colour || SERIES_COLOURS[index % SERIES_COLOURS.length] } : null;
+    }).filter(Boolean).sort((endA, endB) => y(endA.value) - y(endB.value));   // top to bottom, so labels can be nudged apart
+    let previous = -Infinity;
+    for (const end of ends) {
+      const labelY = Math.max(y(end.value) + 5, previous + 16);   // keep end labels from overlapping
+      previous = labelY;
+      add("circle", { cx: x(end.at), cy: y(end.value), r: 4, fill: end.colour });
+      add("text", { x: x(end.at) + 8, y: labelY, "text-anchor": "start", class: "end-value", fill: end.colour }, String(yFormat(end.value)).replace(/^-/, "−"));
+    }
+  }
   return svg;
 }
 
@@ -5122,7 +5187,7 @@ function reportSkill(settings) {
   }
   if (!rows.length) return notEnough(meta.id, meta.section, meta.title, `Not enough shared months (needs more than ${settings.window}).`);
   const skilled = rows.filter((row) => row.tStat >= 2).map((row) => row.fund);
-  const beat = rows.filter((row) => row.averageActiveReturn > 0).map((row) => row.fund);
+  const beat = rows.filter((row) => row.compoundedGap > 0).map((row) => row.fund);
   const longest = excessSeries.reduce((seriesA, seriesB) => (seriesA.months.length >= seriesB.months.length ? seriesA : seriesB));
   const listNames = (names) => names.length ? names.join(" and ") : "none";
   return finding({
@@ -5141,7 +5206,7 @@ function reportSkill(settings) {
         "Windows beaten is the share of rolling periods in which the fund was ahead. The periods overlap, so it describes the record but is not a test.",
       ]),
       dataTable([{ key: "fund", label: "Fund" }, { key: "fundReturn", label: "Fund / yr", format: percent }, { key: "benchmarkReturn", label: "Benchmark / yr", format: percent },
-        { key: "averageActiveReturn", label: "Extra / yr", format: percent }, { key: "trackingError", label: "Tracking error", format: percent },
+        { key: "compoundedGap", label: "Gap / yr", format: percent }, { key: "trackingError", label: "Tracking error", format: percent },
         { key: "informationRatio", label: "Info ratio", format: fixed }, { key: "tStat", label: "t stat", format: fixed },
         { key: "windowsBeaten", label: "Windows beaten", format: (value) => percent(value, 0) }, { key: "years", label: "Years", format: (value) => fixed(value, 1) }], rows),
     ],
@@ -5625,7 +5690,7 @@ function pairScatter(pairs, link) {
   const guideX = add("line", { class: "pair-guide" }), guideY = add("line", { class: "pair-guide" });
   const card = add("g", { class: "pair-card" });
   const cardBox = document.createElementNS(svgNamespace, "rect"); cardBox.setAttribute("rx", "8"); card.append(cardBox);
-  const cardLines = [0, 1, 2].map((i) => { const line = document.createElementNS(svgNamespace, "text"); line.setAttribute("class", i === 0 ? "pair-card-title" : "pair-card-text"); card.append(line); return line; });
+  const cardLines = [0, 1, 2].map((lineNumber) => { const line = document.createElementNS(svgNamespace, "text"); line.setAttribute("class", lineNumber === 0 ? "pair-card-title" : "pair-card-text"); card.append(line); return line; });
   const show = (pair) => {
     svg.classList.toggle("pointing", Boolean(pair));
     dots.forEach((dot, pairIndex) => dot.classList.toggle("on", pairIndex === pair));
@@ -5787,11 +5852,20 @@ function renderSettings() {
   renderMixer();
 }
 
+// Fundsmith and Scottish Mortgage load with the page but stay out of Settings until you select them (search or switch on).
+// Once selected they stay listed for the visit, so unticking one does not make it vanish under your cursor.
+const shownInSettings = new Set();
+function inSettings(fund) {
+  if (!STARTING_OFF.includes(fund)) return true;
+  if (!analysis.excluded.has(fund)) shownInSettings.add(fund);
+  return shownInSettings.has(fund);
+}
+
 function renderFundControls() {
   const box = document.getElementById("fund-controls");
   const priceNames = Object.keys(analysis.prices).sort();
   box.replaceChildren();
-  for (const fund of fundNames()) {
+  for (const fund of fundNames().filter(inSettings)) {
     const settings = analysis.fundSettings[fund];
     const include = makeElement("input", { type: "checkbox", id: `use-${fund}`, "aria-label": `Include ${fund}` });
     include.checked = !analysis.excluded.has(fund);
@@ -6765,7 +6839,7 @@ async function chooseResult(result) {
   closeResults();
   const nudge = document.getElementById("search-nudge");
   if (nudge) nudge.hidden = true;
-  for (const bar of Object.values(SEARCH_BARS)) { const i = document.getElementById(bar.input); if (i) i.value = ""; }
+  for (const bar of Object.values(SEARCH_BARS)) { const input = document.getElementById(bar.input); if (input) input.value = ""; }
   const have = alreadyHave(result);
   if (have?.kind === "own") {
     if (have.on) { searchNotice(`${have.key} is already in your list`, "It is one of the funds this site starts with, so there is nothing new to add."); return; }
@@ -6962,6 +7036,7 @@ function resetChoices() {
   restoringChoices = true;
   try { for (const key of [...analysis.watch.keys()]) removeSecurity(key); } finally { restoringChoices = false; }
   startingExclusions();
+  shownInSettings.clear();
   renderSettings();
   renderWatchlist();
   runAnalysis();
@@ -7054,8 +7129,13 @@ function rateFund(fund, settings, period = null) {
   const fee = analysis.fundSettings[fund].ocf || null;
   const pricey = fee && cheapest ? fee > 3 * cheapest : false;
   // The verdict says the result in words: did it beat the benchmark, and was the gap steady enough to trust?
-  const ahead = stats.averageActiveReturn >= 0;
-  const gap = `${percent(Math.abs(stats.averageActiveReturn))} a year`;
+  // The verdict uses the compounded gap (what an investor got); the t statistic tests the average monthly gap.
+  const compoundedGap = stats.compoundedGap;
+  const ahead = compoundedGap >= 0;
+  const gap = `${percent(Math.abs(compoundedGap), Math.abs(compoundedGap) < 0.001 ? 2 : 1)} a year`;
+  // When the two disagree in direction, say why, so the t statistic does not seem to contradict the verdict.
+  const swingNote = (stats.averageActiveReturn >= 0) === ahead ? ""
+    : ` Its average monthly gap was ${stats.averageActiveReturn >= 0 ? "+" : "−"}${percent(Math.abs(stats.averageActiveReturn), 1)} a year, but it swung ${stats.beta > 1 ? "more" : "less"} than ${benchmark}, and compounding ${ahead ? "turned that into a lead" : "wiped that out"}.`;
   const yearsText = `${Math.round(stats.years)} years`;
   let rating, reason, tone, order;
   const totalReturn = (series) => series.reduce((value, monthReturn) => value * (1 + monthReturn), 1) - 1;
@@ -7069,22 +7149,22 @@ function rateFund(fund, settings, period = null) {
       + `${gapTotal >= 0 ? "ahead" : "behind"} by ${percent(Math.abs(gapTotal), 1)}. `
       + (Math.abs(stats.tStat) >= 2 ? `The t statistic is ${fixed(stats.tStat)}, past 2, though ${period} monthly returns is a short record.`
         : `With ${period} monthly returns the t statistic is ${fixed(stats.tStat)}, below 2, so this gives the direction of the gap, not whether it is reliable.`);
-  } else if (stats.tStat >= 2) {
+  } else if (stats.tStat >= 2 && ahead) {
     rating = `Reliably beat ${benchmark}`; tone = "buy"; order = 0;
     reason = `Over ${yearsText} it beat ${benchmark} by ${gap}, consistently enough to be statistically reliable (t statistic ${fixed(stats.tStat)}).`;
-  } else if (stats.tStat <= -2) {   // the same bar as beating: a t statistic of 2 either way
+  } else if (stats.tStat <= -2 && !ahead) {   // the same bar as beating: a t statistic of 2 either way
     rating = `Reliably trailed ${benchmark}`; tone = "sell"; order = 2;
     reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}, consistently enough to be statistically reliable (t statistic ${fixed(stats.tStat)}). A tracker of ${benchmark} returned more over the period.`;
   } else if (!ahead && pricey) {
     // Behind its benchmark, not reliably, at several times a tracker's fee.
     rating = `Trailed ${benchmark} at a higher fee`; tone = "sell"; order = 2;
-    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}. The gap varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}). It charges ${percent(fee, 2)} a year, against ${percent(cheapest, 2)} for the cheapest tracker.`;
+    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}.${swingNote} The gap varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}). It charges ${percent(fee, 2)} a year, against ${percent(cheapest, 2)} for the cheapest tracker.`;
   } else if (ahead) {
     rating = `Beat ${benchmark}, not reliably`; tone = "hold"; order = 1;
-    reason = `Over ${yearsText} it beat ${benchmark} by ${gap}. The lead varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}).`;
+    reason = `Over ${yearsText} it beat ${benchmark} by ${gap}.${swingNote} The lead varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}).`;
   } else {
     rating = `Trailed ${benchmark}, not reliably`; tone = "hold"; order = 1;
-    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}. The gap varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}).`;
+    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}.${swingNote} The gap varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}).`;
   }
   const growth = (series) => series.reduce((value, monthReturn) => value * (1 + monthReturn), currentAmount());
   const overlap = analysis.holdings[fund] && analysis.holdings[benchmark] ? calculateOverlap(analysis.holdings[fund], analysis.holdings[benchmark]) : null;
@@ -7094,7 +7174,7 @@ function rateFund(fund, settings, period = null) {
            period, fundTotal, benchmarkTotal, excessTotal: fundTotal - benchmarkTotal,
            consensus: null, counts: null, analysts: null, targets: null,
            benchmark, standIn: false,
-           excess: stats.averageActiveReturn, tStat: stats.tStat,
+           excess: compoundedGap, averageActiveReturn: stats.averageActiveReturn, tStat: stats.tStat,
            trackingError: stats.trackingError, years: stats.years, overlap,
            informationRatio: stats.informationRatio, beta: stats.beta, upCapture: stats.upCapture, downCapture: stats.downCapture,
            trust: typeof peerFor === "function" ? peerFor(liveStatus?.tickers?.[fund]) || null : null,
@@ -7207,30 +7287,43 @@ function growthBars(rating) {
   ]);
 }
 
-// "SMT beat VWRP and FUNDSMITH trailed it, but neither gap is reliable."
+// The summary above the rating cards, written to read naturally for one fund or ten:
+// "FUNDSMITH trailed MSCI World and SMT beat VWRP, but neither gap is reliable enough to rule out luck."
+// With three or more funds it groups them: "2 of 5 funds beat their benchmark: A and B. The other 3 trailed: C, D and E."
 function fundRatingSentence(funds) {
   const ahead = funds.filter((fund) => fund.excess >= 0), behind = funds.filter((fund) => fund.excess < 0);
   const reliable = funds.filter((fund) => /^Reliably/.test(fund.rating));
   const feeOnly = funds.filter((fund) => /at a higher fee$/.test(fund.rating));
-  const bench = funds[0].benchmark;
-  const names = (list) => list.map((rating) => rating.name).join(" and ");
-  const parts = [];
-  if (funds.every((fund) => fund.benchmark === bench)) {
-    if (ahead.length) parts.push(`${names(ahead)} beat ${bench}`);
-    if (behind.length) parts.push(`${names(behind)} trailed ${ahead.length ? "it" : bench}`);
+  const listOf = (items) => items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+  const names = (list) => listOf(list.map((rating) => rating.name));
+  const withIndex = (list) => listOf(list.map((rating) => `${rating.name} (${rating.benchmark})`));
+  const sameIndex = funds.every((fund) => fund.benchmark === funds[0].benchmark);
+  let opening;
+  if (funds.length <= 2) {
+    opening = sameIndex && ahead.length && behind.length
+      ? `${names(ahead)} beat ${funds[0].benchmark} and ${names(behind)} trailed it`
+      : listOf(funds.map((rating) => `${rating.name} ${rating.excess >= 0 ? "beat" : "trailed"} ${rating.benchmark}`));
   } else {
-    // Each fund has its own index: "FUNDSMITH trailed MSCI World and SMT beat VWRP".
-    for (const rating of funds) parts.push(`${rating.name} ${rating.excess >= 0 ? "beat" : "trailed"} ${rating.benchmark}`);
+    const describe = sameIndex ? names : withIndex;
+    const target = sameIndex ? funds[0].benchmark : "their benchmark";
+    opening = !ahead.length ? `All ${funds.length} funds trailed ${target}: ${describe(behind)}`
+      : !behind.length ? `All ${funds.length} funds beat ${target}: ${describe(ahead)}`
+      : `${ahead.length} of ${funds.length} funds beat ${target}: ${describe(ahead)}. The other ${behind.length} trailed: ${describe(behind)}`;
   }
-  const gaps = funds.length === 1 ? "the gap is" : "the gaps are";
-  const tail = reliable.length === funds.length ? `, and ${gaps} reliable.`
-    : reliable.length ? `, but only ${names(reliable)} did so reliably.`
-    : `, but ${funds.length === 1 ? "the gap is not" : "neither gap is"} reliable enough to rule out luck.`;
+  const gapWord = funds.length === 1 ? "the gap is" : funds.length === 2 ? "neither gap is" : "none of the gaps is";
+  const tail = reliable.length === funds.length ? `. ${funds.length === 1 ? "The gap is" : "Every gap is"} statistically reliable.`
+    : reliable.length ? `. Only ${names(reliable)} did so reliably.`
+    : funds.length === 1 ? `, but the gap is not reliable enough to rule out luck.`
+    : `. ${gapWord[0].toUpperCase() + gapWord.slice(1)} reliable enough to rule out luck.`;
   const feeLine = feeOnly.length ? ` ${names(feeOnly)} also ${feeOnly.length === 1 ? "charges" : "charge"} several times a tracker's fee and returned less than the benchmark.` : "";
-  const recent = funds.filter((fund) => Number.isFinite(fund.gap3)).map((fund) =>
-    `${fund.name} was ${fund.gap3 >= 0 ? "ahead of" : "behind"} ${fund.benchmark} by ${percent(Math.abs(fund.gap3), 1)}`);
-  const recentLine = recent.length ? ` Over the last 3 months, ${recent.join(" and ")}.` : "";
-  return parts.join(" and ") + tail + feeLine + recentLine;
+  // The latest 3 months, so the summary also says where things stand now.
+  const recent = funds.filter((fund) => Number.isFinite(fund.gap3));
+  const recentAhead = recent.filter((fund) => fund.gap3 >= 0), recentBehind = recent.filter((fund) => fund.gap3 < 0);
+  const gapText = (fund) => `${fund.name} ${fund.gap3 >= 0 ? "+" : "−"}${percent(Math.abs(fund.gap3), 1)}`;
+  const recentLine = !recent.length ? ""
+    : recent.length <= 2 ? ` Over the last 3 months, ${listOf(recent.map((fund) => `${fund.name} was ${fund.gap3 >= 0 ? "ahead of" : "behind"} ${fund.benchmark} by ${percent(Math.abs(fund.gap3), 1)}`))}.`
+    : ` Over the last 3 months, ${recentAhead.length === recent.length ? `all ${recent.length}` : !recentAhead.length ? `none of the ${recent.length}` : `${recentAhead.length} of ${recent.length}`} ${recentAhead.length === 1 ? "was" : "were"} ahead of their benchmark (${listOf(recent.map(gapText))}).`;
+  return opening + tail + feeLine + recentLine;
 }
 
 // One period choice for every rating card, kept in this browser.
@@ -7247,7 +7340,35 @@ function setRatingPeriod(period) {
   });
 }
 
-function fundVerdictCards(funds) {
+// Every period side by side for one fund: used in the report, where there are no buttons to switch between them.
+function periodTable(fund) {
+  const views = [fund, ...(fund.periods || [])];
+  const cell = (text, className = "") => makeElement("td", { className, text });
+  const dates = (view) => view.trackerGrowth ? `${monthLabel(view.trackerGrowth.from)} to ${monthLabel(view.trackerGrowth.to)}` : "";
+  const rows = views.map((view) => {
+    const gap = view.excessTotal;
+    return makeElement("tr", {}, [
+      makeElement("th", { scope: "row", text: view.period ? periodName(view.period) : `All time, ${Math.round(view.years)} years` }),
+      cell(dates(view)),
+      cell(plusMinus(view.fundTotal), "num"),
+      cell(plusMinus(view.benchmarkTotal), "num"),
+      cell(plusMinus(gap), `num ${gap >= 0 ? "up" : "down"}`),
+      cell(Number.isFinite(view.tStat) ? fixed(view.tStat) : "N/A", "num"),
+      cell(view.period ? (gap >= 0 ? "Ahead" : "Behind") : view.rating),   // the period is already in the first column
+    ]);
+  });
+  return makeElement("div", { className: "rc-periods" }, [
+    makeElement("span", { className: "rc-label", text: `Every period against ${fund.benchmark}` }),
+    makeElement("div", { className: "table-wrap" }, makeElement("table", { className: "data-table" }, [
+      makeElement("tr", {}, ["Period", "Dates", fund.name, fund.benchmark, "Gap", "t statistic", "Result"].map((heading) => makeElement("th", { scope: "col", text: heading }))),
+      ...rows,
+    ])),
+    makeElement("p", { className: "growth-note", text: "Returns are totals over each period, with dividends reinvested. A t statistic of 2 or more means the gap is statistically reliable; a few months of returns are rarely enough to show that." }),
+  ]);
+}
+
+// forReport: the printed report shows the full record plus a table of every period, instead of buttons that switch.
+function fundVerdictCards(funds, { forReport = false } = {}) {
   const metric = (label, value, note, tone = "") => makeElement("div", { className: "fund-metric" }, [
     makeElement("span", { className: "rc-label", text: label }), makeElement("strong", { className: tone, text: value }), makeElement("span", { className: "fund-metric-note", text: note })]);
   const signed = (value, digits = 1) => `${value >= 0 ? "+" : "−"}${percent(Math.abs(value), digits)}`;
@@ -7270,11 +7391,11 @@ function fundVerdictCards(funds) {
       makeElement("div", { className: "fund-metrics" }, [
         fund.period
           ? metric("Excess return", signed(fund.excessTotal), `over ${periodName(fund.period)}: ${plusMinus(fund.fundTotal)} against ${plusMinus(fund.benchmarkTotal)}`, fund.excessTotal >= 0 ? "up" : "down")
-          : metric("Excess return", signed(fund.excess), "a year, against the benchmark", fund.excess >= 0 ? "up" : "down"),
+          : metric("Excess return", signed(fund.excess, Math.abs(fund.excess) < 0.001 ? 2 : 1), "a year, compounded, against the benchmark", fund.excess >= 0 ? "up" : "down"),
         metric("t statistic", fixed(fund.tStat), fund.period ? `from ${fund.period} monthly returns; 2 or more means reliable` : "2 or more means the gap is reliable"),
         metric("Tracking error", percent(fund.trackingError, 1), fund.period ? `how far it strayed, a yearly rate from ${fund.period} months` : "how far it strays a year"),
         fund.overlap === null ? null : metric("Overlap with benchmark", percent(fund.overlap, 0), "of its 10 largest holdings in common with the benchmark, today"),
-        Number.isFinite(fund.informationRatio) ? metric("Information ratio", fixed(fund.informationRatio), "excess return per 1% of tracking error") : null,
+        Number.isFinite(fund.informationRatio) ? metric("Information ratio", fixed(fund.informationRatio), "average monthly gap, as a yearly rate, per 1% of tracking error") : null,
         Number.isFinite(fund.beta) ? metric("Beta", fixed(fund.beta), `moves ${fixed(fund.beta)}% for each 1% move in ${fund.benchmark}`) : null,
         metric("Up and down capture",
           `${Number.isFinite(fund.upCapture) ? signedPercent(fund.upCapture, 0) : "N/A"} / ${Number.isFinite(fund.downCapture) ? signedPercent(fund.downCapture, 0) : "N/A"}`,
@@ -7287,7 +7408,7 @@ function fundVerdictCards(funds) {
     ]);
   };
   return makeElement("div", { className: "rating-cards" }, funds.map((fund) => {
-    const views = [fund, ...(fund.periods || [])];
+    const views = forReport ? [fund] : [fund, ...(fund.periods || [])];
     const label = (view) => (view.period ? periodName(view.period) : `All time, ${Math.round(view.years)} years`);
     const keyOf = (view) => String(view.period || "all");
     const chosen = views.some((view) => keyOf(view) === ratingPeriod) ? ratingPeriod : "all";
@@ -7306,7 +7427,8 @@ function fundVerdictCards(funds) {
         tabs,
       ].filter(Boolean)),
       ...bodies,
-    ]);
+      forReport && fund.periods?.length ? periodTable(fund) : null,
+    ].filter(Boolean));
   }));
 }
 
@@ -7488,7 +7610,7 @@ function buildReport() {
       makeElement("p", { className: "report-lead", text: fundRatingSentence(fundRatings) }),
       makeElement("p", { className: "report-why" }, [makeElement("strong", { text: "Why it matters. " }), WHY_IT_MATTERS["finding-recommendations"]]),
       sectionTerms(SECTION_TERMS["finding-recommendations"]),
-      staticCopy(fundVerdictCards(fundRatings))].filter(Boolean));
+      staticCopy(fundVerdictCards(fundRatings, { forReport: true }))].filter(Boolean));
   }
 
   // Searched companies and funds against your own
@@ -7665,7 +7787,7 @@ function peerRows(settings, groupKey, fund) {
     rows.push({ ...peer, own: peer.own || peer.symbol === ownSymbol, ...skillStatistics(own, index, settings.window),
       feeHurdle: peer.fee == null ? null : peer.fee - benchFee });
   }
-  return rows.sort((rowA, rowB) => rowB.averageActiveReturn - rowA.averageActiveReturn);
+  return rows.sort((rowA, rowB) => rowB.compoundedGap - rowA.compoundedGap);   // ranked by what an investor actually got
 }
 
 function reportPeers(settings) {
@@ -7686,7 +7808,7 @@ function reportPeers(settings) {
     return finding({ ...meta, headline: [peersLoading ? `Loading the ${group.label} from Yahoo…` : `No prices yet for the ${group.label}. Run the page on your own computer with the server on.`], figure: [picker] });
   }
   const noun = group.kind === "trusts" ? "trusts" : "funds";
-  const ahead = rows.filter((row) => row.averageActiveReturn > 0);
+  const ahead = rows.filter((row) => row.compoundedGap > 0);
   const reliable = rows.filter((row) => row.tStat >= 2);
   const mine = rows.find((row) => row.own);
   const years = Math.round(Math.min(...rows.map((row) => row.years)));
@@ -7695,7 +7817,7 @@ function reportPeers(settings) {
   const rank = mine ? rows.indexOf(mine) + 1 : 0;
   return finding({
     ...meta,
-    headline: [mine ? `${peerFund} came ${rank} of ${rows.length} in the ${group.label} over ${years} years, ${signed(mine.averageActiveReturn)} a year against ${group.benchmarkName}. `
+    headline: [mine ? `${peerFund} came ${rank} of ${rows.length} in the ${group.label} over ${years} years, ${signed(mine.compoundedGap)} a year against ${group.benchmarkName}. `
       : (OWN_SYMBOLS[peerFund] || peerFund) === group.benchmark ? `${peerFund} is the yardstick for the ${group.label}: each other fund is measured against it. ` : "",
       [`${ahead.length} of ${rows.length}`], ` ${noun} beat ${group.benchmarkName} after fees${ahead.length ? ` (${names(ahead)})` : ""}. `,
       [reliable.length ? `${reliable.length}` : "None"], ` had a t statistic of 2 or more, the usual bar for a lead that is unlikely to be luck.`],
@@ -7703,7 +7825,7 @@ function reportPeers(settings) {
       picker,
       makeElement("h3", { text: `Each ${noun === "trusts" ? "trust" : "fund"}'s yearly return above or below ${group.benchmarkName}, after fees` }),
       makeElement("p", { className: "caption peer-t-key" }, ["Right column: ", makeElement("strong", { text: "t = " }), "the t statistic. 2 or more means the lead is unlikely to be luck; between −2 and 2 it could be."]),
-      barRows(rows.map((row) => [row.own ? `${row.name} (in your list)` : row.name, row.averageActiveReturn, `t = ${fixed(row.tStat)}`, row.own])),
+      barRows(rows.map((row) => [row.own ? `${row.name} (in your list)` : row.name, row.compoundedGap, `t = ${fixed(row.tStat)}`, row.own])),
       noteBox("How the group was chosen", group.kind === "trusts" ? [
         "Every trust in the AIC Global sector on 4 December 2026, whatever its record.",
         "Returns are share price total returns from Yahoo, in pounds, so they include any change in each trust's discount.",
@@ -7724,7 +7846,7 @@ function reportPeers(settings) {
       { key: "fee", label: "Ongoing charge", format: (value) => (value == null ? "N/A, not published by Yahoo" : percent(value, 2)) },
       { key: "feeHurdle", label: "Fee hurdle", format: (value) => (value == null ? "n/a" : percent(value, 2)) },
       { key: "fundReturn", label: "Return a year", format: (value) => percent(value, 1) },
-      { key: "averageActiveReturn", label: "Excess return", format: signed },
+      { key: "compoundedGap", label: "Excess return", format: signed },
       { key: "trackingError", label: "Tracking error", format: (value) => percent(value, 1) },
       { key: "informationRatio", label: "Information ratio", format: fixed },
       { key: "tStat", label: "t statistic", format: fixed },
@@ -8081,14 +8203,14 @@ let marketFilter = "all";
 
 function renderMarkets() {
   const items = marketItems();
-  if (!items.some((i) => i.key === selectedMarket)) selectedMarket = items[0]?.key ?? null;
-  const shown = items.filter((i) => marketFilter === "all" || i.kind === marketFilter);
+  if (!items.some((item) => item.key === selectedMarket)) selectedMarket = items[0]?.key ?? null;
+  const shown = items.filter((item) => marketFilter === "all" || item.kind === marketFilter);
   document.getElementById("market-count").textContent = items.length ? `${items.length} ${items.length === 1 ? "item" : "items"}, change over 1 month` : "";
   const empty = marketFilter === "watch" && !shown.length
     ? makeElement("div", { className: "market-empty" }, [makeElement("strong", { text: "Nothing searched yet" }), makeElement("p", { text: "Funds, stocks and ETFs you search show up here, next to your own funds." }), searchButtons()])
     : emptyMarkets();
   document.getElementById("market-rows").replaceChildren(...(shown.length ? shown.map(marketRow) : [empty]));
-  marketDetail(items.find((i) => i.key === selectedMarket));
+  marketDetail(items.find((item) => item.key === selectedMarket));
 }
 
 for (const button of document.querySelectorAll("[data-filter]")) {
@@ -8365,11 +8487,11 @@ for (const button of document.querySelectorAll("[data-focus-search]")) {
   let lastY = window.scrollY;
   const typingInBar = () => bar.contains(document.activeElement) && document.activeElement.matches("input, select, textarea");
   window.addEventListener("scroll", () => {
-    const y = window.scrollY;
-    if (Math.abs(y - lastY) < SMALL_MOVE) return;
-    const goingDown = y > lastY;
-    lastY = y;
-    const nearTop = y < bar.offsetHeight;
+    const scrollTop = window.scrollY;
+    if (Math.abs(scrollTop - lastY) < SMALL_MOVE) return;
+    const goingDown = scrollTop > lastY;
+    lastY = scrollTop;
+    const nearTop = scrollTop < bar.offsetHeight;
     bar.classList.toggle("topnav-away", goingDown && !nearTop && !typingInBar());
   }, { passive: true });
   bar.addEventListener("focusin", () => bar.classList.remove("topnav-away"));   // keyboard users can always reach it
@@ -8602,8 +8724,8 @@ function readableTable(table, findingId) {
           return parsedCell ? parsedCell.value : row.cells[column]?.textContent.trim().toLowerCase() || "";
         };
         const sorted = [...table.rows].slice(1).sort((rowA, rowB) => {
-          const x = key(rowA), y = key(rowB);
-          return (x > y ? 1 : x < y ? -1 : 0) * (ascending ? 1 : -1);
+          const valueA = key(rowA), valueB = key(rowB);
+          return (valueA > valueB ? 1 : valueA < valueB ? -1 : 0) * (ascending ? 1 : -1);
         });
         sorted.forEach((row) => row.parentNode.append(row));
       });
@@ -8762,16 +8884,16 @@ function growthChart(box, months, lines, { baseline = null, format = pounds } = 
     return node;
   };
   const tickText = axisLabels(ticks);
-  ticks.forEach((tick, i) => {
+  ticks.forEach((tick, tickIndex) => {
     add("line", { x1: left, x2: width - right, y1: y(tick), y2: y(tick), class: "grid" });
-    add("text", { x: left - 12, y: y(tick) + 5, "text-anchor": "end" }, tickText[i]);
+    add("text", { x: left - 12, y: y(tick) + 5, "text-anchor": "end" }, tickText[tickIndex]);
   });
   if (baseline !== null) add("line", { x1: left, x2: width - right, y1: y(baseline), y2: y(baseline), class: "baseline" });
   const labelCount = narrow ? 3 : 6;
   const picks = [...new Set(Array.from({ length: labelCount }, (_, labelIndex) => Math.round((labelIndex / (labelCount - 1)) * (months.length - 1))))];
-  for (const i of picks) {
-    const anchor = i === 0 ? "start" : i === months.length - 1 ? "end" : "middle";
-    add("text", { x: x(i), y: height - 10, "text-anchor": anchor }, monthLabel(months[i]));
+  for (const monthIndex of picks) {
+    const anchor = monthIndex === 0 ? "start" : monthIndex === months.length - 1 ? "end" : "middle";
+    add("text", { x: x(monthIndex), y: height - 10, "text-anchor": anchor }, monthLabel(months[monthIndex]));
   }
   // A soft fill under each line, fading to nothing at the bottom. Shown for the line you point at, or for both lines when two are compared.
   const defs = add("defs", {});
@@ -8830,18 +8952,18 @@ function growthChart(box, months, lines, { baseline = null, format = pounds } = 
     const rect = svg.getBoundingClientRect();
     const pointerX = ((event.clientX - rect.left) / rect.width) * width;
     if (pointerX < left || pointerX > width - right) return;
-    const i = Math.max(0, Math.min(months.length - 1, Math.round(((pointerX - left) / (width - left - right)) * (months.length - 1))));
-    cursor.setAttribute("x1", x(i)); cursor.setAttribute("x2", x(i)); cursor.setAttribute("visibility", "visible");
+    const monthIndex = Math.max(0, Math.min(months.length - 1, Math.round(((pointerX - left) / (width - left - right)) * (months.length - 1))));
+    cursor.setAttribute("x1", x(monthIndex)); cursor.setAttribute("x2", x(monthIndex)); cursor.setAttribute("visibility", "visible");
     shown.forEach((line, lineIndex) => {
-      const value = line.values[i];
+      const value = line.values[monthIndex];
       dots[lineIndex].setAttribute("visibility", Number.isFinite(value) ? "visible" : "hidden");
-      if (Number.isFinite(value)) { dots[lineIndex].setAttribute("cx", x(i)); dots[lineIndex].setAttribute("cy", y(value)); }
+      if (Number.isFinite(value)) { dots[lineIndex].setAttribute("cx", x(monthIndex)); dots[lineIndex].setAttribute("cy", y(value)); }
     });
     readout.hidden = false;
-    readout.replaceChildren(makeElement("strong", { text: monthLabel(months[i]) }), ...shown
-      .map((line) => [line, line.values[i]]).filter(([, value]) => Number.isFinite(value)).sort((entryA, entryB) => entryB[1] - entryA[1])
+    readout.replaceChildren(makeElement("strong", { text: monthLabel(months[monthIndex]) }), ...shown
+      .map((line) => [line, line.values[monthIndex]]).filter(([, value]) => Number.isFinite(value)).sort((entryA, entryB) => entryB[1] - entryA[1])
       .map(([line, value]) => makeElement("span", {}, [makeElement("i", { style: `background:${line.colour}` }), `${line.short || line.name} `, makeElement("b", { text: format(value) })])));
-    const share = x(i) / width;
+    const share = x(monthIndex) / width;   // flip the readout to the left once past the middle
     readout.style.left = share > 0.55 ? "auto" : `calc(${share * 100}% + 16px)`;
     readout.style.right = share > 0.55 ? `calc(${(1 - share) * 100}% + 16px)` : "auto";
   });
@@ -8912,7 +9034,7 @@ let heroRange = "3Y";
 const hiddenLines = new Set();
 
 function renderOverview() {
-  const items = marketItems().filter((i) => analysis.prices[i.key]);
+  const items = marketItems().filter((item) => analysis.prices[item.key]);
   rangePills(document.getElementById("hero-ranges"), heroRange, (range) => { heroRange = range; renderOverview(); });
   document.getElementById("hero-toggles").replaceChildren(...items.map((item) => {
     const toggle = makeElement("button", { type: "button", className: "series-toggle", "aria-pressed": String(!hiddenLines.has(item.key)) }, [
@@ -8922,13 +9044,13 @@ function renderOverview() {
     toggle.addEventListener("pointerleave", () => document.getElementById("hero-plot").focusLine?.(null));
     return toggle;
   }));
-  const keys = items.map((i) => i.key).filter((key) => !hiddenLines.has(key));
+  const keys = items.map((item) => item.key).filter((key) => !hiddenLines.has(key));
   const series = rebased(keys, monthsFor(heroRange));
   document.getElementById("hero-chart-note").textContent = series.months.length
     ? `${monthLabel(series.months[0])} to ${monthLabel(series.months.at(-1))}, month end prices in pounds with dividends reinvested`
     : "";
   growthChart(document.getElementById("hero-plot"), series.months,
-    keys.map((key) => ({ name: items.find((i) => i.key === key).name, short: key.replace(/\.L$/, ""), colour: fundColour(key), values: series.values[key] })), { baseline: currentAmount() });
+    keys.map((key) => ({ name: items.find((item) => item.key === key).name, short: key.replace(/\.L$/, ""), colour: fundColour(key), values: series.values[key] })), { baseline: currentAmount() });
   document.getElementById("hero-chart-title").textContent = `Growth of ${pounds(currentAmount())}`;
   // One big number above the chart, as on a banking dashboard: what the first line is worth now.
   let big = document.getElementById("hero-chart-value");
@@ -9024,14 +9146,14 @@ function pairCorrelation(fundA, fundB) {
 }
 
 function renderCompare() {
-  const items = marketItems().filter((i) => analysis.prices[i.key]);
+  const items = marketItems().filter((item) => analysis.prices[item.key]);
   if (items.length < 2) {
     document.getElementById("compare-cards").replaceChildren(makeElement("div", { className: "card market-empty" }, [
       makeElement("strong", { text: "Add something to compare" }), makeElement("p", { text: "Search a fund, or a stock or ETF, at the top of the page. You need two things in your list." }), searchButtons()]));
     return;
   }
-  const keys = items.map((i) => i.key);
-  if (!keys.includes(compareA)) compareA = (items.find((i) => i.kind === "watch") || items[0]).key;
+  const keys = items.map((item) => item.key);
+  if (!keys.includes(compareA)) compareA = (items.find((item) => item.kind === "watch") || items[0]).key;
   if (pendingCompareB && keys.includes(pendingCompareB)) {
     compareB = pendingCompareB; pendingCompareB = null;
     if (compareA === compareB) compareA = keys.find((key) => key !== compareB);
@@ -9039,7 +9161,7 @@ function renderCompare() {
   if (!keys.includes(compareB) || compareB === compareA) compareB = keys.find((key) => key !== compareA);
   chipRow(document.getElementById("compare-a"), items, compareA, compareB, (key) => { compareA = key; renderCompare(); });
   chipRow(document.getElementById("compare-b"), items, compareB, compareA, (key) => { compareB = key; renderCompare(); });
-  const itemA = items.find((i) => i.key === compareA), itemB = items.find((i) => i.key === compareB);
+  const itemA = items.find((item) => item.key === compareA), itemB = items.find((item) => item.key === compareB);
 
   document.getElementById("compare-cards").replaceChildren(...[itemA, itemB].map((item) => {
     const quote = item.entry?.quote;
@@ -9233,7 +9355,7 @@ route();
   if (!input) return;
   let results = [], timer = 0, active = -1;
   const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); active = -1; };
-  const paint = () => list.querySelectorAll("li").forEach((item, i) => item.setAttribute("aria-selected", String(i === active)));
+  const paint = () => list.querySelectorAll("li").forEach((item, position) => item.setAttribute("aria-selected", String(position === active)));
   async function pick(result) {
     close(); input.value = "";
     note.textContent = `Loading ${result.name}…`;
@@ -9303,7 +9425,7 @@ function tickIcon() {
 
 // The sidebar badge counts the lessons not yet opened and disappears once all are done.
 function updateLessonBadges() {
-  const left = LESSONS.length - [...lessonsDone].filter((i) => i >= 0 && i < LESSONS.length).length;
+  const left = LESSONS.length - [...lessonsDone].filter((lessonIndex) => lessonIndex >= 0 && lessonIndex < LESSONS.length).length;
   document.querySelectorAll(".side-badge").forEach((badge) => {
     badge.textContent = String(left);
     badge.hidden = left <= 0;

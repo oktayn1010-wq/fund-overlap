@@ -22,11 +22,20 @@ function renderSettings() {
   renderMixer();
 }
 
+// Fundsmith and Scottish Mortgage load with the page but stay out of Settings until you select them (search or switch on).
+// Once selected they stay listed for the visit, so unticking one does not make it vanish under your cursor.
+const shownInSettings = new Set();
+function inSettings(fund) {
+  if (!STARTING_OFF.includes(fund)) return true;
+  if (!analysis.excluded.has(fund)) shownInSettings.add(fund);
+  return shownInSettings.has(fund);
+}
+
 function renderFundControls() {
   const box = document.getElementById("fund-controls");
   const priceNames = Object.keys(analysis.prices).sort();
   box.replaceChildren();
-  for (const fund of fundNames()) {
+  for (const fund of fundNames().filter(inSettings)) {
     const settings = analysis.fundSettings[fund];
     const include = makeElement("input", { type: "checkbox", id: `use-${fund}`, "aria-label": `Include ${fund}` });
     include.checked = !analysis.excluded.has(fund);

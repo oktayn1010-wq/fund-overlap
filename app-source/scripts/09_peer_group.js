@@ -104,7 +104,7 @@ function peerRows(settings, groupKey, fund) {
     rows.push({ ...peer, own: peer.own || peer.symbol === ownSymbol, ...skillStatistics(own, index, settings.window),
       feeHurdle: peer.fee == null ? null : peer.fee - benchFee });
   }
-  return rows.sort((rowA, rowB) => rowB.averageActiveReturn - rowA.averageActiveReturn);
+  return rows.sort((rowA, rowB) => rowB.compoundedGap - rowA.compoundedGap);   // ranked by what an investor actually got
 }
 
 function reportPeers(settings) {
@@ -125,7 +125,7 @@ function reportPeers(settings) {
     return finding({ ...meta, headline: [peersLoading ? `Loading the ${group.label} from Yahoo…` : `No prices yet for the ${group.label}. Run the page on your own computer with the server on.`], figure: [picker] });
   }
   const noun = group.kind === "trusts" ? "trusts" : "funds";
-  const ahead = rows.filter((row) => row.averageActiveReturn > 0);
+  const ahead = rows.filter((row) => row.compoundedGap > 0);
   const reliable = rows.filter((row) => row.tStat >= 2);
   const mine = rows.find((row) => row.own);
   const years = Math.round(Math.min(...rows.map((row) => row.years)));
@@ -134,7 +134,7 @@ function reportPeers(settings) {
   const rank = mine ? rows.indexOf(mine) + 1 : 0;
   return finding({
     ...meta,
-    headline: [mine ? `${peerFund} came ${rank} of ${rows.length} in the ${group.label} over ${years} years, ${signed(mine.averageActiveReturn)} a year against ${group.benchmarkName}. `
+    headline: [mine ? `${peerFund} came ${rank} of ${rows.length} in the ${group.label} over ${years} years, ${signed(mine.compoundedGap)} a year against ${group.benchmarkName}. `
       : (OWN_SYMBOLS[peerFund] || peerFund) === group.benchmark ? `${peerFund} is the yardstick for the ${group.label}: each other fund is measured against it. ` : "",
       [`${ahead.length} of ${rows.length}`], ` ${noun} beat ${group.benchmarkName} after fees${ahead.length ? ` (${names(ahead)})` : ""}. `,
       [reliable.length ? `${reliable.length}` : "None"], ` had a t statistic of 2 or more, the usual bar for a lead that is unlikely to be luck.`],
@@ -142,7 +142,7 @@ function reportPeers(settings) {
       picker,
       makeElement("h3", { text: `Each ${noun === "trusts" ? "trust" : "fund"}'s yearly return above or below ${group.benchmarkName}, after fees` }),
       makeElement("p", { className: "caption peer-t-key" }, ["Right column: ", makeElement("strong", { text: "t = " }), "the t statistic. 2 or more means the lead is unlikely to be luck; between −2 and 2 it could be."]),
-      barRows(rows.map((row) => [row.own ? `${row.name} (in your list)` : row.name, row.averageActiveReturn, `t = ${fixed(row.tStat)}`, row.own])),
+      barRows(rows.map((row) => [row.own ? `${row.name} (in your list)` : row.name, row.compoundedGap, `t = ${fixed(row.tStat)}`, row.own])),
       noteBox("How the group was chosen", group.kind === "trusts" ? [
         "Every trust in the AIC Global sector on 4 December 2026, whatever its record.",
         "Returns are share price total returns from Yahoo, in pounds, so they include any change in each trust's discount.",
@@ -163,7 +163,7 @@ function reportPeers(settings) {
       { key: "fee", label: "Ongoing charge", format: (value) => (value == null ? "N/A, not published by Yahoo" : percent(value, 2)) },
       { key: "feeHurdle", label: "Fee hurdle", format: (value) => (value == null ? "n/a" : percent(value, 2)) },
       { key: "fundReturn", label: "Return a year", format: (value) => percent(value, 1) },
-      { key: "averageActiveReturn", label: "Excess return", format: signed },
+      { key: "compoundedGap", label: "Excess return", format: signed },
       { key: "trackingError", label: "Tracking error", format: (value) => percent(value, 1) },
       { key: "informationRatio", label: "Information ratio", format: fixed },
       { key: "tStat", label: "t statistic", format: fixed },

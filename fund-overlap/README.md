@@ -1,8 +1,8 @@
 # Fund Overlap
 
-Fund Overlap checks whether a set of UK funds spreads your money as widely as their names suggest, and whether an active fund has beaten a cheap tracker after fees.
+Fund Overlap checks whether a set of UK funds spreads your money as widely as their names suggest, and whether an active fund has beaten a low cost tracker after fees.
 
-These are the checks a fund selector at an asset manager or wealth firm runs before a fund goes on a recommended list. What does the fund really own? Does it overlap with funds already held? Has the manager beaten a cheap tracker by enough, for long enough, to justify the fee?
+These are the checks a fund selector at an asset manager or wealth firm runs before a fund goes on a recommended list. What does the fund really own? Does it overlap with funds already held? Has the manager beaten a low cost tracker by enough, for long enough, to justify the fee?
 
 The website starts with five low cost trackers: VWRP (world), VUSA (S&P 500), CNX1 (Nasdaq 100), VFEM (emerging markets) and BOND (UK gilts). You can add up to five more funds, stocks or ETFs by searching, and Fundsmith Equity and Scottish Mortgage are one click away in Settings. Active funds are compared with the index their own factsheet names and with a peer group: investment trusts with the AIC Global sector on 4 December 2026, and trackers with the main UK listed trackers of the same index. The peer groups follow a fixed rule, so they are not picked with hindsight.
 
@@ -11,15 +11,15 @@ The website starts with five low cost trackers: VWRP (world), VUSA (S&P 500), CN
 These come from the first version of the project, which used VWRP, CNX1, VUSA, BOND, Fundsmith Equity and Scottish Mortgage, with Yahoo data to December 2026.
 
 - 6 of the 15 fund pairs share none of their 10 largest holdings, but CNX1 and VUSA share 31%. The share funds' monthly returns have an average correlation of 0.77, and taking the pound's moves against the dollar out leaves it at 0.77. They fall together because of what they own, not because of currency.
-- Fundsmith Equity (0.94% a year) trailed the MSCI World by 1.7% a year over 10 years after its fee, with a t statistic of −0.72. A tracker costs 0.20%, so its fee hurdle is 0.74% a year.
-- Scottish Mortgage beat the FTSE All World by 6.5% a year, with a t statistic of 1.13 and a beta of 1.47. The lead was large but too erratic to rule out luck. On 4 December 2026 it traded at an 8.0% discount to its assets, with 2% gearing (AIC).
+- Fundsmith Equity (0.94% a year) trailed the MSCI World by 1.9% a year over 10 years after its fee (9.8% a year against 11.8%), with a t statistic of −0.72. A tracker costs 0.20%, so its fee hurdle is 0.74% a year.
+- Scottish Mortgage beat the FTSE All World by 4.8% a year (15.9% a year against 11.1%), with a t statistic of 1.13 and a beta of 1.47. Its average monthly lead was larger, 6.5% a year, but its bigger swings cost some of that once returns compound. The lead was large but too erratic to rule out luck. On 4 December 2026 it traded at an 8.0% discount to its assets, with 2% gearing (AIC).
 - 2 of the 9 global trusts beat the FTSE All World after fees over 10 years. None had a t statistic of 2 or more.
 
 This is an educational project. It is not financial advice or a recommendation to buy, hold or sell any investment.
 
 ## Manager metrics used
 
-Excess return, tracking error, information ratio, t statistic, beta, up and down capture, and fee hurdle (active fee minus the cheapest tracker of the benchmark). The Python version is in `src/performance.py` and the website's version in `app-source/main.js`. Both give the same results.
+Excess return, tracking error, information ratio, t statistic, beta, up and down capture, and fee hurdle (active fee minus the cheapest tracker of the benchmark). The Python version is in `src/performance.py` and the website's version in `app-source/scripts/00_shared_analysis.js`. Both give the same results.
 
 ## Known limits
 
@@ -37,6 +37,9 @@ Excess return, tracking error, information ratio, t statistic, beta, up and down
 | `data/raw/` | Files exactly as downloaded. Never edit them. Log each one in `SOURCES.md` |
 | `data/clean/` | Tidy files made by the code, plus a few you type by hand (see below) |
 | `outputs/` | Tables (CSV) and charts (PNG) that go into the report |
+| `guide/` | The web app (`explorer.html`, built by `../app-source/build_explorer.py`) |
+
+**Want to write the code yourself?** Follow `guide/2-code-guide.md` in a new folder (e.g. `my-version/`) and use this `src/` as the answer key.
 
 ## First-time setup (PowerShell, inside this folder)
 

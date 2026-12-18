@@ -17,8 +17,13 @@ function rateFund(fund, settings, period = null) {
   const fee = analysis.fundSettings[fund].ocf || null;
   const pricey = fee && cheapest ? fee > 3 * cheapest : false;
   // The verdict says the result in words: did it beat the benchmark, and was the gap steady enough to trust?
-  const ahead = stats.averageActiveReturn >= 0;
-  const gap = `${percent(Math.abs(stats.averageActiveReturn))} a year`;
+  // The verdict uses the compounded gap (what an investor got); the t statistic tests the average monthly gap.
+  const compoundedGap = stats.compoundedGap;
+  const ahead = compoundedGap >= 0;
+  const gap = `${percent(Math.abs(compoundedGap), Math.abs(compoundedGap) < 0.001 ? 2 : 1)} a year`;
+  // When the two disagree in direction, say why, so the t statistic does not seem to contradict the verdict.
+  const swingNote = (stats.averageActiveReturn >= 0) === ahead ? ""
+    : ` Its average monthly gap was ${stats.averageActiveReturn >= 0 ? "+" : "−"}${percent(Math.abs(stats.averageActiveReturn), 1)} a year, but it swung ${stats.beta > 1 ? "more" : "less"} than ${benchmark}, and compounding ${ahead ? "turned that into a lead" : "wiped that out"}.`;
   const yearsText = `${Math.round(stats.years)} years`;
   let rating, reason, tone, order;
   const totalReturn = (series) => series.reduce((value, monthReturn) => value * (1 + monthReturn), 1) - 1;
@@ -32,22 +37,22 @@ function rateFund(fund, settings, period = null) {
       + `${gapTotal >= 0 ? "ahead" : "behind"} by ${percent(Math.abs(gapTotal), 1)}. `
       + (Math.abs(stats.tStat) >= 2 ? `The t statistic is ${fixed(stats.tStat)}, past 2, though ${period} monthly returns is a short record.`
         : `With ${period} monthly returns the t statistic is ${fixed(stats.tStat)}, below 2, so this gives the direction of the gap, not whether it is reliable.`);
-  } else if (stats.tStat >= 2) {
+  } else if (stats.tStat >= 2 && ahead) {
     rating = `Reliably beat ${benchmark}`; tone = "buy"; order = 0;
     reason = `Over ${yearsText} it beat ${benchmark} by ${gap}, consistently enough to be statistically reliable (t statistic ${fixed(stats.tStat)}).`;
-  } else if (stats.tStat <= -2) {   // the same bar as beating: a t statistic of 2 either way
+  } else if (stats.tStat <= -2 && !ahead) {   // the same bar as beating: a t statistic of 2 either way
     rating = `Reliably trailed ${benchmark}`; tone = "sell"; order = 2;
     reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}, consistently enough to be statistically reliable (t statistic ${fixed(stats.tStat)}). A tracker of ${benchmark} returned more over the period.`;
   } else if (!ahead && pricey) {
     // Behind its benchmark, not reliably, at several times a tracker's fee.
     rating = `Trailed ${benchmark} at a higher fee`; tone = "sell"; order = 2;
-    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}. The gap varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}). It charges ${percent(fee, 2)} a year, against ${percent(cheapest, 2)} for the cheapest tracker.`;
+    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}.${swingNote} The gap varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}). It charges ${percent(fee, 2)} a year, against ${percent(cheapest, 2)} for the cheapest tracker.`;
   } else if (ahead) {
     rating = `Beat ${benchmark}, not reliably`; tone = "hold"; order = 1;
-    reason = `Over ${yearsText} it beat ${benchmark} by ${gap}. The lead varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}).`;
+    reason = `Over ${yearsText} it beat ${benchmark} by ${gap}.${swingNote} The lead varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}).`;
   } else {
     rating = `Trailed ${benchmark}, not reliably`; tone = "hold"; order = 1;
-    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}. The gap varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}).`;
+    reason = `Over ${yearsText} it trailed ${benchmark} by ${gap}.${swingNote} The gap varied too much from year to year to be statistically reliable (t statistic ${fixed(stats.tStat)}).`;
   }
   const growth = (series) => series.reduce((value, monthReturn) => value * (1 + monthReturn), currentAmount());
   const overlap = analysis.holdings[fund] && analysis.holdings[benchmark] ? calculateOverlap(analysis.holdings[fund], analysis.holdings[benchmark]) : null;
@@ -57,7 +62,7 @@ function rateFund(fund, settings, period = null) {
            period, fundTotal, benchmarkTotal, excessTotal: fundTotal - benchmarkTotal,
            consensus: null, counts: null, analysts: null, targets: null,
            benchmark, standIn: false,
-           excess: stats.averageActiveReturn, tStat: stats.tStat,
+           excess: compoundedGap, averageActiveReturn: stats.averageActiveReturn, tStat: stats.tStat,
            trackingError: stats.trackingError, years: stats.years, overlap,
            informationRatio: stats.informationRatio, beta: stats.beta, upCapture: stats.upCapture, downCapture: stats.downCapture,
            trust: typeof peerFor === "function" ? peerFor(liveStatus?.tickers?.[fund]) || null : null,
@@ -170,30 +175,43 @@ function growthBars(rating) {
   ]);
 }
 
-// "SMT beat VWRP and FUNDSMITH trailed it, but neither gap is reliable."
+// The summary above the rating cards, written to read naturally for one fund or ten:
+// "FUNDSMITH trailed MSCI World and SMT beat VWRP, but neither gap is reliable enough to rule out luck."
+// With three or more funds it groups them: "2 of 5 funds beat their benchmark: A and B. The other 3 trailed: C, D and E."
 function fundRatingSentence(funds) {
   const ahead = funds.filter((fund) => fund.excess >= 0), behind = funds.filter((fund) => fund.excess < 0);
   const reliable = funds.filter((fund) => /^Reliably/.test(fund.rating));
   const feeOnly = funds.filter((fund) => /at a higher fee$/.test(fund.rating));
-  const bench = funds[0].benchmark;
-  const names = (list) => list.map((rating) => rating.name).join(" and ");
-  const parts = [];
-  if (funds.every((fund) => fund.benchmark === bench)) {
-    if (ahead.length) parts.push(`${names(ahead)} beat ${bench}`);
-    if (behind.length) parts.push(`${names(behind)} trailed ${ahead.length ? "it" : bench}`);
+  const listOf = (items) => items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+  const names = (list) => listOf(list.map((rating) => rating.name));
+  const withIndex = (list) => listOf(list.map((rating) => `${rating.name} (${rating.benchmark})`));
+  const sameIndex = funds.every((fund) => fund.benchmark === funds[0].benchmark);
+  let opening;
+  if (funds.length <= 2) {
+    opening = sameIndex && ahead.length && behind.length
+      ? `${names(ahead)} beat ${funds[0].benchmark} and ${names(behind)} trailed it`
+      : listOf(funds.map((rating) => `${rating.name} ${rating.excess >= 0 ? "beat" : "trailed"} ${rating.benchmark}`));
   } else {
-    // Each fund has its own index: "FUNDSMITH trailed MSCI World and SMT beat VWRP".
-    for (const rating of funds) parts.push(`${rating.name} ${rating.excess >= 0 ? "beat" : "trailed"} ${rating.benchmark}`);
+    const describe = sameIndex ? names : withIndex;
+    const target = sameIndex ? funds[0].benchmark : "their benchmark";
+    opening = !ahead.length ? `All ${funds.length} funds trailed ${target}: ${describe(behind)}`
+      : !behind.length ? `All ${funds.length} funds beat ${target}: ${describe(ahead)}`
+      : `${ahead.length} of ${funds.length} funds beat ${target}: ${describe(ahead)}. The other ${behind.length} trailed: ${describe(behind)}`;
   }
-  const gaps = funds.length === 1 ? "the gap is" : "the gaps are";
-  const tail = reliable.length === funds.length ? `, and ${gaps} reliable.`
-    : reliable.length ? `, but only ${names(reliable)} did so reliably.`
-    : `, but ${funds.length === 1 ? "the gap is not" : "neither gap is"} reliable enough to rule out luck.`;
+  const gapWord = funds.length === 1 ? "the gap is" : funds.length === 2 ? "neither gap is" : "none of the gaps is";
+  const tail = reliable.length === funds.length ? `. ${funds.length === 1 ? "The gap is" : "Every gap is"} statistically reliable.`
+    : reliable.length ? `. Only ${names(reliable)} did so reliably.`
+    : funds.length === 1 ? `, but the gap is not reliable enough to rule out luck.`
+    : `. ${gapWord[0].toUpperCase() + gapWord.slice(1)} reliable enough to rule out luck.`;
   const feeLine = feeOnly.length ? ` ${names(feeOnly)} also ${feeOnly.length === 1 ? "charges" : "charge"} several times a tracker's fee and returned less than the benchmark.` : "";
-  const recent = funds.filter((fund) => Number.isFinite(fund.gap3)).map((fund) =>
-    `${fund.name} was ${fund.gap3 >= 0 ? "ahead of" : "behind"} ${fund.benchmark} by ${percent(Math.abs(fund.gap3), 1)}`);
-  const recentLine = recent.length ? ` Over the last 3 months, ${recent.join(" and ")}.` : "";
-  return parts.join(" and ") + tail + feeLine + recentLine;
+  // The latest 3 months, so the summary also says where things stand now.
+  const recent = funds.filter((fund) => Number.isFinite(fund.gap3));
+  const recentAhead = recent.filter((fund) => fund.gap3 >= 0), recentBehind = recent.filter((fund) => fund.gap3 < 0);
+  const gapText = (fund) => `${fund.name} ${fund.gap3 >= 0 ? "+" : "−"}${percent(Math.abs(fund.gap3), 1)}`;
+  const recentLine = !recent.length ? ""
+    : recent.length <= 2 ? ` Over the last 3 months, ${listOf(recent.map((fund) => `${fund.name} was ${fund.gap3 >= 0 ? "ahead of" : "behind"} ${fund.benchmark} by ${percent(Math.abs(fund.gap3), 1)}`))}.`
+    : ` Over the last 3 months, ${recentAhead.length === recent.length ? `all ${recent.length}` : !recentAhead.length ? `none of the ${recent.length}` : `${recentAhead.length} of ${recent.length}`} ${recentAhead.length === 1 ? "was" : "were"} ahead of their benchmark (${listOf(recent.map(gapText))}).`;
+  return opening + tail + feeLine + recentLine;
 }
 
 // One period choice for every rating card, kept in this browser.
@@ -210,7 +228,35 @@ function setRatingPeriod(period) {
   });
 }
 
-function fundVerdictCards(funds) {
+// Every period side by side for one fund: used in the report, where there are no buttons to switch between them.
+function periodTable(fund) {
+  const views = [fund, ...(fund.periods || [])];
+  const cell = (text, className = "") => makeElement("td", { className, text });
+  const dates = (view) => view.trackerGrowth ? `${monthLabel(view.trackerGrowth.from)} to ${monthLabel(view.trackerGrowth.to)}` : "";
+  const rows = views.map((view) => {
+    const gap = view.excessTotal;
+    return makeElement("tr", {}, [
+      makeElement("th", { scope: "row", text: view.period ? periodName(view.period) : `All time, ${Math.round(view.years)} years` }),
+      cell(dates(view)),
+      cell(plusMinus(view.fundTotal), "num"),
+      cell(plusMinus(view.benchmarkTotal), "num"),
+      cell(plusMinus(gap), `num ${gap >= 0 ? "up" : "down"}`),
+      cell(Number.isFinite(view.tStat) ? fixed(view.tStat) : "N/A", "num"),
+      cell(view.period ? (gap >= 0 ? "Ahead" : "Behind") : view.rating),   // the period is already in the first column
+    ]);
+  });
+  return makeElement("div", { className: "rc-periods" }, [
+    makeElement("span", { className: "rc-label", text: `Every period against ${fund.benchmark}` }),
+    makeElement("div", { className: "table-wrap" }, makeElement("table", { className: "data-table" }, [
+      makeElement("tr", {}, ["Period", "Dates", fund.name, fund.benchmark, "Gap", "t statistic", "Result"].map((heading) => makeElement("th", { scope: "col", text: heading }))),
+      ...rows,
+    ])),
+    makeElement("p", { className: "growth-note", text: "Returns are totals over each period, with dividends reinvested. A t statistic of 2 or more means the gap is statistically reliable; a few months of returns are rarely enough to show that." }),
+  ]);
+}
+
+// forReport: the printed report shows the full record plus a table of every period, instead of buttons that switch.
+function fundVerdictCards(funds, { forReport = false } = {}) {
   const metric = (label, value, note, tone = "") => makeElement("div", { className: "fund-metric" }, [
     makeElement("span", { className: "rc-label", text: label }), makeElement("strong", { className: tone, text: value }), makeElement("span", { className: "fund-metric-note", text: note })]);
   const signed = (value, digits = 1) => `${value >= 0 ? "+" : "−"}${percent(Math.abs(value), digits)}`;
@@ -233,11 +279,11 @@ function fundVerdictCards(funds) {
       makeElement("div", { className: "fund-metrics" }, [
         fund.period
           ? metric("Excess return", signed(fund.excessTotal), `over ${periodName(fund.period)}: ${plusMinus(fund.fundTotal)} against ${plusMinus(fund.benchmarkTotal)}`, fund.excessTotal >= 0 ? "up" : "down")
-          : metric("Excess return", signed(fund.excess), "a year, against the benchmark", fund.excess >= 0 ? "up" : "down"),
+          : metric("Excess return", signed(fund.excess, Math.abs(fund.excess) < 0.001 ? 2 : 1), "a year, compounded, against the benchmark", fund.excess >= 0 ? "up" : "down"),
         metric("t statistic", fixed(fund.tStat), fund.period ? `from ${fund.period} monthly returns; 2 or more means reliable` : "2 or more means the gap is reliable"),
         metric("Tracking error", percent(fund.trackingError, 1), fund.period ? `how far it strayed, a yearly rate from ${fund.period} months` : "how far it strays a year"),
         fund.overlap === null ? null : metric("Overlap with benchmark", percent(fund.overlap, 0), "of its 10 largest holdings in common with the benchmark, today"),
-        Number.isFinite(fund.informationRatio) ? metric("Information ratio", fixed(fund.informationRatio), "excess return per 1% of tracking error") : null,
+        Number.isFinite(fund.informationRatio) ? metric("Information ratio", fixed(fund.informationRatio), "average monthly gap, as a yearly rate, per 1% of tracking error") : null,
         Number.isFinite(fund.beta) ? metric("Beta", fixed(fund.beta), `moves ${fixed(fund.beta)}% for each 1% move in ${fund.benchmark}`) : null,
         metric("Up and down capture",
           `${Number.isFinite(fund.upCapture) ? signedPercent(fund.upCapture, 0) : "N/A"} / ${Number.isFinite(fund.downCapture) ? signedPercent(fund.downCapture, 0) : "N/A"}`,
@@ -250,7 +296,7 @@ function fundVerdictCards(funds) {
     ]);
   };
   return makeElement("div", { className: "rating-cards" }, funds.map((fund) => {
-    const views = [fund, ...(fund.periods || [])];
+    const views = forReport ? [fund] : [fund, ...(fund.periods || [])];
     const label = (view) => (view.period ? periodName(view.period) : `All time, ${Math.round(view.years)} years`);
     const keyOf = (view) => String(view.period || "all");
     const chosen = views.some((view) => keyOf(view) === ratingPeriod) ? ratingPeriod : "all";
@@ -269,7 +315,8 @@ function fundVerdictCards(funds) {
         tabs,
       ].filter(Boolean)),
       ...bodies,
-    ]);
+      forReport && fund.periods?.length ? periodTable(fund) : null,
+    ].filter(Boolean));
   }));
 }
 
@@ -451,7 +498,7 @@ function buildReport() {
       makeElement("p", { className: "report-lead", text: fundRatingSentence(fundRatings) }),
       makeElement("p", { className: "report-why" }, [makeElement("strong", { text: "Why it matters. " }), WHY_IT_MATTERS["finding-recommendations"]]),
       sectionTerms(SECTION_TERMS["finding-recommendations"]),
-      staticCopy(fundVerdictCards(fundRatings))].filter(Boolean));
+      staticCopy(fundVerdictCards(fundRatings, { forReport: true }))].filter(Boolean));
   }
 
   // Searched companies and funds against your own
@@ -467,7 +514,7 @@ function buildReport() {
     ["Data", analysis.live?.saved
       ? `Prices, holdings and sectors are real Yahoo Finance data, saved on ${analysis.live.fetchedAt} when this copy was published.`
       : "Prices, holdings and sectors are fetched live from Yahoo Finance."],
-    ["Fees", "Each fund's ongoing charge from its own 2026 documents: VWRP 0.14%, CNX1 0.30%, VUSA 0.07%, VFEM 0.17%, gilt fund 0.05%, and for the active funds you can add, Fundsmith 0.94% and Scottish Mortgage 0.33%."],
+    ["Fees", "Each fund's ongoing charge from its latest documents (2026, and November 2025 for VFEM): VWRP 0.14%, CNX1 0.30%, VUSA 0.07%, VFEM 0.17%, gilt fund 0.05%, and for the active funds you can add, Fundsmith 0.94% and Scottish Mortgage 0.33%."],
     ["Benchmarks", "The index each active fund names: MSCI World for Fundsmith (priced through the iShares Core MSCI World tracker) and FTSE All World for Scottish Mortgage (which VWRP tracks)."],
     ["Returns", "In pounds, with every dividend reinvested (total return)."],
     ["Holdings", "Each fund's 10 largest holdings, from Yahoo or the manager's own website."],

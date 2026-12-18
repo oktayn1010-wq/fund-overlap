@@ -257,6 +257,10 @@ function skillStatistics(fundReturns, benchmarkReturns, window) {
   return {
     fundReturn: annualisedReturn(fundReturns),
     benchmarkReturn: annualisedReturn(benchmarkReturns),
+    // The gap an investor actually got: compounded yearly return minus the benchmark's. A fund that swings more than its
+    // benchmark can have a positive average monthly gap and still end up behind, so this is the figure stated in words.
+    compoundedGap: annualisedReturn(fundReturns) - annualisedReturn(benchmarkReturns),
+    // Average monthly gap as a yearly rate: the basis of the information ratio and t statistic.
     averageActiveReturn, trackingError, informationRatio,
     tStat: informationRatio * Math.sqrt(years),
     beta: variance ? covariance / variance : NaN,
@@ -453,7 +457,7 @@ function fundColour(name) {
   const others = fundNames().filter((fund) => !FUND_ORDER.includes(fund) && !added.includes(fund)).sort();
   const order = [...added, ...others];
   const taken = new Set(FUND_ORDER.filter((fund) => analysis.prices?.[fund] && !analysis.excluded?.has(fund)).map((fund) => FUND_SLOTS[fund]));
-  const pool = [...ADDED_COLOUR_ORDER, ...[3, 6, 2, 1].filter((i) => !taken.has(i))];
+  const pool = [...ADDED_COLOUR_ORDER, ...[3, 6, 2, 1].filter((colourIndex) => !taken.has(colourIndex))];
   const index = order.indexOf(name);
   return index >= 0 && index < pool.length ? SERIES_COLOURS[pool[index]] : "var(--muted)";
 }
@@ -469,7 +473,9 @@ function niceTicks(low, high, count = 5) {
 }
 
 function lineChart({ series, xLabels, yFormat, zeroLine = false, band = null, height = 280, yMin = null, yMax = null }) {
-  const width = chartWidth(), left = 84, right = 16, top = 16, bottom = 40;
+  // Up to three lines get their latest value written at their end, so the current position reads straight off the chart.
+  const endValues = series.filter((line) => !line.dashed).length <= 3;
+  const width = chartWidth(), left = 84, right = endValues ? 72 : 16, top = 16, bottom = 40;
   const all = series.flatMap((series) => series.values).concat(band ? [...band.low, ...band.high] : []).filter(Number.isFinite);
   let low = Math.min(...all), high = Math.max(...all);
   if (yMin !== null) low = Math.min(low, yMin);
@@ -501,10 +507,14 @@ function lineChart({ series, xLabels, yFormat, zeroLine = false, band = null, he
   }
   if (zeroLine) add("line", { x1: left, x2: width - right, y1: y(0), y2: y(0), class: "zero" });
 
+  // Evenly spaced month labels, always ending on the latest month (the current one), so the chart says how up to date it is.
   const labelEvery = Math.max(1, Math.ceil(count / 8));
+  const last = count - 1;
   for (let i = 0; i < count; i += labelEvery) {
-    if (xLabels[i] !== undefined) add("text", { x: x(i), y: height - 10, "text-anchor": "middle" }, xLabels[i]);
+    if (last - i < labelEvery * 1.1 && i !== last) continue;   // too close to the final label
+    if (xLabels[i] !== undefined) add("text", { x: x(i), y: height - 10, "text-anchor": i === last ? "end" : "middle" }, xLabels[i]);
   }
+  if (last % labelEvery !== 0 && xLabels[last] !== undefined) add("text", { x: x(last), y: height - 10, "text-anchor": "end", class: "x-latest" }, xLabels[last]);
 
   if (band) {
     const points = band.high.map((value, i) => `${x(i)},${y(value)}`).concat(band.low.map((value, i) => `${x(i)},${y(value)}`).reverse());
@@ -516,6 +526,19 @@ function lineChart({ series, xLabels, yFormat, zeroLine = false, band = null, he
                       "stroke-width": series.width || 2.5, "stroke-dasharray": series.dashed ? "5 4" : "none", "stroke-linejoin": "round",
                       "stroke-linecap": "round", ...(series.dashed ? {} : { pathLength: "1", class: "draw" }) });
   });
+  if (endValues) {
+    const ends = series.filter((line) => !line.dashed).map((line, index) => {
+      const at = line.values.length - 1 + (line.offset || 0), value = line.values.at(-1);
+      return Number.isFinite(value) ? { at, value, colour: line.colour || SERIES_COLOURS[index % SERIES_COLOURS.length] } : null;
+    }).filter(Boolean).sort((endA, endB) => y(endA.value) - y(endB.value));   // top to bottom, so labels can be nudged apart
+    let previous = -Infinity;
+    for (const end of ends) {
+      const labelY = Math.max(y(end.value) + 5, previous + 16);   // keep end labels from overlapping
+      previous = labelY;
+      add("circle", { cx: x(end.at), cy: y(end.value), r: 4, fill: end.colour });
+      add("text", { x: x(end.at) + 8, y: labelY, "text-anchor": "start", class: "end-value", fill: end.colour }, String(yFormat(end.value)).replace(/^-/, "−"));
+    }
+  }
   return svg;
 }
 
@@ -898,7 +921,7 @@ function reportSkill(settings) {
   }
   if (!rows.length) return notEnough(meta.id, meta.section, meta.title, `Not enough shared months (needs more than ${settings.window}).`);
   const skilled = rows.filter((row) => row.tStat >= 2).map((row) => row.fund);
-  const beat = rows.filter((row) => row.averageActiveReturn > 0).map((row) => row.fund);
+  const beat = rows.filter((row) => row.compoundedGap > 0).map((row) => row.fund);
   const longest = excessSeries.reduce((seriesA, seriesB) => (seriesA.months.length >= seriesB.months.length ? seriesA : seriesB));
   const listNames = (names) => names.length ? names.join(" and ") : "none";
   return finding({
@@ -917,7 +940,7 @@ function reportSkill(settings) {
         "Windows beaten is the share of rolling periods in which the fund was ahead. The periods overlap, so it describes the record but is not a test.",
       ]),
       dataTable([{ key: "fund", label: "Fund" }, { key: "fundReturn", label: "Fund / yr", format: percent }, { key: "benchmarkReturn", label: "Benchmark / yr", format: percent },
-        { key: "averageActiveReturn", label: "Extra / yr", format: percent }, { key: "trackingError", label: "Tracking error", format: percent },
+        { key: "compoundedGap", label: "Gap / yr", format: percent }, { key: "trackingError", label: "Tracking error", format: percent },
         { key: "informationRatio", label: "Info ratio", format: fixed }, { key: "tStat", label: "t stat", format: fixed },
         { key: "windowsBeaten", label: "Windows beaten", format: (value) => percent(value, 0) }, { key: "years", label: "Years", format: (value) => fixed(value, 1) }], rows),
     ],

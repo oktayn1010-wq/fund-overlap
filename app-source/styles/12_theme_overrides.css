@@ -593,13 +593,14 @@ html body .topnav.topnav-away { transform: translateY(calc(-100% - 16px)); opaci
 @media (prefers-reduced-motion: reduce) { html body .topnav { transition: none; } }
 
 /* Growth bars in the fund ratings: long names wrap onto a second line instead of running under the bar */
-html body .app .growth-bar { grid-template-columns: 184px minmax(0, 1fr) 104px; }
-html body .app .growth-name { white-space: normal; min-width: 0; }
-html body .app .growth-label { min-width: 0; line-height: 20px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* Growth bars, on the site and in the report: a wide name column that wraps long names onto two lines, a clear gap before the bar */
+html body :is(.app, .report-page) .growth-bar { grid-template-columns: minmax(150px, 200px) minmax(0, 1fr) 104px; column-gap: 20px; }
+html body :is(.app, .report-page) .growth-name { white-space: normal; min-width: 0; text-decoration: none; }
+html body :is(.app, .report-page) .growth-label { min-width: 0; line-height: 20px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 /* The rated fund's own row: a faint tint, like a selected row elsewhere, with no outline or underline */
-html body .app .growth-bar.is-fund { background: rgba(110, 168, 255, 0.07) !important; border: 0 !important; box-shadow: none !important; outline: 0 !important; }
-html body .app .growth-bar.is-fund strong, html body .app .growth-bar.is-fund .growth-name { color: var(--paper); text-decoration: none; }
-@media (max-width: 760px) { html body .app .growth-bar { grid-template-columns: 120px minmax(0, 1fr) 84px; } }
+html body :is(.app, .report-page) .growth-bar.is-fund { background: rgba(110, 168, 255, 0.07) !important; border: 0 !important; box-shadow: none !important; outline: 0 !important; }
+html body :is(.app, .report-page) .growth-bar.is-fund strong, html body :is(.app, .report-page) .growth-bar.is-fund .growth-name { color: var(--paper); text-decoration: none; }
+@media (max-width: 760px) { html body :is(.app, .report-page) .growth-bar { grid-template-columns: 112px minmax(0, 1fr) 84px; column-gap: 12px; } }
 
 /* Anything marked hidden stays hidden, whatever display a later rule gives it (the empty chart tooltip showed as a blue bar) */
 html body [hidden] { display: none !important; }
@@ -633,3 +634,44 @@ html body .app .watchlist .reset-funds { margin: 0 0 0 4px; padding: 6px 14px; f
 html body .app .watchlist .reset-funds:hover { background: rgba(121, 161, 230, 0.22); color: #fff; }
 html body .app .watchlist .reset-funds:focus-visible { outline: 2px solid #79a1e6; outline-offset: 2px; }
 html body .rating-card .rc-note { display: block; margin-top: 4px; color: var(--muted); }
+
+/* Line charts: the latest month on the axis and each line's latest value at its end */
+html body svg.chart text.x-latest { font-weight: 700; fill: var(--paper); }
+html body svg.chart text.end-value { font-weight: 700; font-size: 13px; }
+
+/* Anything you can click shows the pointing hand */
+html body :is(button, [role="button"], a[href], summary, select, label[for], input[type="checkbox"], input[type="radio"], .term, [data-period], .range-tabs button):not(:disabled):not([aria-disabled="true"]) { cursor: pointer !important; }
+html body :is(button, select, input):disabled { cursor: not-allowed !important; }
+
+/* Close settings: once the drawer is open the same button turns into a solid, high contrast Close control */
+html body #toggle-controls[aria-expanded="true"] { background: #f8fafc !important; color: #020617 !important; border: 1px solid #f8fafc !important; font-weight: 700; }
+html body #toggle-controls[aria-expanded="true"] .icon { color: #020617; fill: currentColor; }
+html body #toggle-controls[aria-expanded="true"]:hover { background: #dbe6ff !important; border-color: #dbe6ff !important; }
+html body #toggle-controls:focus-visible, html body #close-report:focus-visible { outline: 2px solid #79a1e6; outline-offset: 2px; }
+
+/* Close report: clearly an exit, not another blue button */
+html body #close-report { background: #f8fafc !important; color: #020617 !important; border: 1px solid #f8fafc !important; font-weight: 700; }
+html body #close-report:hover { background: #dbe6ff !important; }
+
+/* Remove (×) on an added fund: a clear round target that turns red when you point at it */
+html body .added-remove { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 9999px; font-size: 16px; line-height: 1;
+  color: #e2e8f0; background: rgba(248, 250, 252, 0.1); border: 1px solid rgba(248, 250, 252, 0.28); }
+html body .added-remove:hover, html body .added-remove:focus-visible { color: #fff; background: #dc2626; border-color: #dc2626; outline: none; }
+html body .added-chip:has(.added-remove:hover) { border-color: rgba(220, 38, 38, 0.6); }
+
+/* While Settings is open the top bar stays above the dimmed backdrop, so Close settings is never greyed out behind it */
+html body .app.controls-open .topbar, html body .app.controls-open header { z-index: 61 !important; }
+
+/* Report: the table of every period under each fund's full record */
+html body .rating-card .rc-periods { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
+html body .rating-card .rc-periods table { width: 100%; }
+html body .rating-card .rc-periods td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+html body .rating-card .rc-periods td.up { color: #4ade80; } html body .rating-card .rc-periods td.down { color: #f87171; }
+html body .rating-card .rc-periods th[scope="row"], html body .rating-card .rc-periods td:nth-child(2) { white-space: nowrap; }
+/* Report cards sit apart from each other, each with room above its name */
+html body .report-page .rating-cards { display: grid; gap: 40px; }
+html body .rating-card .rc-periods th[scope="col"] { white-space: normal; overflow-wrap: break-word; word-break: normal; hyphens: none; vertical-align: bottom; min-width: 64px; }
+html body .rating-card .rc-periods td:last-child { white-space: normal; min-width: 140px; }
+html body .rating-card .rc-periods :is(th, td) { padding-left: 10px; padding-right: 10px; }
+html body .rating-card .rc-periods th[scope="row"] { font-size: inherit; font-weight: 600; color: var(--paper); text-align: left; }
+html body .rating-card .rc-periods :is(td, th):last-child { text-align: left; }

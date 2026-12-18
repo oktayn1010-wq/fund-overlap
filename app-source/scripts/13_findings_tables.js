@@ -113,8 +113,8 @@ function readableTable(table, findingId) {
           return parsedCell ? parsedCell.value : row.cells[column]?.textContent.trim().toLowerCase() || "";
         };
         const sorted = [...table.rows].slice(1).sort((rowA, rowB) => {
-          const x = key(rowA), y = key(rowB);
-          return (x > y ? 1 : x < y ? -1 : 0) * (ascending ? 1 : -1);
+          const valueA = key(rowA), valueB = key(rowB);
+          return (valueA > valueB ? 1 : valueA < valueB ? -1 : 0) * (ascending ? 1 : -1);
         });
         sorted.forEach((row) => row.parentNode.append(row));
       });

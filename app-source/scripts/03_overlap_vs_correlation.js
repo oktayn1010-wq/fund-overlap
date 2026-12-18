@@ -118,7 +118,7 @@ function pairScatter(pairs, link) {
   const guideX = add("line", { class: "pair-guide" }), guideY = add("line", { class: "pair-guide" });
   const card = add("g", { class: "pair-card" });
   const cardBox = document.createElementNS(svgNamespace, "rect"); cardBox.setAttribute("rx", "8"); card.append(cardBox);
-  const cardLines = [0, 1, 2].map((i) => { const line = document.createElementNS(svgNamespace, "text"); line.setAttribute("class", i === 0 ? "pair-card-title" : "pair-card-text"); card.append(line); return line; });
+  const cardLines = [0, 1, 2].map((lineNumber) => { const line = document.createElementNS(svgNamespace, "text"); line.setAttribute("class", lineNumber === 0 ? "pair-card-title" : "pair-card-text"); card.append(line); return line; });
   const show = (pair) => {
     svg.classList.toggle("pointing", Boolean(pair));
     dots.forEach((dot, pairIndex) => dot.classList.toggle("on", pairIndex === pair));

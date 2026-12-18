@@ -24,7 +24,7 @@ function tickIcon() {
 
 // The sidebar badge counts the lessons not yet opened and disappears once all are done.
 function updateLessonBadges() {
-  const left = LESSONS.length - [...lessonsDone].filter((i) => i >= 0 && i < LESSONS.length).length;
+  const left = LESSONS.length - [...lessonsDone].filter((lessonIndex) => lessonIndex >= 0 && lessonIndex < LESSONS.length).length;
   document.querySelectorAll(".side-badge").forEach((badge) => {
     badge.textContent = String(left);
     badge.hidden = left <= 0;

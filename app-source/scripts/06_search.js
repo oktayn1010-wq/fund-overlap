@@ -412,7 +412,7 @@ async function chooseResult(result) {
   closeResults();
   const nudge = document.getElementById("search-nudge");
   if (nudge) nudge.hidden = true;
-  for (const bar of Object.values(SEARCH_BARS)) { const i = document.getElementById(bar.input); if (i) i.value = ""; }
+  for (const bar of Object.values(SEARCH_BARS)) { const input = document.getElementById(bar.input); if (input) input.value = ""; }
   const have = alreadyHave(result);
   if (have?.kind === "own") {
     if (have.on) { searchNotice(`${have.key} is already in your list`, "It is one of the funds this site starts with, so there is nothing new to add."); return; }
@@ -609,6 +609,7 @@ function resetChoices() {
   restoringChoices = true;
   try { for (const key of [...analysis.watch.keys()]) removeSecurity(key); } finally { restoringChoices = false; }
   startingExclusions();
+  shownInSettings.clear();
   renderSettings();
   renderWatchlist();
   runAnalysis();

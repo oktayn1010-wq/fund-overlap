@@ -270,14 +270,14 @@ let marketFilter = "all";
 
 function renderMarkets() {
   const items = marketItems();
-  if (!items.some((i) => i.key === selectedMarket)) selectedMarket = items[0]?.key ?? null;
-  const shown = items.filter((i) => marketFilter === "all" || i.kind === marketFilter);
+  if (!items.some((item) => item.key === selectedMarket)) selectedMarket = items[0]?.key ?? null;
+  const shown = items.filter((item) => marketFilter === "all" || item.kind === marketFilter);
   document.getElementById("market-count").textContent = items.length ? `${items.length} ${items.length === 1 ? "item" : "items"}, change over 1 month` : "";
   const empty = marketFilter === "watch" && !shown.length
     ? makeElement("div", { className: "market-empty" }, [makeElement("strong", { text: "Nothing searched yet" }), makeElement("p", { text: "Funds, stocks and ETFs you search show up here, next to your own funds." }), searchButtons()])
     : emptyMarkets();
   document.getElementById("market-rows").replaceChildren(...(shown.length ? shown.map(marketRow) : [empty]));
-  marketDetail(items.find((i) => i.key === selectedMarket));
+  marketDetail(items.find((item) => item.key === selectedMarket));
 }
 
 for (const button of document.querySelectorAll("[data-filter]")) {

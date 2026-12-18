@@ -62,16 +62,16 @@ function growthChart(box, months, lines, { baseline = null, format = pounds } = 
     return node;
   };
   const tickText = axisLabels(ticks);
-  ticks.forEach((tick, i) => {
+  ticks.forEach((tick, tickIndex) => {
     add("line", { x1: left, x2: width - right, y1: y(tick), y2: y(tick), class: "grid" });
-    add("text", { x: left - 12, y: y(tick) + 5, "text-anchor": "end" }, tickText[i]);
+    add("text", { x: left - 12, y: y(tick) + 5, "text-anchor": "end" }, tickText[tickIndex]);
   });
   if (baseline !== null) add("line", { x1: left, x2: width - right, y1: y(baseline), y2: y(baseline), class: "baseline" });
   const labelCount = narrow ? 3 : 6;
   const picks = [...new Set(Array.from({ length: labelCount }, (_, labelIndex) => Math.round((labelIndex / (labelCount - 1)) * (months.length - 1))))];
-  for (const i of picks) {
-    const anchor = i === 0 ? "start" : i === months.length - 1 ? "end" : "middle";
-    add("text", { x: x(i), y: height - 10, "text-anchor": anchor }, monthLabel(months[i]));
+  for (const monthIndex of picks) {
+    const anchor = monthIndex === 0 ? "start" : monthIndex === months.length - 1 ? "end" : "middle";
+    add("text", { x: x(monthIndex), y: height - 10, "text-anchor": anchor }, monthLabel(months[monthIndex]));
   }
   // A soft fill under each line, fading to nothing at the bottom. Shown for the line you point at, or for both lines when two are compared.
   const defs = add("defs", {});
@@ -130,18 +130,18 @@ function growthChart(box, months, lines, { baseline = null, format = pounds } = 
     const rect = svg.getBoundingClientRect();
     const pointerX = ((event.clientX - rect.left) / rect.width) * width;
     if (pointerX < left || pointerX > width - right) return;
-    const i = Math.max(0, Math.min(months.length - 1, Math.round(((pointerX - left) / (width - left - right)) * (months.length - 1))));
-    cursor.setAttribute("x1", x(i)); cursor.setAttribute("x2", x(i)); cursor.setAttribute("visibility", "visible");
+    const monthIndex = Math.max(0, Math.min(months.length - 1, Math.round(((pointerX - left) / (width - left - right)) * (months.length - 1))));
+    cursor.setAttribute("x1", x(monthIndex)); cursor.setAttribute("x2", x(monthIndex)); cursor.setAttribute("visibility", "visible");
     shown.forEach((line, lineIndex) => {
-      const value = line.values[i];
+      const value = line.values[monthIndex];
       dots[lineIndex].setAttribute("visibility", Number.isFinite(value) ? "visible" : "hidden");
-      if (Number.isFinite(value)) { dots[lineIndex].setAttribute("cx", x(i)); dots[lineIndex].setAttribute("cy", y(value)); }
+      if (Number.isFinite(value)) { dots[lineIndex].setAttribute("cx", x(monthIndex)); dots[lineIndex].setAttribute("cy", y(value)); }
     });
     readout.hidden = false;
-    readout.replaceChildren(makeElement("strong", { text: monthLabel(months[i]) }), ...shown
-      .map((line) => [line, line.values[i]]).filter(([, value]) => Number.isFinite(value)).sort((entryA, entryB) => entryB[1] - entryA[1])
+    readout.replaceChildren(makeElement("strong", { text: monthLabel(months[monthIndex]) }), ...shown
+      .map((line) => [line, line.values[monthIndex]]).filter(([, value]) => Number.isFinite(value)).sort((entryA, entryB) => entryB[1] - entryA[1])
       .map(([line, value]) => makeElement("span", {}, [makeElement("i", { style: `background:${line.colour}` }), `${line.short || line.name} `, makeElement("b", { text: format(value) })])));
-    const share = x(i) / width;
+    const share = x(monthIndex) / width;   // flip the readout to the left once past the middle
     readout.style.left = share > 0.55 ? "auto" : `calc(${share * 100}% + 16px)`;
     readout.style.right = share > 0.55 ? `calc(${(1 - share) * 100}% + 16px)` : "auto";
   });
@@ -212,7 +212,7 @@ let heroRange = "3Y";
 const hiddenLines = new Set();
 
 function renderOverview() {
-  const items = marketItems().filter((i) => analysis.prices[i.key]);
+  const items = marketItems().filter((item) => analysis.prices[item.key]);
   rangePills(document.getElementById("hero-ranges"), heroRange, (range) => { heroRange = range; renderOverview(); });
   document.getElementById("hero-toggles").replaceChildren(...items.map((item) => {
     const toggle = makeElement("button", { type: "button", className: "series-toggle", "aria-pressed": String(!hiddenLines.has(item.key)) }, [
@@ -222,13 +222,13 @@ function renderOverview() {
     toggle.addEventListener("pointerleave", () => document.getElementById("hero-plot").focusLine?.(null));
     return toggle;
   }));
-  const keys = items.map((i) => i.key).filter((key) => !hiddenLines.has(key));
+  const keys = items.map((item) => item.key).filter((key) => !hiddenLines.has(key));
   const series = rebased(keys, monthsFor(heroRange));
   document.getElementById("hero-chart-note").textContent = series.months.length
     ? `${monthLabel(series.months[0])} to ${monthLabel(series.months.at(-1))}, month end prices in pounds with dividends reinvested`
     : "";
   growthChart(document.getElementById("hero-plot"), series.months,
-    keys.map((key) => ({ name: items.find((i) => i.key === key).name, short: key.replace(/\.L$/, ""), colour: fundColour(key), values: series.values[key] })), { baseline: currentAmount() });
+    keys.map((key) => ({ name: items.find((item) => item.key === key).name, short: key.replace(/\.L$/, ""), colour: fundColour(key), values: series.values[key] })), { baseline: currentAmount() });
   document.getElementById("hero-chart-title").textContent = `Growth of ${pounds(currentAmount())}`;
   // One big number above the chart, as on a banking dashboard: what the first line is worth now.
   let big = document.getElementById("hero-chart-value");
@@ -324,14 +324,14 @@ function pairCorrelation(fundA, fundB) {
 }
 
 function renderCompare() {
-  const items = marketItems().filter((i) => analysis.prices[i.key]);
+  const items = marketItems().filter((item) => analysis.prices[item.key]);
   if (items.length < 2) {
     document.getElementById("compare-cards").replaceChildren(makeElement("div", { className: "card market-empty" }, [
       makeElement("strong", { text: "Add something to compare" }), makeElement("p", { text: "Search a fund, or a stock or ETF, at the top of the page. You need two things in your list." }), searchButtons()]));
     return;
   }
-  const keys = items.map((i) => i.key);
-  if (!keys.includes(compareA)) compareA = (items.find((i) => i.kind === "watch") || items[0]).key;
+  const keys = items.map((item) => item.key);
+  if (!keys.includes(compareA)) compareA = (items.find((item) => item.kind === "watch") || items[0]).key;
   if (pendingCompareB && keys.includes(pendingCompareB)) {
     compareB = pendingCompareB; pendingCompareB = null;
     if (compareA === compareB) compareA = keys.find((key) => key !== compareB);
@@ -339,7 +339,7 @@ function renderCompare() {
   if (!keys.includes(compareB) || compareB === compareA) compareB = keys.find((key) => key !== compareA);
   chipRow(document.getElementById("compare-a"), items, compareA, compareB, (key) => { compareA = key; renderCompare(); });
   chipRow(document.getElementById("compare-b"), items, compareB, compareA, (key) => { compareB = key; renderCompare(); });
-  const itemA = items.find((i) => i.key === compareA), itemB = items.find((i) => i.key === compareB);
+  const itemA = items.find((item) => item.key === compareA), itemB = items.find((item) => item.key === compareB);
 
   document.getElementById("compare-cards").replaceChildren(...[itemA, itemB].map((item) => {
     const quote = item.entry?.quote;
@@ -411,7 +411,7 @@ const DATA_SOURCES = [
   ["Holdings", "Each fund's 10 largest holdings and its sector split, as Yahoo lists them. Yahoo has none for Scottish Mortgage or the gilt fund, so theirs come from the managers' own websites, as at 31 October 2026: scottishmortgage.com and vanguardinvestor.co.uk."],
   ["Company figures", "Revenue and market value for each company you search, from Yahoo's latest figures."],
   ["Expected returns", "The Monte Carlo simulation uses the midpoints of Vanguard's 10 year return outlook for UK investors in pounds (Vanguard Capital Markets Model, data as at 30 June 2026): 5.5% a year for global and US equity funds, and 5.2% for the UK government bond fund, using UK aggregate bonds as the closest published figure. You can change any of them under Settings, Funds."],
-  ["Fees", "Each fund's ongoing charge, the yearly fee taken out of the fund, from its own documents in 2026: Vanguard for VWRP, VUSA, VFEM and the gilt fund, iShares for CNX1, Fundsmith's June 2026 factsheet and Scottish Mortgage's annual report to 31 March 2026. Each source is listed next to its fee under Data coverage."],
+  ["Fees", "Each fund's ongoing charge, the yearly fee taken out of the fund, from its latest documents: Vanguard for VWRP, VUSA and the gilt fund (2026) and VFEM (November 2025), iShares for CNX1, Fundsmith's June 2026 factsheet and Scottish Mortgage's annual report to 31 March 2026. Each source is listed next to its fee under Data coverage."],
   ["Benchmarks", "Each active fund is measured against the index its own factsheet names. Fundsmith uses the MSCI World index, priced through the iShares Core MSCI World tracker (SWDA). Scottish Mortgage uses the FTSE All World index, which VWRP tracks."],
 ];
 // Each term: what it means in plain words, then the technical definition used in the calculations.
@@ -533,7 +533,7 @@ route();
   if (!input) return;
   let results = [], timer = 0, active = -1;
   const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); active = -1; };
-  const paint = () => list.querySelectorAll("li").forEach((item, i) => item.setAttribute("aria-selected", String(i === active)));
+  const paint = () => list.querySelectorAll("li").forEach((item, position) => item.setAttribute("aria-selected", String(position === active)));
   async function pick(result) {
     close(); input.value = "";
     note.textContent = `Loading ${result.name}…`;

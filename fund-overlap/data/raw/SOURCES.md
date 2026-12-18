@@ -27,6 +27,7 @@ One line per file: where it came from, when you downloaded it, and the "as of" d
 - Fundsmith 0.94%: Fundsmith Equity factsheet, June 2026, I Class Acc.
 - Scottish Mortgage 0.33%: annual report for the year to 31 March 2026.
 - VGOV 0.05%: Vanguard U.K. Gilt UCITS ETF factsheet.
+- VFEM 0.17%: Vanguard FTSE Emerging Markets UCITS ETF factsheet, 30 November 2025 (cut from 0.22% in October 2025).
 
 ## Peer group and investment trust figures
 
