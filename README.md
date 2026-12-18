@@ -4,7 +4,7 @@ A tool for checking UK funds the way a fund selector would: what each fund reall
 
 **Website:** https://oktayn1010-wq.github.io/fund-overlap/
 
-The website starts with five low cost trackers (world, S&P 500, Nasdaq 100, emerging markets and UK gilts) and refreshes its data once a day. Its search covers about 470 popular UK funds, stocks and ETFs from around the world, listed in `app-source/search_list.json` and saved each morning by `app-source/save_search_data.py`. Run locally with the server described below, it can search anything on Yahoo Finance.
+The website starts with five low cost trackers (world, S&P 500, Nasdaq 100, emerging markets and UK gilts) and refreshes its data once a day. Its search covers about 780 popular UK funds, stocks and ETFs from around the world, listed in `app-source/search_list.json` and saved each morning by `app-source/save_search_data.py`. Run locally with the server described below, it can search anything on Yahoo Finance.
 
 ## What is in this repository
 

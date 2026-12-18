@@ -235,3 +235,23 @@ for (const button of document.querySelectorAll("[data-focus-search]")) {
     requestAnimationFrame(() => { queued = false; const nodes = pending; pending = new Set(); nodes.forEach(walk); });
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
+
+// The top bar moves out of the way while you scroll down, so it never covers a chart or table,
+// and comes back as soon as you scroll up. It stays while you are typing in one of its search boxes.
+(function hideTopBarWhileScrollingDown() {
+  const bar = document.querySelector(".topnav");
+  if (!bar) return;
+  const SMALL_MOVE = 6;   // pixels; ignores the jitter of a trackpad
+  let lastY = window.scrollY;
+  const typingInBar = () => bar.contains(document.activeElement) && document.activeElement.matches("input, select, textarea");
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+    if (Math.abs(y - lastY) < SMALL_MOVE) return;
+    const goingDown = y > lastY;
+    lastY = y;
+    const nearTop = y < bar.offsetHeight;
+    bar.classList.toggle("topnav-away", goingDown && !nearTop && !typingInBar());
+  }, { passive: true });
+  bar.addEventListener("focusin", () => bar.classList.remove("topnav-away"));   // keyboard users can always reach it
+  window.addEventListener("hashchange", () => bar.classList.remove("topnav-away"));
+})();

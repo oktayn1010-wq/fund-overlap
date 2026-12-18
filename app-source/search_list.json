@@ -2830,5 +2830,1835 @@
   "name": "Vanguard Global Aggregate Bond UCITS ETF GBP Hedged Accumulation",
   "type": "ETF",
   "exchange": "London"
+ },
+ {
+  "symbol": "0P0001J8Q8.L",
+  "name": "Baillie Gifford Japanese W3 Acc",
+  "type": "Fund",
+  "exchange": "London"
+ },
+ {
+  "symbol": "0P0000TKZI.L",
+  "name": "Vanguard LifeStrategy 40% Equity A Acc",
+  "type": "Fund",
+  "exchange": "London"
+ },
+ {
+  "symbol": "0P00000CUT.L",
+  "name": "HSBC Japan Index Retail Acc",
+  "type": "Fund",
+  "exchange": "London"
+ },
+ {
+  "symbol": "0P0000Q40R.L",
+  "name": "Liontrust Special Situations I Inc",
+  "type": "Fund",
+  "exchange": "London"
+ },
+ {
+  "symbol": "0P0001H2WA.L",
+  "name": "M&G Optimal Income GBP PP Acc",
+  "type": "Fund",
+  "exchange": "London"
+ },
+ {
+  "symbol": "AFL",
+  "name": "Aflac Incorporated",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "AIG",
+  "name": "American International Group, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "ALL",
+  "name": "The Allstate Corporation",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "APD",
+  "name": "Air Products and Chemicals, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "AON",
+  "name": "Aon plc",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "BDX",
+  "name": "Becton, Dickinson and Company",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "BIIB",
+  "name": "Biogen Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "CB",
+  "name": "Chubb Limited",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "CCI",
+  "name": "Crown Castle Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "CDNS",
+  "name": "Cadence Design Systems, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "CHTR",
+  "name": "Charter Communications, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "CMCSA",
+  "name": "Comcast Corporation",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "COP",
+  "name": "ConocoPhillips",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "CSX",
+  "name": "CSX Corporation",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "CTAS",
+  "name": "Cintas Corporation",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "D",
+  "name": "Dominion Energy, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "DG",
+  "name": "Dollar General Corporation",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "DLTR",
+  "name": "Dollar Tree, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "DHI",
+  "name": "D.R. Horton, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "DVN",
+  "name": "Devon Energy Corporation",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "EBAY",
+  "name": "eBay Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "ECL",
+  "name": "Ecolab Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "EMR",
+  "name": "Emerson Electric Co.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "EOG",
+  "name": "EOG Resources, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "ETN",
+  "name": "Eaton Corporation plc",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "EW",
+  "name": "Edwards Lifesciences Corporation",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "EXC",
+  "name": "Exelon Corporation",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "FCX",
+  "name": "Freeport-McMoRan Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "GD",
+  "name": "General Dynamics Corporation",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "GLW",
+  "name": "Corning Incorporated",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "GPN",
+  "name": "Global Payments Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "HAL",
+  "name": "Halliburton Company",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "HPE",
+  "name": "Hewlett Packard Enterprise Company",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "HUM",
+  "name": "Humana Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "ITW",
+  "name": "Illinois Tool Works Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "JCI",
+  "name": "Johnson Controls International plc",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "KDP",
+  "name": "Keurig Dr Pepper Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "KHC",
+  "name": "The Kraft Heinz Company",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "KMI",
+  "name": "Kinder Morgan, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "KR",
+  "name": "The Kroger Co.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "LEN",
+  "name": "Lennar Corporation",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "LHX",
+  "name": "L3Harris Technologies, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "LULU",
+  "name": "lululemon athletica inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "MCK",
+  "name": "McKesson Corporation",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "MET",
+  "name": "MetLife, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "MNST",
+  "name": "Monster Beverage Corporation",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "MPC",
+  "name": "Marathon Petroleum Corporation",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "MSI",
+  "name": "Motorola Solutions, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "NOC",
+  "name": "Northrop Grumman Corporation",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "NSC",
+  "name": "Norfolk Southern Corporation",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "NUE",
+  "name": "Nucor Corporation",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "NXPI",
+  "name": "NXP Semiconductors N.V.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "OKE",
+  "name": "ONEOK, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "OXY",
+  "name": "Occidental Petroleum Corporation",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "PAYX",
+  "name": "Paychex, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "PCAR",
+  "name": "PACCAR Inc",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "PGR",
+  "name": "The Progressive Corporation",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "PH",
+  "name": "Parker-Hannifin Corporation",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "PSX",
+  "name": "Phillips 66",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "PSA",
+  "name": "Public Storage",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "ROP",
+  "name": "Roper Technologies, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "ROST",
+  "name": "Ross Stores, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "SHW",
+  "name": "The Sherwin-Williams Company",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "SLB",
+  "name": "SLB N.V.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "SNPS",
+  "name": "Synopsys, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "STZ",
+  "name": "Constellation Brands, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "SYY",
+  "name": "Sysco Corporation",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "TFC",
+  "name": "Truist Financial Corporation",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "TJX",
+  "name": "The TJX Companies, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "TMUS",
+  "name": "T-Mobile US, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "TRV",
+  "name": "The Travelers Companies, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "TT",
+  "name": "Trane Technologies plc",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "TTD",
+  "name": "The Trade Desk, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "VLO",
+  "name": "Valero Energy Corporation",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "WM",
+  "name": "Waste Management, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "WELL",
+  "name": "Welltower Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "XEL",
+  "name": "Xcel Energy Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "ADP",
+  "name": "Automatic Data Processing, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "HOOD",
+  "name": "Robinhood Markets, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "SOFI",
+  "name": "SoFi Technologies, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "AFRM",
+  "name": "Affirm Holdings, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "U",
+  "name": "Unity Software Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "PINS",
+  "name": "Pinterest, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "SNAP",
+  "name": "Snap Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "LYFT",
+  "name": "Lyft, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "ETSY",
+  "name": "Etsy, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "EXPE",
+  "name": "Expedia Group, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "TWLO",
+  "name": "Twilio Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "OKTA",
+  "name": "Okta, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "DOCU",
+  "name": "DocuSign, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "HUBS",
+  "name": "HubSpot, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "ON",
+  "name": "ON Semiconductor Corporation",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "MCHP",
+  "name": "Microchip Technology Incorporated",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "STX",
+  "name": "Seagate Technology Holdings plc",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "WDC",
+  "name": "Western Digital Corporation",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "KEYS",
+  "name": "Keysight Technologies, Inc.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "GEHC",
+  "name": "GE HealthCare Technologies Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "MELI",
+  "name": "MercadoLibre, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "NU",
+  "name": "Nu Holdings Ltd.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "SE",
+  "name": "Sea Limited",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "JD",
+  "name": "JD.com, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "NTES",
+  "name": "NetEase, Inc.",
+  "type": "Equity",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "INFY",
+  "name": "Infosys Limited",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "HDB",
+  "name": "HDFC Bank Limited",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "VOO",
+  "name": "Vanguard S&P 500 ETF",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "SPY",
+  "name": "State Street SPDR S&P 500 ETF Trust",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "QQQ",
+  "name": "Invesco QQQ Trust",
+  "type": "ETF",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "VTI",
+  "name": "Vanguard Morningstar Total Stock Market ETF",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "VT",
+  "name": "Vanguard Total World Stock Index Fund ETF Shares",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "IVV",
+  "name": "iShares Core S&P 500 ETF",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "VEA",
+  "name": "Vanguard FTSE Developed Markets Index Fund ETF Shares",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "VWO",
+  "name": "Vanguard FTSE Emerging Markets Index Fund ETF Shares",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "BND",
+  "name": "Vanguard Total Bond Market Index Fund ETF Shares",
+  "type": "ETF",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "AGG",
+  "name": "iShares Core U.S. Aggregate Bond ETF",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "TLT",
+  "name": "iShares 20+ Year Treasury Bond ETF",
+  "type": "ETF",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "GLD",
+  "name": "SPDR Gold Shares",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "SLV",
+  "name": "iShares Silver Trust",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "SCHD",
+  "name": "Schwab U.S. Dividend Equity ETF",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "VIG",
+  "name": "Vanguard Dividend Appreciation Index Fund ETF Shares",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "VYM",
+  "name": "Vanguard High Dividend Yield Index Fund ETF Shares",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "XLK",
+  "name": "State Street Technology Select Sector SPDR ETF",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "XLF",
+  "name": "State Street Financial Select Sector SPDR ETF",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "XLE",
+  "name": "State Street Energy Select Sector SPDR ETF",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "XLV",
+  "name": "State Street Health Care Select Sector SPDR ETF",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "ARKK",
+  "name": "ARK Innovation ETF",
+  "type": "ETF",
+  "exchange": "BATS Trading"
+ },
+ {
+  "symbol": "SMH",
+  "name": "VanEck Semiconductor ETF",
+  "type": "ETF",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "SOXX",
+  "name": "iShares Semiconductor ETF",
+  "type": "ETF",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "IWM",
+  "name": "iShares Russell 2000 ETF",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "DIA",
+  "name": "State Street SPDR Dow Jones Industrial Average ETF Trust",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "VNQ",
+  "name": "Vanguard Real Estate Index Fund ETF Shares",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "IEFA",
+  "name": "iShares Core MSCI EAFE ETF",
+  "type": "ETF",
+  "exchange": "BATS Trading"
+ },
+ {
+  "symbol": "IEMG",
+  "name": "iShares Core MSCI Emerging Markets ETF",
+  "type": "ETF",
+  "exchange": "NYSEArca"
+ },
+ {
+  "symbol": "VXUS",
+  "name": "Vanguard Total International Stock Index Fund ETF Shares",
+  "type": "ETF",
+  "exchange": "NASDAQ"
+ },
+ {
+  "symbol": "AJB.L",
+  "name": "AJ Bell plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "IGG.L",
+  "name": "IG Group Holdings plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "PLUS.L",
+  "name": "Plus500 Ltd.",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "CMCX.L",
+  "name": "CMC Markets Plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "QQ.L",
+  "name": "QinetiQ Group plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BAB.L",
+  "name": "Babcock International Group PLC",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "DRX.L",
+  "name": "Drax Group plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "TATE.L",
+  "name": "Tate & Lyle plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "GRG.L",
+  "name": "Greggs plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "WOSG.L",
+  "name": "Watches of Switzerland Group PLC",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "DOM.L",
+  "name": "Domino's Pizza Group plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "JET2.L",
+  "name": "Jet2 plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "FGP.L",
+  "name": "FirstGroup plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "HBR.L",
+  "name": "Harbour Energy plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ENOG.L",
+  "name": "Energean plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "OCDO.L",
+  "name": "Ocado Group plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "RSW.L",
+  "name": "Renishaw plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BYG.L",
+  "name": "Big Yellow Group Plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "DLN.L",
+  "name": "Derwent London Plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BLND.L",
+  "name": "British Land Company PLC",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BBOX.L",
+  "name": "Tritax Big Box Ord",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "IWG.L",
+  "name": "International Workplace Group plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "PAGE.L",
+  "name": "Michael Page Plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "HAS.L",
+  "name": "Hays plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SRP.L",
+  "name": "Serco Group plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "MGNS.L",
+  "name": "Morgan Sindall Group plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BBY.L",
+  "name": "Balfour Beatty plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "KIE.L",
+  "name": "Kier Group plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "MTO.L",
+  "name": "Mitie Group plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BWY.L",
+  "name": "Bellway p.l.c.",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "VTY.L",
+  "name": "Vistry Group PLC",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "CRST.L",
+  "name": "Crest Nicholson Holdings plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "TPK.L",
+  "name": "Travis Perkins plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BAG.L",
+  "name": "A.G. BARR p.l.c.",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "CKN.L",
+  "name": "Clarkson PLC",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "GNS.L",
+  "name": "Genus plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "HOC.L",
+  "name": "Hochschild Mining plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "OSB.L",
+  "name": "OSB Group Plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "PAG.L",
+  "name": "Paragon Banking Group PLC",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "VANQ.L",
+  "name": "Vanquis Banking Group plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ITH.L",
+  "name": "Ithaca Energy plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "MAB.L",
+  "name": "Mitchells & Butlers plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SAFE.L",
+  "name": "Safestore Holdings Plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "CCC.L",
+  "name": "Computacenter plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "FUTR.L",
+  "name": "Future plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "AO.L",
+  "name": "AO World plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "TRN.L",
+  "name": "Trainline plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "INCH.L",
+  "name": "Inchcape plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "PFD.L",
+  "name": "Premier Foods plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "HTG.L",
+  "name": "Hunting PLC",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SHC.L",
+  "name": "Shaftesbury Capital PLC",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "GFTU.L",
+  "name": "Grafton Group plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "WIZZ.L",
+  "name": "Wizz Air Holdings Plc",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "CHG.L",
+  "name": "Chemring Group PLC",
+  "type": "Equity",
+  "exchange": "London"
+ },
+ {
+  "symbol": "AI.PA",
+  "name": "L'Air Liquide S.A.",
+  "type": "Equity",
+  "exchange": "Paris"
+ },
+ {
+  "symbol": "EL.PA",
+  "name": "EssilorLuxottica Société anonyme",
+  "type": "Equity",
+  "exchange": "Paris"
+ },
+ {
+  "symbol": "KER.PA",
+  "name": "Kering SA",
+  "type": "Equity",
+  "exchange": "Paris"
+ },
+ {
+  "symbol": "CS.PA",
+  "name": "AXA SA",
+  "type": "Equity",
+  "exchange": "Paris"
+ },
+ {
+  "symbol": "BN.PA",
+  "name": "Danone S.A.",
+  "type": "Equity",
+  "exchange": "Paris"
+ },
+ {
+  "symbol": "DG.PA",
+  "name": "Vinci SA",
+  "type": "Equity",
+  "exchange": "Paris"
+ },
+ {
+  "symbol": "RI.PA",
+  "name": "Pernod Ricard SA",
+  "type": "Equity",
+  "exchange": "Paris"
+ },
+ {
+  "symbol": "SAF.PA",
+  "name": "Safran SA",
+  "type": "Equity",
+  "exchange": "Paris"
+ },
+ {
+  "symbol": "CAP.PA",
+  "name": "Capgemini SE",
+  "type": "Equity",
+  "exchange": "Paris"
+ },
+ {
+  "symbol": "ENGI.PA",
+  "name": "Engie SA",
+  "type": "Equity",
+  "exchange": "Paris"
+ },
+ {
+  "symbol": "ORA.PA",
+  "name": "Orange S.A.",
+  "type": "Equity",
+  "exchange": "Paris"
+ },
+ {
+  "symbol": "IFX.DE",
+  "name": "Infineon Technologies AG",
+  "type": "Equity",
+  "exchange": "XETRA"
+ },
+ {
+  "symbol": "MUV2.DE",
+  "name": "Münchener Rückversicherungs-Gesellschaft Aktiengesellschaft in München",
+  "type": "Equity",
+  "exchange": "XETRA"
+ },
+ {
+  "symbol": "BAS.DE",
+  "name": "BASF SE",
+  "type": "Equity",
+  "exchange": "XETRA"
+ },
+ {
+  "symbol": "BAYN.DE",
+  "name": "Bayer Aktiengesellschaft",
+  "type": "Equity",
+  "exchange": "XETRA"
+ },
+ {
+  "symbol": "DB1.DE",
+  "name": "Deutsche Börse AG",
+  "type": "Equity",
+  "exchange": "XETRA"
+ },
+ {
+  "symbol": "RHM.DE",
+  "name": "Rheinmetall AG",
+  "type": "Equity",
+  "exchange": "XETRA"
+ },
+ {
+  "symbol": "DBK.DE",
+  "name": "Deutsche Bank Aktiengesellschaft",
+  "type": "Equity",
+  "exchange": "XETRA"
+ },
+ {
+  "symbol": "ENR.DE",
+  "name": "Siemens Energy AG",
+  "type": "Equity",
+  "exchange": "XETRA"
+ },
+ {
+  "symbol": "ADYEN.AS",
+  "name": "Adyen N.V.",
+  "type": "Equity",
+  "exchange": "Amsterdam"
+ },
+ {
+  "symbol": "PRX.AS",
+  "name": "Prosus N.V.",
+  "type": "Equity",
+  "exchange": "Amsterdam"
+ },
+ {
+  "symbol": "HEIA.AS",
+  "name": "Heineken N.V.",
+  "type": "Equity",
+  "exchange": "Amsterdam"
+ },
+ {
+  "symbol": "PHIA.AS",
+  "name": "Koninklijke Philips N.V.",
+  "type": "Equity",
+  "exchange": "Amsterdam"
+ },
+ {
+  "symbol": "ZURN.SW",
+  "name": "Zurich Insurance Group AG",
+  "type": "Equity",
+  "exchange": "Swiss"
+ },
+ {
+  "symbol": "ABBN.SW",
+  "name": "ABB Ltd",
+  "type": "Equity",
+  "exchange": "Swiss"
+ },
+ {
+  "symbol": "CFR.SW",
+  "name": "Compagnie Financière Richemont SA",
+  "type": "Equity",
+  "exchange": "Swiss"
+ },
+ {
+  "symbol": "LONN.SW",
+  "name": "Lonza Group AG",
+  "type": "Equity",
+  "exchange": "Swiss"
+ },
+ {
+  "symbol": "ITX.MC",
+  "name": "Industria de Diseño Textil, S.A.",
+  "type": "Equity",
+  "exchange": "Madrid Stock Exchange CATS"
+ },
+ {
+  "symbol": "SAN.MC",
+  "name": "Banco Santander, S.A.",
+  "type": "Equity",
+  "exchange": "Madrid Stock Exchange CATS"
+ },
+ {
+  "symbol": "IBE.MC",
+  "name": "Iberdrola, S.A.",
+  "type": "Equity",
+  "exchange": "Madrid Stock Exchange CATS"
+ },
+ {
+  "symbol": "BBVA.MC",
+  "name": "Banco Bilbao Vizcaya Argentaria, S.A.",
+  "type": "Equity",
+  "exchange": "Madrid Stock Exchange CATS"
+ },
+ {
+  "symbol": "ENEL.MI",
+  "name": "Enel SpA",
+  "type": "Equity",
+  "exchange": "Milan"
+ },
+ {
+  "symbol": "ISP.MI",
+  "name": "Intesa Sanpaolo S.p.A.",
+  "type": "Equity",
+  "exchange": "Milan"
+ },
+ {
+  "symbol": "UCG.MI",
+  "name": "UniCredit S.p.A.",
+  "type": "Equity",
+  "exchange": "Milan"
+ },
+ {
+  "symbol": "RACE.MI",
+  "name": "Ferrari N.V.",
+  "type": "Equity",
+  "exchange": "Milan"
+ },
+ {
+  "symbol": "ENI.MI",
+  "name": "Eni S.p.A.",
+  "type": "Equity",
+  "exchange": "Milan"
+ },
+ {
+  "symbol": "VOLV-B.ST",
+  "name": "AB Volvo (publ)",
+  "type": "Equity",
+  "exchange": "Stockholm"
+ },
+ {
+  "symbol": "ATCO-A.ST",
+  "name": "Atlas Copco AB (publ)",
+  "type": "Equity",
+  "exchange": "Stockholm"
+ },
+ {
+  "symbol": "ERIC-B.ST",
+  "name": "Telefonaktiebolaget LM Ericsson (publ)",
+  "type": "Equity",
+  "exchange": "Stockholm"
+ },
+ {
+  "symbol": "EQNR.OL",
+  "name": "Equinor ASA",
+  "type": "Equity",
+  "exchange": "Oslo"
+ },
+ {
+  "symbol": "NESTE.HE",
+  "name": "Neste Oyj",
+  "type": "Equity",
+  "exchange": "HEL"
+ },
+ {
+  "symbol": "NOKIA.HE",
+  "name": "Nokia Oyj",
+  "type": "Equity",
+  "exchange": "HEL"
+ },
+ {
+  "symbol": "DSV.CO",
+  "name": "DSV A/S",
+  "type": "Equity",
+  "exchange": "Copenhagen"
+ },
+ {
+  "symbol": "ORSTED.CO",
+  "name": "Ørsted A/S",
+  "type": "Equity",
+  "exchange": "Copenhagen"
+ },
+ {
+  "symbol": "MAERSK-B.CO",
+  "name": "A.P. Møller - Mærsk A/S",
+  "type": "Equity",
+  "exchange": "Copenhagen"
+ },
+ {
+  "symbol": "6861.T",
+  "name": "Keyence Corporation",
+  "type": "Equity",
+  "exchange": "Tokyo Stock Exchange"
+ },
+ {
+  "symbol": "8035.T",
+  "name": "Tokyo Electron Limited",
+  "type": "Equity",
+  "exchange": "Tokyo Stock Exchange"
+ },
+ {
+  "symbol": "9432.T",
+  "name": "NTT, Inc.",
+  "type": "Equity",
+  "exchange": "Tokyo Stock Exchange"
+ },
+ {
+  "symbol": "6501.T",
+  "name": "Hitachi, Ltd.",
+  "type": "Equity",
+  "exchange": "Tokyo Stock Exchange"
+ },
+ {
+  "symbol": "7974.T",
+  "name": "Nintendo Co., Ltd.",
+  "type": "Equity",
+  "exchange": "Tokyo Stock Exchange"
+ },
+ {
+  "symbol": "8306.T",
+  "name": "Mitsubishi UFJ Financial Group, Inc.",
+  "type": "Equity",
+  "exchange": "Tokyo Stock Exchange"
+ },
+ {
+  "symbol": "000660.KS",
+  "name": "SK hynix Inc.",
+  "type": "Equity",
+  "exchange": "Korea"
+ },
+ {
+  "symbol": "2330.TW",
+  "name": "Taiwan Semiconductor Manufacturing Company Limited",
+  "type": "Equity",
+  "exchange": "Taiwan"
+ },
+ {
+  "symbol": "1299.HK",
+  "name": "AIA Group Limited",
+  "type": "Equity",
+  "exchange": "Hong Kong"
+ },
+ {
+  "symbol": "0005.HK",
+  "name": "HSBC Holdings plc",
+  "type": "Equity",
+  "exchange": "Hong Kong"
+ },
+ {
+  "symbol": "3690.HK",
+  "name": "Meituan",
+  "type": "Equity",
+  "exchange": "Hong Kong"
+ },
+ {
+  "symbol": "1810.HK",
+  "name": "Xiaomi Corporation",
+  "type": "Equity",
+  "exchange": "Hong Kong"
+ },
+ {
+  "symbol": "RELIANCE.NS",
+  "name": "Reliance Industries Limited",
+  "type": "Equity",
+  "exchange": "NSE"
+ },
+ {
+  "symbol": "TCS.NS",
+  "name": "Tata Consultancy Services Limited",
+  "type": "Equity",
+  "exchange": "NSE"
+ },
+ {
+  "symbol": "INFY.NS",
+  "name": "Infosys Limited",
+  "type": "Equity",
+  "exchange": "NSE"
+ },
+ {
+  "symbol": "HDFCBANK.NS",
+  "name": "HDFC Bank Limited",
+  "type": "Equity",
+  "exchange": "NSE"
+ },
+ {
+  "symbol": "CSL.AX",
+  "name": "CSL Limited",
+  "type": "Equity",
+  "exchange": "Australian"
+ },
+ {
+  "symbol": "NAB.AX",
+  "name": "National Australia Bank Limited",
+  "type": "Equity",
+  "exchange": "Australian"
+ },
+ {
+  "symbol": "WBC.AX",
+  "name": "Westpac Banking Corporation",
+  "type": "Equity",
+  "exchange": "Australian"
+ },
+ {
+  "symbol": "RY.TO",
+  "name": "Royal Bank of Canada",
+  "type": "Equity",
+  "exchange": "Toronto"
+ },
+ {
+  "symbol": "TD.TO",
+  "name": "The Toronto-Dominion Bank",
+  "type": "Equity",
+  "exchange": "Toronto"
+ },
+ {
+  "symbol": "SHOP.TO",
+  "name": "Shopify Inc.",
+  "type": "Equity",
+  "exchange": "Toronto"
+ },
+ {
+  "symbol": "ENB.TO",
+  "name": "Enbridge Inc.",
+  "type": "Equity",
+  "exchange": "Toronto"
+ },
+ {
+  "symbol": "CNR.TO",
+  "name": "Canadian National Railway Company",
+  "type": "Equity",
+  "exchange": "Toronto"
+ },
+ {
+  "symbol": "VALE",
+  "name": "Vale S.A.",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "PBR",
+  "name": "Petróleo Brasileiro S.A. - Petrobras",
+  "type": "Equity",
+  "exchange": "NYSE"
+ },
+ {
+  "symbol": "IDVY.L",
+  "name": "iShares Euro Dividend UCITS ETF EUR Dist",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "XLKS.L",
+  "name": "Invesco Technology S&P US Select Sector UCITS ETF",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "XLFS.L",
+  "name": "Invesco Financials S&P US Select Sector UCITS ETF",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "IUES.L",
+  "name": "iShares S&P 500 Energy Sector UCITS ETF USD (Acc)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "IUHC.L",
+  "name": "iShares S&P 500 Health Care Sector UCITS ETF USD (Acc)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "IUFS.L",
+  "name": "iShares S&P 500 Financials Sector UCITS ETF USD (Acc)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ISPY.L",
+  "name": "L&G Cyber Security UCITS ETF",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "LOCK.L",
+  "name": "iShares Digital Security UCITS ETF USD Acc",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "BATG.L",
+  "name": "L&G Battery Value-Chain UCITS ETF",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "NUCL.L",
+  "name": "VanEck Uranium and Nuclear Technologies UCITS ETF A USD Acc",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "URNM.L",
+  "name": "Sprott Uranium Miners UCITS ETF Accumulating",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "COPX.L",
+  "name": "Global X Copper Miners UCITS ETF USD Acc",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "GDX.L",
+  "name": "VanEck Gold Miners UCITS ETF",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "GDXJ.L",
+  "name": "VanEck Junior Gold Miners UCITS ETF",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "JEGP.L",
+  "name": "JPM Global Equity Premium Income Active UCITS ETF - USD (dist)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "VUKG.L",
+  "name": "Vanguard FTSE 100 UCITS ETF GBP Accumulation",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "XDEW.L",
+  "name": "Xtrackers S&P 500 Equal Weight UCITS ETF 1C",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "XDEQ.L",
+  "name": "Xtrackers MSCI World Quality UCITS ETF 1C",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "IWFQ.L",
+  "name": "iShares Edge MSCI World Quality Factor UCITS ETF USD (Acc)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "IWFV.L",
+  "name": "iShares Edge MSCI World Value Factor UCITS ETF USD (Acc)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "IWFM.L",
+  "name": "iShares Edge MSCI World Momentum Factor UCITS ETF USD (Acc)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "MVOL.L",
+  "name": "iShares Edge MSCI World Minimum Volatility UCITS ETF USD (Acc)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SPY4.L",
+  "name": "State Street SPDR S&P 400 US Mid Cap UCITS ETF",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "IUSP.L",
+  "name": "iShares US Property Yield UCITS ETF USD (Dist)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "CYBP.L",
+  "name": "Rize UCITS ICAV - Rize Cybersecurity Data Privacy ETF",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ROBO.L",
+  "name": "L&G ROBO Global Robotics and Automation UCITS ETF",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ECOM.L",
+  "name": "L&G Ecommerce Logistics UCITS ETF",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "IDWP.L",
+  "name": "iShares Developed Markets Property Yield UCITS ETF USD (Dist)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "EMVL.L",
+  "name": "iShares Edge MSCI EM Value Factor UCITS ETF USD (Acc)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "EIMI.L",
+  "name": "iShares Core MSCI EM IMI UCITS ETF USD (Acc)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "INFR.L",
+  "name": "iShares Global Infrastructure UCITS ETF USD (Dist)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "IUSE.L",
+  "name": "iShares S&P 500 EUR Hedged UCITS ETF (Acc)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "VWRD.L",
+  "name": "Vanguard FTSE All-World UCITS ETF",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "VUCP.L",
+  "name": "Vanguard USD Corporate Bond UCITS ETF",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "VEMT.L",
+  "name": "Vanguard USD Emerging Markets Government Bond UCITS ETF",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "VETY.L",
+  "name": "Vanguard EUR Eurozone Government Bond UCITS ETF",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "IBTA.L",
+  "name": "iShares $ Treasury Bond 1-3yr UCITS ETF USD (Acc)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "IGLO.L",
+  "name": "iShares Global Govt Bond UCITS ETF USD (Dist)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "ITPS.L",
+  "name": "iShares $ TIPS UCITS ETF USD (Acc)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "UC44.L",
+  "name": "UBS MSCI World Socially Responsible UCITS ETF USD dis",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "SPGP.L",
+  "name": "iShares Gold Producers UCITS ETF USD (Acc)",
+  "type": "ETF",
+  "exchange": "London"
+ },
+ {
+  "symbol": "0P00012CU8.L",
+  "name": "Fidelity Global Dividend Pl W Acc GBP",
+  "type": "Fund",
+  "exchange": "London"
  }
 ]
