@@ -696,9 +696,32 @@ function headlineElement(parts) {
   return makeElement("p", { className: "headline" }, parts.map((part) => (Array.isArray(part) ? makeElement("strong", { text: part[0] }) : part)));
 }
 
+// Which kinds of investment each section looks at, shown under its title so it is never a guess.
+const COVERAGE = {
+  "recommendations": "Active funds, including investment trusts. Trackers and company shares are not rated.",
+  "monte-carlo": "Everything in your Portfolio: funds, ETFs, investment trusts and company shares.",
+  "risk": "Every investment in the analysis: funds, ETFs, investment trusts and company shares.",
+  "fees": "Funds, ETFs and investment trusts. Company shares have no ongoing charge.",
+  "skill": "Active funds, including investment trusts, against the benchmark each one names.",
+  "factors": "Active funds, including investment trusts.",
+  "consistency": "Active funds, including investment trusts.",
+  "closet": "Active funds, including investment trusts.",
+  "true-cost": "Everything in your Portfolio. Dealing and spread costs apply to ETFs, investment trusts and company shares; unit trusts and OEICs usually have neither.",
+  "companies": "Company shares only.",
+  "peers": "Active funds and trackers that belong to a peer group: UK global investment trusts and the main UK trackers.",
+  "overlap": "Every investment in the analysis. Funds are compared through their largest holdings; a company share counts as holding itself.",
+  "exposure": "Everything in your Portfolio, looking through funds to the companies they hold.",
+  "co-movement": "Every investment in the analysis that has both prices and holdings.",
+  "portfolio-replay": "Everything in your Portfolio: funds, ETFs, investment trusts and company shares.",
+  "portfolio-xray": "Everything in your Portfolio. Funds are looked through to their holdings; company shares count as themselves.",
+  "portfolio-whatif": "Everything in your Portfolio, swapped for any investment loaded on the site.",
+  "portfolio-projection": "Everything in your Portfolio: funds, ETFs, investment trusts and company shares.",
+  "portfolio-costs": "Funds, ETFs and investment trusts in your Portfolio. Company shares have no ongoing charge.",
+};
 // intro: one plain line saying what the section does. stats: two to four key figures, [{ label, value }], shown large.
 function finding({ id, section, title, headline, figure, details, madeBy, intro, stats }) {
   const children = [makeElement("p", { className: "eyebrow", text: section }), makeElement("h2", { text: title })];
+  if (COVERAGE[id]) children.push(makeElement("p", { className: "covers" }, [makeElement("strong", { text: "Covers: " }), COVERAGE[id]]));
   if (intro) children.push(makeElement("p", { className: "section-intro", text: intro }));
   if (headline) children.push(headlineElement(headline));
   if (stats?.length) children.push(makeElement("dl", { className: "stat-row" }, stats.filter(Boolean).map((stat) =>

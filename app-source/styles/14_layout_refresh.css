@@ -260,3 +260,8 @@ html body .app .watchlist .reset-funds .reset-icon { width: 14px; height: 14px; 
 html body #watchlist .added-chip { min-height: 30px; padding: 0 2px 0 10px; font-size: 14px; gap: 6px; }
 html body #watchlist .added-chip .added-remove { width: 26px; height: 26px; min-height: 0; }
 html body .watchlist .added-label { font-size: 13px; color: var(--muted); }
+
+/* "Covers": which kinds of investment a section looks at, as a quiet line under its title. */
+html body .finding .covers { display: inline-block; margin: 0 0 14px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 6%, transparent); font-size: 13px; line-height: 18px; color: var(--muted); max-width: 80ch; }
+html body .finding .covers strong { color: var(--ink); font-weight: 600; }
