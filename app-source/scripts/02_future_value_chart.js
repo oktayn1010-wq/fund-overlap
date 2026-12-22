@@ -108,6 +108,7 @@ function simulateFund(fund, settings) {
 }
 
 reportMonteCarlo = function (settings) {
+  settings = { ...settings, start: portfolioTotal() || settings.start };   // the Portfolio's own amount in pounds
   const meta = { id: "monte-carlo", section: "Monte Carlo simulation", title: `What could ${pounds(settings.start)} in your Portfolio become in 10 years?` };
   const weights = Object.fromEntries(Object.entries(portfolioWeights()).filter(([, weight]) => weight > 0));
   const results = Object.keys(portfolioWeights()).map((fund) => simulateFund(fund, settings)).filter(Boolean);
@@ -116,8 +117,7 @@ reportMonteCarlo = function (settings) {
   const chosen = { fund: PORTFOLIO_KEY, ...mix };
   const ranked = [...results].sort((resultA, resultB) => resultB.p5 - resultA.p5);
   analysis.kpi.mc = { best: ranked[0], lowest: ranked.at(-1), portfolio: chosen };
-  const weightText = isEqualPortfolio() ? `equal weights across ${Object.keys(weights).length}`
-    : Object.entries(weights).sort((entryA, entryB) => entryB[1] - entryA[1]).map(([fund, weight]) => `${fund} ${percent(weight, 0)}`).join(", ");
+  const weightText = Object.entries(weights).sort((entryA, entryB) => entryB[1] - entryA[1]).map(([fund, weight]) => `${fund} ${percent(weight, 0)}`).join(", ");
   const colour = "var(--ink)";
 
   const scenario = SCENARIOS[projectionScenario] ? projectionScenario : "p50";

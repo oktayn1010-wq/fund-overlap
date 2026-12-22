@@ -11,7 +11,11 @@ const ANALYSIS_GROUPS = [
   ["Active funds", [
     ["fees", "Fees", "What each fund's yearly fee costs you over time"],
     ["skill", "Benchmark performance", "Excess return and t statistic against the benchmark"],
+    ["factors", "Factor check", "How much of the return is a lean towards value, quality, momentum or size"],
+    ["consistency", "Manager consistency", "Calendar years ahead, worst fall and time to recover"],
+    ["closet", "Closet tracker check", "Whether an active fee buys a fund that moves like its index"],
     ["peers", "Peer group", "Each fund against funds of the same kind"],
+    ["true-cost", "True cost to own", "Fees, platform, dealing and spread costs for your Portfolio"],
   ]],
   ["Companies", [
     ["companies", "Companies vs home market", "Each company against the broad market it is listed on"],

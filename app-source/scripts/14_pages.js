@@ -1,6 +1,6 @@
 /* Pages: the overview, Compare and About the data, plus the line chart they share. */
 
-const VIEWS = ["overview", "learn", "markets", "compare", "analysis", "private", "about"];
+const VIEWS = ["overview", "portfolio", "learn", "markets", "compare", "analysis", "private", "about"];
 let currentView = "overview";
 
 /* Charts drawn at the width they are shown, so text stays its real size */
@@ -185,7 +185,7 @@ function setView(name, { keepScroll = false } = {}) {
   for (const view of document.querySelectorAll(".view")) view.hidden = view.dataset.view !== name;
   placeSearch(name);
   document.querySelectorAll(".page-tabs a").forEach((link) => link.setAttribute("aria-current", String(link.dataset.view === name)));
-  const titles = { overview: "Overview", learn: "Learn", markets: "Watchlist", compare: "Compare", analysis: "Analysis", private: "Private markets", about: "About the data" };
+  const titles = { overview: "Overview", portfolio: "My Portfolio", learn: "Learn", markets: "Watchlist", compare: "Compare", analysis: "Analysis", private: "Private markets", about: "About the data" };
   document.title = `${titles[name]} | Fund Overlap`;
   if (location.hash.slice(1) !== name && !(name === "analysis" && location.hash.startsWith("#finding-")) && !(name === "about" && location.hash === "#faq")) {
     history.replaceState(null, "", `#${name}`);
@@ -194,6 +194,7 @@ function setView(name, { keepScroll = false } = {}) {
   if (name === "compare") renderCompare();
   if (name === "about") renderAbout();
   if (name === "private") renderPrivateMarkets();
+  if (name === "portfolio") renderPortfolioPage();
   if (name === "analysis" && Math.abs(chartWidth() - (analysis.chartWidthUsed || 0)) > 40) runAnalysis();
   if (!keepScroll) window.scrollTo({ top: 0, behavior: "auto" });
 }

@@ -30,7 +30,7 @@ function makeElement(tag, attributes = {}, children = []) {
   }
   return element;
 }
-const percent = (value, digits = 1) => Number.isFinite(value) ? `${(value * 100).toFixed(digits)}%` : "–";
+const percent = (value, digits = 1) => Number.isFinite(value) ? `${(value * 100).toFixed(digits).replace("-", "−")}%` : "–";   // a real minus sign
 const pounds = (value) => Number.isFinite(value) ? "£" + Math.round(value).toLocaleString("en-GB") : "–";
 const fixed = (value, digits = 2) => Number.isFinite(value) ? value.toFixed(digits).replace("-", "−") : "–";   // a real minus sign
 
@@ -632,10 +632,14 @@ function fitHeatHeadings(table) {
   }
 }
 
+// Numbers sit right so their digits line up; words sit left and wrap, so a column of sentences never runs off the card.
+const looksNumeric = (text) => /^[−+\-]?[£$€]?\s?[\d.,]+\s?(%|x|k|m|bn|pts| months| years)?$|^–$|^N\/A$|^Not yet$/i.test(String(text ?? "").trim());
 function dataTable(columns, rows) {
   const table = makeElement("table", { className: "data-table" });
-  table.append(makeElement("tr", {}, columns.map((column) => makeElement("th", { text: column.label }))));
-  for (const row of rows) table.append(makeElement("tr", {}, columns.map((column) => makeElement("td", { text: column.format ? column.format(row[column.key]) : row[column.key] }))));
+  const cells = rows.map((row) => columns.map((column) => (column.format ? column.format(row[column.key]) : row[column.key])));
+  const numeric = columns.map((_, i) => i > 0 && cells.length > 0 && cells.every((row) => looksNumeric(row[i])));
+  table.append(makeElement("tr", {}, columns.map((column, i) => makeElement("th", { text: column.label, className: numeric[i] ? "num" : "text" }))));
+  for (const row of cells) table.append(makeElement("tr", {}, row.map((text, i) => makeElement("td", { text, className: numeric[i] ? "num" : "text" }))));
   return makeElement("div", { className: "table-wrap" }, table);
 }
 
@@ -714,10 +718,10 @@ function addActiveFund(fund) {
 }
 const noActiveFund = (meta, what) => finding({ ...meta, figure: makeElement("div", { className: "active-nudge" }, [
   makeElement("p", {}, [makeElement("strong", { text: "Add an active fund to see this. " }),
-    `Your funds are all trackers, which follow an index by design, so there is no manager to judge. ${what}`]),
+    `Your Portfolio has no active fund yet. Trackers follow an index by design, so there is no manager to judge. ${what}`]),
   makeElement("p", { className: "active-examples" }, [makeElement("strong", { text: "Well known active funds to try: " }),
     "Fundsmith Equity, Scottish Mortgage, Baillie Gifford American and Lindsell Train Global Equity."]),
-  makeElement("p", { className: "report-only" }, "To include one here, switch on Fundsmith or Scottish Mortgage in Settings, or search an active fund in the Funds bar, then build the report again."),
+  makeElement("p", { className: "report-only" }, "To include one here, switch on Fundsmith or Scottish Mortgage in Settings, or search an active fund at the top of the page, then build the report again."),
   makeElement("div", { className: "search-nudge-actions" }, [
     ...["FUNDSMITH", "SMT"].filter((fund) => analysis.prices[fund] && analysis.excluded.has(fund)).map((fund) =>
       Object.assign(makeElement("button", { type: "button", className: "btn", text: `Add ${FUND_LABELS[fund] || fund}` }), { onclick: () => addActiveFund(fund) })),
@@ -808,13 +812,12 @@ function reportOverlap() {
 
 function reportExposure() {
   const weights = portfolioWeights();
-  const funds = includedHoldingFunds().filter((fund) => weights[fund] > 0);
+  const funds = Object.keys(weights).filter((fund) => weights[fund] > 0 && analysis.holdings[fund]);   // what you own, compared or not
   const meta = { id: "exposure", section: "Section 3 · Combined exposure", title: "What does your Portfolio add up to?" };
   if (!funds.length) return notEnough(meta.id, meta.section, meta.title, "Needs holdings. They load from Yahoo when you open this with launch-app.bat.");
   const heldWeight = funds.reduce((total, fund) => total + weights[fund], 0);
   const scaled = Object.fromEntries(funds.map((fund) => [fund, weights[fund] / heldWeight]));
   const portfolio = lookThrough(scaled);
-  const equal = isEqualPortfolio();
   const marketFund = funds.includes("VWRP") ? "VWRP" : funds.find((fund) => !isCompany(fund)) || funds[0];
   const market = analysis.holdings[marketFund];
   const topShare = (holdings) => [...holdings].sort((holdingA, holdingB) => holdingB.weight - holdingA.weight).slice(0, 10).reduce((total, holding) => total + holding.weight, 0);
@@ -830,11 +833,11 @@ function reportExposure() {
 
   return finding({
     ...meta,
-    headline: [equal ? `Splitting money equally across all ${funds.length} (${describeMix(funds)}) puts ` : `Your Portfolio's weights across ${funds.length} investments (${describeMix(funds)}) put `,
+    headline: [`Your Portfolio, across ${funds.length} investment${funds.length === 1 ? "" : "s"} (${describeMix(funds)}), puts `,
       [percent(portfolioTop, 0)], " into just 10 companies, ",
       moreConcentrated ? "more than " : "less than ", "the ", [percent(marketTop, 0)], ` in ${marketFund} on its own.`,
       moreConcentrated ? " Owning more investments made the Portfolio less diversified, not more." : ""],
-    figure: [makeElement("h3", { text: `Top 10 companies across your Portfolio: ${describeMix(funds)}${equal ? ", equal weights" : ", your weights"}` }), barList(top, top[0][1]),
+    figure: [makeElement("h3", { text: `Top 10 companies across your Portfolio: ${describeMix(funds)}` }), barList(top, top[0][1]),
       exposureComparison(funds, sectors, countries, marketFund),
       covered < 0.995 ? makeElement("p", { className: "muted", text: `${percent(1 - covered)} of the money isn't covered by the holdings files (some funds list only their 10 largest holdings).` }) : null,
     ].filter(Boolean),

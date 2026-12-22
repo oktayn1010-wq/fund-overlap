@@ -31,8 +31,12 @@ A **Fund** whose manager picks **Holdings** to beat the index its factsheet name
 _Avoid_: Managed fund
 
 **Portfolio**:
-Your list of **Investments** with a weight for each, as percentages adding up to 100.
-_Avoid_: Basket, mix, list
+The **Investments** you own, each with an amount in pounds. Kept apart from the **Investments** you are only comparing.
+_Avoid_: Basket, mix, list, watchlist
+
+**Template**:
+A ready-made **Portfolio** to start from, such as one global **Tracker** or 60/40 shares and gilts, set out at the amount invested.
+_Avoid_: Model portfolio, preset
 
 **Listed private equity trust**:
 An investment trust whose **Holdings** are mostly private companies or private equity funds, bought and sold on the stock market like any other **Fund**.
@@ -71,3 +75,33 @@ _Avoid_: Score, grade
 **Peer group**:
 The **Funds** an **Active fund** is judged against, chosen by a fixed rule rather than with hindsight.
 _Avoid_: Comparables, competitors
+
+### Private markets and manager checks
+
+**Public market equivalent**:
+What a private fund's payments in and out would have been worth had each gone into an index at the same dates, as a ratio to the fund's own outcome.
+_Avoid_: PME ratio, index-adjusted multiple
+
+**Direct alpha**:
+The yearly rate by which a private fund beat or trailed an index, once every payment is put on the index's terms.
+_Avoid_: Excess IRR, IRR spread
+
+**Factor**:
+A trait of companies that has paid off over long periods and can be bought cheaply in a tracker: value, quality, momentum or smaller size.
+_Avoid_: Style, smart beta
+
+**Alpha**:
+The return of an **Active fund** left after allowing for the market and its **Factor** leans.
+_Avoid_: Outperformance, excess return (when factors are allowed for)
+
+**Closet tracker**:
+An **Active fund** that charges an active fee but moves almost exactly like its index.
+_Avoid_: Closet indexer, index hugger
+
+**Commitment**:
+Money promised to a private fund, which the fund calls over several years and pays back as it sells companies.
+_Avoid_: Allocation, pledge
+
+**Over-commitment**:
+Promising more to private funds than the target amount invested, because money is called slowly and paid back while waiting.
+_Avoid_: Overallocation

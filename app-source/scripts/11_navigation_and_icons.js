@@ -17,12 +17,13 @@ function iconSvg(name) {
   };
   paths.peers = paths.skill;
   paths.companies = paths.risk;
+  paths.factors = paths.exposure; paths.consistency = paths.skill; paths.closet = paths.overlap; paths["true-cost"] = paths.fees;
   return `<svg viewBox="0 0 256 256" aria-hidden="true">${paths[name] || paths.overview}</svg>`;
 }
 
 const NAV_LABELS = {
   recommendations: "Recommendations", overlap: "Overlap", exposure: "Exposure", "co-movement": "Moving together",
-  fees: "Fees", skill: "Skill vs luck", peers: "Peer group", companies: "Companies", risk: "Risk", "monte-carlo": "Portfolios",
+  fees: "Fees", skill: "Skill vs luck", peers: "Peer group", companies: "Companies", factors: "Factor check", consistency: "Consistency", closet: "Closet trackers", "true-cost": "True cost", risk: "Risk", "monte-carlo": "Portfolios",
 };
 
 function navButton(label, icon, onClick, target) {

@@ -39,7 +39,6 @@ function startFresh() {
   analysis.holdings = {}; analysis.prices = {}; analysis.fundSettings = {}; analysis.series = {};
   analysis.sectorWeights = {}; analysis.yahooHoldings.clear(); startingExclusions();
   analysis.portfolios = { Cautious: {}, Balanced: {}, Growth: {} };
-  analysis.portfolio = null;   // equal weights until you set your own
 }
 
 // Expected yearly returns: midpoints of Vanguard's 10-year outlook for UK investors in pounds

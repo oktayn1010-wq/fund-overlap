@@ -6,7 +6,7 @@ These are the checks a fund selector at an asset manager or wealth firm runs bef
 
 The website starts with five low cost trackers: VWRP (world), VUSA (S&P 500), CNX1 (Nasdaq 100), VFEM (emerging markets) and BOND (UK gilts). You can add up to five more investments (funds, stocks or ETFs) by searching. Fundsmith Equity, Scottish Mortgage and five listed private equity trusts (HgCapital, 3i, Pantheon, HarbourVest and ICG Enterprise) are one click away in Settings.
 
-Everything in your list forms your **Portfolio**, with a weight for each investment (equal until you move a slider in Settings). The projection and the combined exposure use those weights. A company you add counts as holding 100% of itself, so its overlap with a fund is its weight in that fund; companies are measured against their home market (the S&P 500 for US listings, the FTSE All-Share for London) but not rated, as they have no fee or manager. The terms are defined in `../GLOSSARY.md`. Active funds are compared with the index their own factsheet names and with a peer group: investment trusts with the AIC Global sector on 4 December 2026, and trackers with the main UK listed trackers of the same index. The peer groups follow a fixed rule, so they are not picked with hindsight.
+Your **Portfolio** is what you own, in pounds, kept apart from the investments you are only comparing. It starts from a template (one global tracker, 60/40, a US tilt, a tracker with active funds, or blank). On the My Portfolio page you can type amounts, drag a bar to move money between holdings, import a holdings list, or share it as a link. That page replays your mix on past prices against VWRP, looks through your funds to the companies you really own, shows fees in pounds, projects it with monthly top-ups, and tests swapping one holding for another. A company you add counts as holding 100% of itself, so its overlap with a fund is its weight in that fund; companies are measured against their home market (the S&P 500 for US listings, the FTSE All-Share for London) but not rated, as they have no fee or manager. The terms are defined in `../GLOSSARY.md`. Active funds are compared with the index their own factsheet names and with a peer group: investment trusts with the AIC Global sector on 4 December 2026, and trackers with the main UK listed trackers of the same index. The peer groups follow a fixed rule, so they are not picked with hindsight.
 
 ## Findings from the original six fund study
 
@@ -25,6 +25,14 @@ From Yahoo share prices (dividends included) to December 2026, the AIC's ongoing
 
 - 2 of the 5 listed private equity trusts beat world shares (VWRP) on their share price after all fees over 10 years, none with a t statistic of 2 or more. All 5 fell further than world shares at their worst, and their average correlation with world shares was 0.50.
 - ICG Enterprise Trust's published net asset value swung 7% a year against 12% for its share price over 15 years to January 2026, and never fell in a year, while the price fell in 2. The share price traded 15% to 42% below the published value. Private assets are valued by their managers a few times a year, so published values lag the market and look calmer than the investment is (smoothing).
+
+## Other checks on the website
+
+- Factor check: each active fund's return split into the world market, value, quality, momentum and size leans (iShares MSCI World factor ETFs), and what is left as alpha.
+- Manager consistency: calendar years ahead of the benchmark, the worst fall and the time to recover.
+- Closet tracker check: tracking error against the 4% line Cremers and Petajisto (2009) used (returns only, as full holdings are not free).
+- True cost to own: ongoing charges plus platform, dealing and spread costs, with assumptions you can change.
+- Private markets: listed private equity against world shares, the smoothing check, a fund-against-index calculator (public market equivalent and direct alpha), a commitment planner (Takahashi and Alexander, 2002) and listed private credit against high yield bonds.
 
 ## Manager metrics used
 

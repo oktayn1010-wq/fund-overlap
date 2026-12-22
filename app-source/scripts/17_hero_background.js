@@ -39,10 +39,10 @@ function setUpHeroLines() {
     if (actions && window.innerWidth < 1000) {
       const scale = canvas.getBoundingClientRect().height / (canvas.offsetHeight || 1) || 1;
       const below = actions.getBoundingClientRect().bottom - view.getBoundingClientRect().top;
-      canvas.style.setProperty("height", `${Math.round((below + 230) / scale)}px`, "important");
+      canvas.style.setProperty("height", `${Math.round((below + 170) / scale)}px`, "important");
       stripTop = below + 48;
       const hero = view.querySelector(".hero-centre");
-      if (hero) hero.style.setProperty("padding-bottom", "260px", "important");
+      if (hero) hero.style.setProperty("padding-bottom", "180px", "important");   // room for a short strip, so the findings start soon after
     } else {
       canvas.style.removeProperty("height");
       view.querySelector(".hero-centre")?.style.removeProperty("padding-bottom");

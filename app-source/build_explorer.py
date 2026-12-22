@@ -117,6 +117,8 @@ PEER_SYMBOLS = ["SMT.L", "FCIT.L", "ALW.L", "MNKS.L", "BNKR.L", "AGT.L", "BUT.L"
                 "VWRP.L", "SWDA.L", "HMWO.L", "XDWD.L", "SSAC.L", "VEVE.L", "VUSA.L", "CSP1.L", "HSPX.L", "SPXP.L",
                 "CNX1.L", "EQQQ.L", "XNAS.L", "ISF.L", "VUKE.L", "HUKX.L", "CUKX.L", "IGLT.L", "VGOV.L", "GLTY.L",
                 "HGT.L", "III.L", "PIN.L", "HVPE.L", "ICGT.L",   # listed private equity, keep in step with scripts/19_private_markets.js
+                "ARCC", "MAIN", "FSK", "OBDC", "BXSL", "HYG",    # listed private credit and US high yield bonds, same file
+                "IWFV.L", "IWFQ.L", "IWFM.L", "IWFS.L",          # MSCI World factor trackers, scripts/20_manager_checks.js
                 "USDGBP=X"]   # last: the dollar in pounds
 
 
@@ -176,7 +178,9 @@ def build_pages(include_saved_data=True):
 
     script_at = page.rindex("<script>\n")
     saved_data = saved_yahoo_data() if include_saved_data else ""
-    public_page = '<meta charset="utf-8">\n' + page[:script_at] + saved_data + page[script_at:]
+    # The doctype keeps browsers in standards mode, and the viewport tag lets phones lay the page out at their own width.
+    public_page = ('<!doctype html>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+                   + page[:script_at] + saved_data + page[script_at:])
     problems = site_checks.problems_in(public_page)
     assert not problems, "The public page failed its checks:\n  " + "\n  ".join(problems)
 

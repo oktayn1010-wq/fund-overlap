@@ -71,71 +71,7 @@ function renderFundControls() {
   }
 }
 
-/* The Portfolio: every investment in the analysis with a weight. Equal weights until you move a slider. */
-analysis.portfolio = null;   // null: equal weights; otherwise { investment: weight } as you set it
-function portfolioMembers() { return includedFunds().filter((fund) => analysis.prices[fund]); }
-function isEqualPortfolio() { return !analysis.portfolio; }
-// Each investment's share of the money, adding up to 1. One added after you set weights starts at 0.
-function portfolioWeights() {
-  const members = portfolioMembers();
-  const raw = members.map((fund) => (analysis.portfolio ? analysis.portfolio[fund] ?? 0 : 1));
-  const total = raw.reduce((sum, weight) => sum + weight, 0);
-  return Object.fromEntries(members.map((fund, i) => [fund, total > 0 ? raw[i] / total : 1 / members.length]));
-}
-
-function renderMixer() {
-  const tabs = document.getElementById("portfolio-tabs");
-  const equal = makeElement("button", { type: "button", text: "Equal weights", "aria-pressed": String(isEqualPortfolio()) });
-  equal.addEventListener("click", () => { analysis.portfolio = null; renderMixer(); refresh(); });
-  tabs.replaceChildren(equal);
-  const shown = portfolioWeights();
-  const mixer = document.getElementById("mixer");
-  mixer.replaceChildren();
-  const rows = {};
-  for (const fund of portfolioMembers()) {
-    const output = makeElement("output", { text: percent(shown[fund], 0) });
-    const slider = makeElement("input", { type: "range", id: `mix-${fund}`, min: "0", max: "100", step: "1", value: String(Math.round(shown[fund] * 100)) });
-    rows[fund] = { output, slider };
-    slider.addEventListener("input", () => {
-      // The first move turns the equal split into your own weights. The others then shrink or grow in proportion
-      // to make room, so the Portfolio always adds up to 100%.
-      const current = portfolioWeights();
-      const chosen = Number(slider.value) / 100;
-      const others = Object.keys(current).filter((key) => key !== fund);
-      const othersTotal = others.reduce((sum, key) => sum + current[key], 0);
-      analysis.portfolio = { [fund]: chosen };
-      for (const key of others) analysis.portfolio[key] = othersTotal > 0 ? current[key] / othersTotal * (1 - chosen) : (1 - chosen) / others.length;
-      for (const [key, row] of Object.entries(rows)) {
-        row.output.textContent = percent(analysis.portfolio[key], 0);
-        if (key !== fund) row.slider.value = String(Math.round(analysis.portfolio[key] * 100));
-      }
-      equal.setAttribute("aria-pressed", "false");
-      renderMixerTotal();
-      refresh();
-    });
-    mixer.append(makeElement("div", { className: "slider-row" }, [makeElement("label", { for: slider.id }, [makeElement("span", { className: "swatch", style: `background:${fundColour(fund)}` }), fund]), output, slider]));
-  }
-  renderMixerTotal();
-}
-
-function renderMixerTotal() {
-  const box = document.getElementById("mixer-total");
-  const members = portfolioMembers();
-  const total = analysis.portfolio ? members.reduce((sum, fund) => sum + (analysis.portfolio[fund] ?? 0), 0) : 1;
-  const ok = Math.abs(total - 1) < 0.0005;
-  box.classList.toggle("bad", !ok);
-  const children = [makeElement("span", { text: ok ? "Your Portfolio adds up to 100%" : `Your Portfolio adds up to ${percent(total, 0)}. The analysis scales it to 100%.` })];
-  if (!ok && total > 0) {
-    const scale = makeElement("button", { className: "btn", type: "button", text: "Scale to 100%" });
-    scale.addEventListener("click", () => {
-      for (const fund of members) analysis.portfolio[fund] = (analysis.portfolio[fund] ?? 0) / total;
-      renderMixer();
-      refresh();
-    });
-    children.push(scale);
-  }
-  box.replaceChildren(...children);
-}
+/* The Portfolio (holdings in pounds, templates, the allocation bar) lives in scripts/21_portfolio.js. */
 
 function showSliderValues() {
   const settings = readSettings();
@@ -210,7 +146,7 @@ function runAnalysis() {
   const findings = [];
   // Investment questions first; the overlap study follows (co-movement needs overlap's results, so it comes after).
   const builders = [() => reportRecommendations(settings), () => reportMonteCarlo(settings), () => withCurrency(reportRisk()),
-    () => withCostNote(reportFees(settings)), () => reportSkill(settings), () => reportCompanies(settings), () => reportPeers(settings), reportOverlap, reportExposure, reportOverlapVsCorrelation];
+    () => withCostNote(reportFees(settings)), () => reportSkill(settings), () => reportFactors(), () => reportConsistency(), () => reportClosetTrackers(), () => reportTrueCost(settings), () => reportCompanies(settings), () => reportPeers(settings), reportOverlap, reportExposure, reportOverlapVsCorrelation];
   for (const build of builders) {
     try { const built = build(); if (built) findings.push(built); }
     catch (error) { findings.push(makeElement("p", { className: "data-warning", text: `Part of the analysis failed: ${error.message}` })); }

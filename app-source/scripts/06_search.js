@@ -116,7 +116,8 @@ let searchTimer = null, searchResults = [], highlighted = -1;
 // Two search bars: funds, and stocks and ETFs. Neither shows the other's results. Each keeps its own results list.
 const SEARCH_BARS = {
   funds: { input: "fund-search", list: "fund-search-results", keep: (result) => /fund/i.test(result.type || "") && !/etf/i.test(result.type || ""), noun: "funds" },
-  shares: { input: "security-search", list: "search-results", keep: (result) => /^(equity|etf)$/i.test((result.type || "").trim()), noun: "stocks or ETFs" },
+  // One bar for everything: funds, ETFs, investment trusts and companies all join the same list and analysis.
+  shares: { input: "security-search", list: "search-results", keep: (result) => /^(equity|etf|fund|mutual ?fund|trust)$/i.test((result.type || "").trim()), noun: "investments" },
 };
 let activeBar = SEARCH_BARS.shares;
 const searchInput = () => document.getElementById(activeBar.input);
@@ -352,7 +353,7 @@ function defaultBenchmark(symbol) {
 function goToSearch(barName) {
   const report = document.getElementById("report");   // a search button inside the report closes it first
   if (report && !report.hidden && typeof closeReport === "function") closeReport();
-  const bar = SEARCH_BARS[barName] || SEARCH_BARS.funds;
+  const bar = SEARCH_BARS.shares;   // one bar now searches every kind of investment
   const input = document.getElementById(bar.input);
   if (!input) return;
   input.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
@@ -362,11 +363,10 @@ function goToSearch(barName) {
   setTimeout(() => wrap?.classList.remove("is-nudged"), 2400);
 }
 
-// Two buttons, one per search bar, for any empty list or the overview nudge.
+// The search button for any empty list or the overview nudge.
 function searchButtons() {
   return makeElement("div", { className: "search-nudge-actions" }, [
-    Object.assign(makeElement("button", { type: "button", className: "btn", text: "Search a fund" }), { onclick: () => goToSearch("funds") }),
-    Object.assign(makeElement("button", { type: "button", className: "btn", text: "Search a stock or ETF" }), { onclick: () => goToSearch("shares") }),
+    Object.assign(makeElement("button", { type: "button", className: "btn", text: "Search an investment" }), { onclick: () => goToSearch("shares") }),
   ]);
 }
 
@@ -393,9 +393,9 @@ document.addEventListener("click", (event) => {
 
 // One short nudge per page, worded for what that page does, while nothing has been searched.
 const PAGE_NUDGES = {
-  markets: "Your list holds only the starting trackers. Search a fund you own, or a stock or ETF, to see its price history, returns and holdings here.",
-  compare: "You can compare the starting trackers now. Search a fund you own, or a stock or ETF, to put it head to head with them.",
-  analysis: "These results cover the starting trackers only. Search a fund you own, or a stock or ETF, and every section below includes it.",
+  markets: "Your list holds only the starting trackers. Search an investment you own to see its price history, returns and holdings here.",
+  compare: "You can compare the starting trackers now. Search an investment you own to put it head to head with them.",
+  analysis: "These results cover the starting trackers only. Search an investment you own and every section below includes it.",
 };
 function updateSearchNudges() {
   const empty = !(analysis.watch && analysis.watch.size);

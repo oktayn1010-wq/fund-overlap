@@ -1,0 +1,147 @@
+/* Layout refresh: a shorter hero so a finding shows on the first screen, the Portfolio on the Overview, the controls of
+   the new sections (cost assumptions, cash flows, commitment planner), and phone widths. Loaded last, so it wins. */
+
+/* Hero: headline, one sentence and one search bar. The faint price lines stay behind it, but no longer reserve
+   an empty band below it, so "What we found" starts on the first screen. */
+html body #view-overview .hero-centre { padding-top: 48px !important; padding-bottom: 16px !important; }
+html body #view-overview > .hero-lines { height: 560px !important; }
+html body .search-field[hidden], html body #view-overview .search-nudge { display: none !important; }
+html body #view-overview .hero-actions { flex-wrap: wrap; justify-content: flex-start !important; gap: 12px 32px; }
+html body #view-overview .hero-actions .hero-btn { white-space: nowrap; }
+html body .hero-centre h1 { font-size: 52px; margin-bottom: 16px; }
+html body .hero-centre .lede { font-size: 18px; margin-bottom: 24px; }
+html body .hero-actions { margin: 16px 0 0; gap: 24px; justify-content: flex-start; }
+html body .hero-btn { min-height: 0; padding: 0; border: 0 !important; background: none !important; color: var(--accent) !important; font-size: 16px; font-weight: 600; }
+html body .hero-btn:hover, html body .hero-btn:active { transform: none; text-decoration: underline !important; }
+
+/* "What we found" sits straight under the hero, then the Portfolio, then the dashboard. */
+html body .view > .found { margin-top: 32px !important; }
+html body .portfolio-card { margin: 0 0 32px; padding: 24px; }
+html body .portfolio-card .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+html body .portfolio-card h2 { font-size: 24px; font-weight: 400; margin: 0 0 4px; }
+html body .portfolio-card .caption { max-width: 640px; margin: 0; }
+html body .portfolio-card .mixer { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 32px; }
+html body .portfolio-card .slider-row label { font-size: 15px; font-weight: 500; }
+html body .portfolio-card .slider-row output { font-size: 14px; color: var(--ink); }
+html body .portfolio-card .slider-row input[type="range"] { accent-color: var(--accent); }
+html body .portfolio-card .mixer-total { margin-top: 8px; color: var(--muted); font-size: 14px; }
+
+/* Inputs inside findings: cost assumptions and the commitment planner. */
+html body .cost-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin: 0 0 24px; }
+html body .cost-field { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+html body .cost-input { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+html body .cost-input input { width: 96px; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunken); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; }
+html body .cost-input input:focus-visible { outline: none; border-color: var(--accent); }
+
+/* Fund against index: cash flows on the left, results on the right. */
+html body .pme { display: grid; gap: 24px; margin-bottom: 24px; }
+html body .pme-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+html body .pme-label { display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
+html body .pme-input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunken); color: var(--ink);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace); font-size: 14px; line-height: 1.5; resize: vertical; }
+html body .pme-input:focus-visible { outline: none; border-color: var(--accent); }
+html body .pme-controls { display: grid; gap: 16px; align-content: start; }
+html body .pme-results .headline { margin: 0 0 16px; }
+html body select { max-width: 100%; }
+
+/* Phones: one column everywhere, smaller headings, inputs at full width. */
+@media (max-width: 760px) {
+  html body .hero-centre { padding-top: 24px; }
+  html body .hero-centre h1 { font-size: 34px; }
+  html body .hero-centre .lede { font-size: 16px; }
+  html body .portfolio-card { padding: 16px; }
+  html body .pme-form { grid-template-columns: minmax(0, 1fr); }
+  html body .cost-fields { grid-template-columns: minmax(0, 1fr); }
+  html body .cost-input input { flex: 1; width: auto; }
+  html body .finding h2 { font-size: 24px; }
+}
+
+/* Header: the name on the left, the seven pages after it, your amount and actions on the right. With the name in the
+   middle, seven pages no longer fit in the left half and ran into it. */
+@media (min-width: 1001px) {
+  html body .topnav-row { grid-template-columns: auto minmax(0, 1fr) auto !important; }
+  html body .topnav-row .brand { order: -1; justify-self: start; margin-left: 8px; }
+  html body .topnav-row .page-tabs { justify-self: start; }
+}
+@media (min-width: 1001px) and (max-width: 1200px) {
+  html body .topnav-row .page-tabs a { padding: 10px 8px !important; font-size: 14px; }
+  html body .topnav-row .amount-label { display: none; }
+}
+/* The reset button only appears once there is something to reset. */
+html body .reset-funds:disabled { display: none !important; }
+/* Two lines for the headline on wide screens, so the first finding is closer to the first screen. */
+@media (min-width: 1001px) { html body #view-overview .hero-title { max-width: 20ch !important; font-size: 56px !important; } }
+
+/* ===== My Portfolio: allocation bar, holdings list, templates, import, what if ===== */
+html body .alloc-bar { position: relative; display: flex; height: 56px; margin: 8px 0 20px; border-radius: 12px; background: var(--sunken); user-select: none; }
+html body .alloc-seg { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; padding: 0 12px; overflow: hidden; white-space: nowrap;
+  color: #060D35; border-right: 2px solid var(--surface); box-sizing: border-box; }
+html body .alloc-seg:first-child { border-radius: 12px 0 0 12px; }
+html body .alloc-seg:last-of-type { border-right: 0; border-radius: 0 12px 12px 0; }
+html body .alloc-seg:only-of-type { border-radius: 12px; }
+html body .alloc-name { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+html body .alloc-share { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; opacity: 0.85; }
+/* Dividers: a slim handle with a 44px wide invisible hit area, dragged sideways (touch-action stops the page scrolling). */
+html body .alloc-divider { position: absolute; top: -6px; bottom: -6px; width: 14px; margin: 0; padding: 0; transform: translateX(-50%); border: 0; background: transparent;
+  cursor: ew-resize; touch-action: none; z-index: 2; }
+html body .alloc-divider::before { content: ""; position: absolute; inset: 0 -15px; }
+html body .alloc-divider::after { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: #F8FAFC; }
+html body .alloc-divider:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+@media (hover: hover) and (pointer: fine) { html body .alloc-divider:hover::after { background: var(--accent); } }
+html body .alloc-bar.is-dragging, html body .alloc-bar.is-dragging * { cursor: ew-resize !important; }
+
+html body .portfolio-summary { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 32px; }
+html body .portfolio-summary li { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+html body .portfolio-summary .ps-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body .portfolio-summary .ps-amount { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+html body .portfolio-editor-card { padding: 24px; margin: 0 0 24px; display: grid; gap: 16px; }
+html body .portfolio-editor-card .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+html body .portfolio-editor-card h2 { margin: 0 0 4px; font-size: 28px; font-weight: 400; }
+html body .holdings-table td { vertical-align: middle; }
+html body .holdings-table .swatch { margin-right: 8px; }
+html body .holding-input-cell { display: flex; align-items: center; gap: 6px; }
+html body .holding-amount { width: 120px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunken); color: var(--ink);
+  font: inherit; font-variant-numeric: tabular-nums; text-align: right; }
+html body .holding-amount:focus-visible { outline: none; border-color: var(--accent); }
+html body .holdings-total td { font-weight: 700; }
+html body .quick-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+html body .quick-add-button { display: inline-flex; align-items: center; gap: 6px; }
+html body .portfolio-search { position: relative; max-width: 520px; }
+html body .portfolio-search input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--sunken); color: var(--ink); font: inherit; }
+html body .portfolio-search .compare-results { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 5; }
+html body .template-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+html body .template-button { display: grid; gap: 4px; padding: 14px 16px; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: var(--sunken); color: var(--ink); cursor: pointer; font: inherit; }
+html body .template-button span { font-size: 14px; color: var(--muted); }
+html body .template-button[aria-pressed="true"] { border-color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { html body .template-button:hover { border-color: var(--line-strong); } }
+html body .portfolio-import summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+html body .portfolio-import textarea { width: 100%; box-sizing: border-box; margin: 8px 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunken); color: var(--ink);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace); font-size: 14px; }
+html body .import-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+html body .swap-controls { display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 16px; }
+@media (min-width: 1001px) and (max-width: 1400px) { html body .topnav-row .page-tabs a { padding: 10px 8px !important; font-size: 14px; } html body .topnav-row .amount-label { display: none; } }
+@media (max-width: 760px) {
+  html body .alloc-bar { height: 48px; }
+  html body .alloc-seg { padding: 0 6px; }
+  html body .holding-amount { width: 96px; }
+}
+@media (max-width: 760px) {
+  html body .holdings-table td:first-child { white-space: normal !important; min-width: 0; max-width: 150px; word-break: break-word; }
+  html body .holdings-table .holding-key { display: none; }
+  html body .holdings-table td, html body .holdings-table th { padding-left: 8px !important; padding-right: 8px !important; }
+}
+@media (max-width: 760px) {
+  html body .portfolio-editor-card { padding: 16px 12px; }
+  html body .holdings-table th:nth-child(3), html body .holdings-table td:nth-child(3) { display: none; }   /* the bar shows each share */
+  html body .holdings-table td:first-child { max-width: 110px; }
+  html body .holding-amount { width: 84px; }
+  html body .holding-input-cell { gap: 4px; }
+}
+
+/* Tables everywhere: numbers right, words left and wrapping, never wider than their card. */
+html body .table-wrap { max-width: 100%; overflow-x: auto; }
+html body .data-table { width: 100%; }
+html body .data-table th.text, html body .data-table td.text { text-align: left !important; white-space: normal; }
+html body .data-table th.num, html body .data-table td.num { text-align: right !important; white-space: nowrap; }
+html body .data-table td.text { min-width: 8ch; }
