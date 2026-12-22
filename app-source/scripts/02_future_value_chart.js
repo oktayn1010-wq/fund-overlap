@@ -113,6 +113,7 @@ reportMonteCarlo = function (settings) {
   const weights = Object.fromEntries(Object.entries(portfolioWeights()).filter(([, weight]) => weight > 0));
   const results = Object.keys(portfolioWeights()).map((fund) => simulateFund(fund, settings)).filter(Boolean);
   const mix = Object.keys(weights).length ? simulateMix(weights, settings) : null;
+  if (!Object.keys(weights).length) return notEnough(meta.id, meta.section, meta.title, "Build your Portfolio on the My Portfolio page and this projects it.");
   if (!mix || !results.length) return notEnough(meta.id, meta.section, meta.title, "Needs at least 13 months of prices that every investment in your Portfolio shares.");
   const chosen = { fund: PORTFOLIO_KEY, ...mix };
   const ranked = [...results].sort((resultA, resultB) => resultB.p5 - resultA.p5);

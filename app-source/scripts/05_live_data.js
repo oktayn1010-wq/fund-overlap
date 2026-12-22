@@ -160,10 +160,12 @@ async function loadProjectFunds() {
   document.getElementById("data-status").textContent = "Loading from Yahoo…";
   note.textContent = "Fetching prices, holdings and sectors for your investments. This takes a few seconds.";
   const fundCount = Object.keys(liveStatus.tickers).length;
-  pageStatus("loading", "Loading live prices and holdings from Yahoo. The figures update when it finishes, in a few seconds.");
-
   const funds = Object.entries(liveStatus.tickers);
-  const results = await Promise.allSettled(funds.map(([, symbol]) => getJson(`/api/security?symbol=${encodeURIComponent(symbol)}`)));
+  // Say what is loading and count it off, so the wait never looks stuck.
+  let done = 0;
+  const progress = () => pageStatus("loading", `Loading 10 years of prices and holdings from Yahoo Finance: ${done} of ${funds.length} investments so far. The charts fill in when it finishes.`);
+  progress();
+  const results = await Promise.allSettled(funds.map(([, symbol]) => getJson(`/api/security?symbol=${encodeURIComponent(symbol)}`).finally(() => { done += 1; progress(); })));
   const benchmarks = await Promise.allSettled(Object.values(BENCHMARK_TICKERS).map((symbol) => getJson(`/api/security?symbol=${encodeURIComponent(symbol)}`)));
   useLiveResults({ funds, results, benchmarks }, timeLabel());
   note.textContent = `${results.filter((result) => result.status === "fulfilled").length} funds loaded at ${analysis.live.fetchedAt}. Holdings are each fund's 10 largest, from Yahoo, or from the manager's own website for Scottish Mortgage and the gilt fund. Search at the top to add any company or fund.`;

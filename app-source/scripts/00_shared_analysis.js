@@ -499,10 +499,11 @@ function evenLabelPicks(count, maxLabels, xOf, labelOf, minGap = 16) {
   return pickFor(exact || most);
 }
 
-function lineChart({ series, xLabels, yFormat, zeroLine = false, band = null, height = 280, yMin = null, yMax = null }) {
+// width: for a chart sharing a row with another, so it is drawn at its real size rather than shrunk.
+function lineChart({ series, xLabels, yFormat, zeroLine = false, band = null, height = 280, yMin = null, yMax = null, width: drawWidth = null }) {
   // Up to three lines get their latest value written at their end, so the current position reads straight off the chart.
   const endValues = series.filter((line) => !line.dashed).length <= 3;
-  const width = chartWidth(), left = 84, right = endValues ? 72 : 16, top = 16, bottom = 40;
+  const width = drawWidth || chartWidth(), left = 84, right = endValues ? 72 : 16, top = 16, bottom = 40;
   const all = series.flatMap((series) => series.values).concat(band ? [...band.low, ...band.high] : []).filter(Number.isFinite);
   let low = Math.min(...all), high = Math.max(...all);
   if (yMin !== null) low = Math.min(low, yMin);
@@ -695,9 +696,13 @@ function headlineElement(parts) {
   return makeElement("p", { className: "headline" }, parts.map((part) => (Array.isArray(part) ? makeElement("strong", { text: part[0] }) : part)));
 }
 
-function finding({ id, section, title, headline, figure, details, madeBy }) {
+// intro: one plain line saying what the section does. stats: two to four key figures, [{ label, value }], shown large.
+function finding({ id, section, title, headline, figure, details, madeBy, intro, stats }) {
   const children = [makeElement("p", { className: "eyebrow", text: section }), makeElement("h2", { text: title })];
+  if (intro) children.push(makeElement("p", { className: "section-intro", text: intro }));
   if (headline) children.push(headlineElement(headline));
+  if (stats?.length) children.push(makeElement("dl", { className: "stat-row" }, stats.filter(Boolean).map((stat) =>
+    makeElement("div", { className: "stat" }, [makeElement("dt", { text: stat.label }), makeElement("dd", { text: stat.value })]))));
   if (figure) children.push(makeElement("div", { className: "figure" }, [].concat(figure)));
   if (details && details.length) {
     children.push(makeElement("details", { className: "details" }, [
@@ -814,6 +819,7 @@ function reportExposure() {
   const weights = portfolioWeights();
   const funds = Object.keys(weights).filter((fund) => weights[fund] > 0 && analysis.holdings[fund]);   // what you own, compared or not
   const meta = { id: "exposure", section: "Section 3 · Combined exposure", title: "What does your Portfolio add up to?" };
+  if (!Object.keys(weights).length) return notEnough(meta.id, meta.section, meta.title, "Build your Portfolio on the My Portfolio page to see what it adds up to.");
   if (!funds.length) return notEnough(meta.id, meta.section, meta.title, "Needs holdings. They load from Yahoo when you open this with launch-app.bat.");
   const heldWeight = funds.reduce((total, fund) => total + weights[fund], 0);
   const scaled = Object.fromEntries(funds.map((fund) => [fund, weights[fund] / heldWeight]));

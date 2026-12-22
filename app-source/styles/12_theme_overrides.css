@@ -684,4 +684,3 @@ html body .app .watchlist .reset-funds:disabled { opacity: 0.45; cursor: not-all
 html body .app .watchlist .reset-funds:disabled:hover { background: rgba(110, 168, 255, 0.16); }
 html body #watchlist .added-chip.watch-only { border-style: dashed; }
 html body #watchlist .added-remove { color: #CDD8F5; }
-html body .pe-quick-add { display: flex; flex-wrap: wrap; gap: 8px; }

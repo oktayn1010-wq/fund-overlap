@@ -385,16 +385,9 @@ function renderLearn() {
 
 /* Terms: tap or point at an underlined word to see what it means */
 const TERMS = [
-  ["public market equivalent", "What a private fund's cash would have earned in an index at the same dates. Above 1 means the fund did better than the index."],
-  ["direct alpha", "The yearly rate by which a private fund beat or trailed an index, after putting every payment in and out on the index's terms."],
-  ["money-weighted return", "A fund's yearly return on the cash while it was invested, also called IRR. It depends on when money went in and came out."],
   ["alpha", "The return left over after allowing for the market and for factor leans: the part that might be the manager's skill."],
   ["factor", "A trait that has paid off over long periods and can be bought cheaply in a tracker, such as value, quality, momentum or smaller size."],
   ["closet tracker", "An active fund that charges an active fee but moves almost exactly like its index."],
-  ["smoothing", "Private assets are valued by their managers a few times a year, so their published value moves more slowly and calmly than their true value."],
-  ["over-commitment", "Promising more to private funds than you want invested, because they call the money slowly and pay it back while you wait."],
-  ["business development companies", "US companies listed on the stock market that lend to mid-sized private companies: the main listed form of private credit."],
-  ["high yield bonds", "Bonds from riskier companies, which pay more interest to make up for the risk."],
   ["maximum drawdown", "The largest fall from a high point to a later low."],
   ["worst fall", "The largest fall from a high point to a later low."],
   ["volatility", "How much a fund's value moves up and down, from its monthly changes scaled to a year. Higher means a bumpier ride."],
@@ -468,7 +461,8 @@ function annotateTerms(root = document) {
         node = before.splitText(word.length);
         if (used.has(key) || !termMeaning(key)) { continue; }
         used.add(key);
-        const term = makeElement("button", { type: "button", className: "term", "data-term": key, "aria-describedby": "term-pop", text: word });
+        // A span, not a button: browsers never split a button across lines, so long terms left ragged gaps in sentences.
+        const term = makeElement("span", { role: "button", tabindex: "0", className: "term", "data-term": key, "aria-describedby": "term-pop", text: word });
         before.replaceWith(term);
         // Text drawn earlier may sit further down the page: the first mention wins, so undo any later one in this block.
         for (const later of scope.querySelectorAll(`.term[data-term="${CSS.escape(key)}"]`)) {
@@ -499,6 +493,10 @@ const hideTerm = () => { termPop.hidden = true; };
 document.addEventListener("pointerover", (event) => { const term = event.target.closest(".term"); if (term) showTerm(term); });
 document.addEventListener("pointerout", (event) => { if (event.target.closest(".term")) hideTerm(); });
 document.addEventListener("focusin", (event) => { const term = event.target.closest(".term"); if (term) showTerm(term); else hideTerm(); });
+document.addEventListener("keydown", (event) => {   // Enter or Space opens a term's meaning, as a button would
+  const term = event.target.closest?.(".term");
+  if (term && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); termPop.hidden ? showTerm(term) : hideTerm(); }
+});
 document.addEventListener("click", (event) => { const term = event.target.closest(".term"); if (term) { event.preventDefault(); termPop.hidden ? showTerm(term) : hideTerm(); } else hideTerm(); });
 document.addEventListener("keydown", (event) => { if (event.key === "Escape") hideTerm(); });
 window.addEventListener("scroll", hideTerm, { passive: true });

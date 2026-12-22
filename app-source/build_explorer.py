@@ -116,8 +116,6 @@ BENCHMARK_TICKERS = {"MSCI World": "SWDA.L", "FTSE All-Share": "FTAL.L"}   # kee
 PEER_SYMBOLS = ["SMT.L", "FCIT.L", "ALW.L", "MNKS.L", "BNKR.L", "AGT.L", "BUT.L", "MWY.L", "LTI.L",
                 "VWRP.L", "SWDA.L", "HMWO.L", "XDWD.L", "SSAC.L", "VEVE.L", "VUSA.L", "CSP1.L", "HSPX.L", "SPXP.L",
                 "CNX1.L", "EQQQ.L", "XNAS.L", "ISF.L", "VUKE.L", "HUKX.L", "CUKX.L", "IGLT.L", "VGOV.L", "GLTY.L",
-                "HGT.L", "III.L", "PIN.L", "HVPE.L", "ICGT.L",   # listed private equity, keep in step with scripts/19_private_markets.js
-                "ARCC", "MAIN", "FSK", "OBDC", "BXSL", "HYG",    # listed private credit and US high yield bonds, same file
                 "IWFV.L", "IWFQ.L", "IWFM.L", "IWFS.L",          # MSCI World factor trackers, scripts/20_manager_checks.js
                 "USDGBP=X"]   # last: the dollar in pounds
 

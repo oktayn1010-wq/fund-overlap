@@ -19,8 +19,6 @@ One line per file: where it came from, when you downloaded it, and the "as of" d
 | holdings/cnx1_2026-11-19.csv | iShares website, holdings download | | | Still to download |
 | holdings/vusa_2026-11-19.csv | Vanguard website, holdings download | | | Still to download |
 | holdings/vfem (not yet named) | Vanguard website, holdings download | | | Still to download |
-| ICG Enterprise Trust NAV history (in the site, scripts/19_private_markets.js) | https://www.icg-enterprise.co.uk/investors/shareholder-resources/net-asset-value-nav/ | 2026-12-22 | Jan 2026 | Yearly NAV per share, share price and dividends, Jan 2011 to Jan 2026, typed from the page's NAV History table |
-| Listed private equity prices (in the site) | Yahoo Finance: HGT.L, III.L, PIN.L, HVPE.L, ICGT.L | 2026-12-22 | daily | Dividend adjusted |
 
 ## Fees (ongoing charges)
 

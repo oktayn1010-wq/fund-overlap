@@ -577,7 +577,7 @@ function renderWatchlist() {
   const changed = changedFromStart();
   const reset = makeElement("button", { type: "button", className: "reset-funds",
     title: changed ? "Remove everything you added and go back to VWRP, CNX1, VUSA, BOND and VFEM" : "Already on the starting five" },
-    [resetIcon, makeElement("span", { text: "Reset to the starting five" })]);
+    [resetIcon, makeElement("span", { text: "Reset" })]);
   reset.disabled = !changed;
   reset.addEventListener("click", resetChoices);
   box.replaceChildren(

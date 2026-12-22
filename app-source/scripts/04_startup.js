@@ -262,9 +262,4 @@ document.getElementById("toggle-controls").addEventListener("click", (event) => 
     else if (event.key === "Escape") close();
   });
   input.addEventListener("blur", () => setTimeout(close, 120));
-  // Listed private equity trusts: Yahoo files them as company shares, so they are added as investment trusts directly.
-  // They are measured against the FTSE All World (VWRP), like Scottish Mortgage. Yahoo lists no fees or holdings for them.
-  document.querySelectorAll("[data-pe-symbol]").forEach((button) => button.addEventListener("click", () => {
-    pick({ symbol: button.dataset.peSymbol, name: button.dataset.peName, exchange: "London", type: "Investment trust" });
-  }));
 })();

@@ -70,7 +70,7 @@ function reportFactors() {
   if (!active.length) return noActiveFund(meta, "This section asks how much of each active fund's return comes from leaning towards value, quality, momentum or smaller companies, which cheap factor trackers also offer, and what is left over as skill.");
   const market = peerPrices(analysis.peerSeries?.[FACTOR_MARKET]);
   const factorPrices = FACTORS.map((factor) => peerPrices(analysis.peerSeries?.[factor.symbol]));
-  if (market.size < 14 || factorPrices.some((prices) => prices.size < 14)) return notEnough(meta.id, meta.section, meta.title, "The factor trackers' prices are still loading from Yahoo.");
+  if (market.size < 14 || factorPrices.some((prices) => prices.size < 14)) return notEnough(meta.id, meta.section, meta.title, "Loading 10 years of prices from Yahoo Finance for the four factor trackers. This takes a few seconds.");
   const rows = [];
   for (const fund of active) {
     const { months, series } = alignedReturns([analysis.prices[fund], market, ...factorPrices]);
@@ -102,7 +102,7 @@ function reportFactors() {
       noteBox("How to read this", [
         "Each fund's monthly return is split into the world market (MSCI World), four factor leans and what is left: alpha.",
         ...FACTORS.map((factor) => `${factor.name}: ${factor.note}. A positive number means the fund leaned towards it, negative away from it.`),
-        "A factor lean you could buy cheaply in a tracker is not skill. Alpha is the return left after the leans, and its t statistic asks whether it could be luck (2 or more: unlikely).",
+        "Part of a fund's return can come from leaning towards factors that cheap trackers also offer. Alpha is the return left after those leans, and its t statistic measures whether it could be luck (2 or more: unlikely).",
         "R² is the share of the fund's monthly ups and downs the market and the factors explain.",
       ], "Factor trackers: iShares Edge MSCI World Value, Quality, Momentum and Size factor ETFs (IWFV, IWFQ, IWFM, IWFS), against iShares Core MSCI World (SWDA). Prices from Yahoo, dividends included."),
     ],
@@ -143,7 +143,7 @@ function reportClosetTrackers() {
         { key: "extraFee", label: "Fee above a tracker", format: (value) => percent(value, 2) }, { key: "verdict", label: "Verdict" }], rows),
       noteBox("How to read this", [
         "Tracking error is how much a fund's monthly lead or lag on its index varies, as a yearly figure. A tracker's is close to 0%.",
-        `Under ${percent(CLOSET_TRACKING_ERROR, 0)} a year, the line Cremers and Petajisto (2009) used, a fund moves so like its index that most of its fee buys little.`,
+        `Under ${percent(CLOSET_TRACKING_ERROR, 0)} a year, the line Cremers and Petajisto (2009) used, a fund moves so closely with its index that its returns differ little from a tracker's.`,
         "The full test also uses active share (how much of the fund's holdings differ from the index), which needs every holding. Funds publish only their top 10 for free, so this check uses returns alone.",
       ], "Source: Yahoo prices; Cremers, K. and Petajisto, A. (2009), How Active Is Your Fund Manager?, Review of Financial Studies."),
     ],
@@ -222,7 +222,7 @@ function reportTrueCost(settings) {
   const meta = { id: "true-cost", section: "True cost to own", title: "What does each investment really cost to hold?" };
   const weights = portfolioWeights();
   const members = Object.keys(weights);
-  if (!members.length) return notEnough(meta.id, meta.section, meta.title, "Add investments with prices to your Portfolio.");
+  if (!members.length) return notEnough(meta.id, meta.section, meta.title, "Build your Portfolio on the My Portfolio page to see what holding it costs.");
   const costs = costAssumptions();
   const amount = portfolioTotal() || settings.start;
   const rows = members.map((key) => {
@@ -262,3 +262,13 @@ function reportTrueCost(settings) {
     ].filter(Boolean),
   });
 }
+
+// The factor trackers' prices load with the peer groups; on this computer they are fetched live first.
+const loadPeersBeforeFactors = loadPeers;
+loadPeers = async function () {
+  const missing = [FACTOR_MARKET, ...FACTORS.map((factor) => factor.symbol)].filter((symbol) => !analysis.peerSeries?.[symbol]);
+  const results = await Promise.allSettled(missing.map((symbol) => getJson(`/api/security?symbol=${encodeURIComponent(symbol)}`, { quiet: true })));
+  results.forEach((result, i) => { if (result.status === "fulfilled") analysis.peerSeries[missing[i]] = result.value.monthly_gbp; });
+  runAnalysis();
+  await loadPeersBeforeFactors();
+};

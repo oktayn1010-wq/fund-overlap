@@ -3,7 +3,7 @@
    shareable as a link (the holdings travel in the address, nothing is stored on a server). */
 
 // `var`, not const: Settings draws the Overview summary before this file has run, so these must exist from the start.
-var PORTFOLIO_STORE = "fund-overlap-portfolio";
+var PORTFOLIO_STORE = "fund-overlap-portfolio-v2";   // v2: you build your own; earlier test data is not carried over
 // Starting points, as shares of the amount invested. Every investment named here is one the site always loads.
 var PORTFOLIO_TEMPLATES = [
   { id: "global", name: "One global tracker", note: "Everything in a world tracker", mix: { VWRP: 1 } },
@@ -14,8 +14,8 @@ var PORTFOLIO_TEMPLATES = [
 ];
 var DEFAULT_TEMPLATE = "us-tilt";
 
-analysis.portfolio = null;   // null until set: the default template at the amount invested
-var portfolioTemplate = DEFAULT_TEMPLATE;
+analysis.portfolio = {};   // you build your own; the templates are optional shortcuts
+var portfolioTemplate = null;
 try {
   const saved = JSON.parse(localStorage.getItem(PORTFOLIO_STORE) || "null");
   if (saved?.holdings && typeof saved.holdings === "object") { analysis.portfolio = saved.holdings; portfolioTemplate = saved.template || null; }
@@ -30,9 +30,19 @@ function templateHoldings(id, amount) {
 }
 // The holdings in pounds, including any whose prices have not loaded yet.
 function portfolioHoldings() {
-  if (!analysis.portfolio) analysis.portfolio = templateHoldings(portfolioTemplate || DEFAULT_TEMPLATE, readSettings().start || 10000);
+  if (!analysis.portfolio) analysis.portfolio = {};
   return analysis.portfolio;
 }
+// Your Portfolio is a split of the header's "Amount invested": its total always equals that amount. Adding, typing or
+// removing a holding rescales the others; typing a new amount in the header scales every holding to it.
+function scalePortfolioToAmount() {
+  const total = portfolioTotal(), target = currentAmount();
+  if (!total || Math.round(total) === Math.round(target)) return;
+  for (const key of Object.keys(analysis.portfolio)) analysis.portfolio[key] = Math.round(analysis.portfolio[key] * target / total);
+  savePortfolio(); renderMixer();
+  if (currentView === "portfolio") renderPortfolioPage();
+}
+for (const id of ["amount-input", "set-start"]) document.getElementById(id)?.addEventListener("input", () => setTimeout(scalePortfolioToAmount, 0));
 // Holdings that can be analysed: those with prices and an amount above nothing.
 function portfolioMembers() { return Object.entries(portfolioHoldings()).filter(([key, amount]) => amount > 0 && analysis.prices[key]).map(([key]) => key); }
 function portfolioTotal() { return portfolioMembers().reduce((sum, key) => sum + portfolioHoldings()[key], 0); }
@@ -41,12 +51,24 @@ function portfolioWeights() {
   const total = portfolioTotal();
   return Object.fromEntries(portfolioMembers().map((key) => [key, total ? portfolioHoldings()[key] / total : 0]));
 }
+// A new holding starts at a tenth of the amount invested (the whole of it if it is the first); the others make room.
+function newHoldingAmount() { return portfolioTotal() ? Math.round(currentAmount() * 0.1) : currentAmount(); }
 function labelOf(key) { return analysis.watch?.get(key)?.name || liveStatus?.fund_names?.[key] || key; }
 function setHolding(key, amount) {
-  portfolioHoldings();
-  if (amount > 0) analysis.portfolio[key] = Math.round(amount); else delete analysis.portfolio[key];
+  const holdings = portfolioHoldings(), target = currentAmount();
+  const chosen = Math.max(0, Math.min(target, Math.round(amount)));
+  const others = Object.keys(holdings).filter((other) => other !== key && holdings[other] > 0);
+  const othersTotal = others.reduce((sum, other) => sum + holdings[other], 0);
+  if (chosen > 0) holdings[key] = others.length ? chosen : target; else delete holdings[key];   // a single holding is the whole amount
+  const room = target - (holdings[key] || 0);
+  others.forEach((other) => { holdings[other] = othersTotal ? Math.round(holdings[other] / othersTotal * room) : Math.round(room / others.length); });
   portfolioTemplate = null;
   portfolioChanged();
+}
+// Scale a set of pounds so they add up to the amount invested (imports and shared links).
+function scaledToAmount(holdings) {
+  const total = Object.values(holdings).reduce((sum, value) => sum + value, 0), target = currentAmount();
+  return Object.fromEntries(Object.entries(holdings).map(([key, value]) => [key, total ? Math.round(value / total * target) : 0]));
 }
 function portfolioChanged() {
   savePortfolio();
@@ -119,8 +141,8 @@ function renderMixer() {
   if (!box || !PORTFOLIO_TEMPLATES) return;   // not set up yet: the first full run draws it
   const keys = portfolioMembers(), holdings = portfolioHoldings();
   const tabs = document.getElementById("portfolio-tabs");
-  if (tabs) tabs.replaceChildren(makeElement("a", { className: "btn", href: "#portfolio", text: "Edit your Portfolio" }));
-  box.replaceChildren(keys.length ? allocationBar(keys, false) : makeElement("p", { className: "empty", text: "Your Portfolio is empty. Open it to add what you own, or start from a template." }),
+  if (tabs) tabs.replaceChildren(makeElement("a", { className: keys.length ? "btn" : "btn btn-primary", href: "#portfolio", text: keys.length ? "Edit your Portfolio" : "Build your Portfolio" }));
+  box.replaceChildren(keys.length ? allocationBar(keys, false) : makeElement("p", { className: "empty", text: "You haven't built your Portfolio yet. Add what you own, in pounds, and every section here uses it." }),
     makeElement("ul", { className: "portfolio-summary" }, keys.map((key) => makeElement("li", {}, [
       makeElement("span", { className: "swatch", style: `background:${fundColour(key)}` }), makeElement("span", { className: "ps-name", text: labelOf(key) }),
       makeElement("span", { className: "ps-amount", text: pounds(holdings[key]) })]))));
@@ -139,8 +161,16 @@ function renderPortfolioPage() {
   const waiting = Object.keys(holdings).filter((key) => !analysis.prices[key] && holdings[key] > 0);
 
   const templates = makeElement("div", { className: "template-row", role: "group", "aria-label": "Start from a template" }, PORTFOLIO_TEMPLATES.map((template) => {
+    // Each card previews its mix: a slim bar in the funds' own colours, then the funds and their shares.
+    const mix = Object.entries(template.mix);
+    const preview = makeElement("span", { className: "template-bar", "aria-hidden": "true" }, mix.length
+      ? mix.map(([key, share]) => makeElement("i", { style: `width:${share * 100}%;background:${fundColour(key)}` }))
+      : [makeElement("i", { className: "template-bar-empty" })]);
+    const legend = makeElement("span", { className: "template-mix" }, mix.length
+      ? mix.map(([key, share]) => makeElement("span", {}, [makeElement("span", { className: "swatch", style: `background:${fundColour(key)}` }), `${key} ${Math.round(share * 100)}%`]))
+      : [makeElement("span", { text: "Nothing yet" })]);
     const button = makeElement("button", { type: "button", className: "template-button", "aria-pressed": String(portfolioTemplate === template.id) },
-      [makeElement("strong", { text: template.name }), makeElement("span", { text: template.note })]);
+      [preview, makeElement("strong", { text: template.name }), makeElement("span", { className: "template-note", text: template.note }), legend]);
     button.addEventListener("click", () => {
       analysis.portfolio = templateHoldings(template.id, readSettings().start || 10000);
       portfolioTemplate = template.id; portfolioChanged();
@@ -168,11 +198,12 @@ function renderPortfolioPage() {
 
   // Add: one click for anything already loaded, or a search for anything else.
   const loaded = fundNames().filter((key) => analysis.prices[key] && !keys.includes(key));
-  const quick = makeElement("div", { className: "quick-add" }, [makeElement("span", { className: "muted", text: "Add:" }), ...loaded.map((key) => {
-    const button = makeElement("button", { type: "button", className: "btn quick-add-button" }, [makeElement("span", { className: "swatch", style: `background:${fundColour(key)}` }), `+ ${key}`]);
-    button.addEventListener("click", () => setHolding(key, Math.max(500, Math.round((portfolioTotal() || readSettings().start || 10000) * 0.1))));
+  const quick = makeElement("div", { className: "quick-add", role: "group", "aria-label": "Add one of the loaded investments" }, loaded.map((key) => {
+    const button = makeElement("button", { type: "button", className: "quick-add-button", title: `Add ${labelOf(key)}` }, [makeElement("span", { className: "plus", text: "+", "aria-hidden": "true" }),
+      makeElement("span", { className: "swatch", style: `background:${fundColour(key)}` }), key]);
+    button.addEventListener("click", () => setHolding(key, newHoldingAmount()));
     return button;
-  })]);
+  }));
   const search = portfolioSearch();
 
   const share = makeElement("button", { type: "button", className: "btn", text: "Copy a link to this Portfolio" });
@@ -184,13 +215,19 @@ function renderPortfolioPage() {
 
   page.replaceChildren(
     makeElement("section", { className: "card portfolio-editor-card" }, [
-      makeElement("div", { className: "card-head" }, [makeElement("div", {}, [makeElement("h2", { text: `Your Portfolio: ${pounds(portfolioTotal())}` }),
-        makeElement("p", { className: "caption", text: "Type what you hold in pounds, or drag the dividers in the bar to move money between neighbours." })]), share]),
-      keys.length ? allocationBar(keys, true) : makeElement("p", { className: "empty", text: "Nothing here yet. Pick a template below, add one of the loaded investments, or search for what you own." }),
-      waiting.length ? makeElement("p", { className: "muted", text: `Loading prices for ${waiting.join(", ")}.` }) : null,
-      keys.length ? table : null, quick, search,
-      makeElement("h3", { text: "Start from a template" }), templates,
-      portfolioImport(),
+      makeElement("div", { className: "card-head" }, [makeElement("div", {}, [makeElement("h2", { text: keys.length ? `Your Portfolio: ${pounds(portfolioTotal())}` : "Your Portfolio" }),
+        makeElement("p", { className: "caption", text: `Split your ${pounds(currentAmount())} across what you own. Type an amount or drag a divider; the others make room, so the total always matches the amount invested.` })]), share]),
+      keys.length ? allocationBar(keys, true) : makeElement("p", { className: "empty", text: "Start by adding what you own: search for it, or pick one of the investments below. Templates further down are optional shortcuts." }),
+      waiting.length ? makeElement("p", { className: "muted", text: `Loading 10 years of prices from Yahoo Finance for ${waiting.join(", ")}. The analysis below includes ${waiting.length === 1 ? "it" : "them"} once ${waiting.length === 1 ? "it arrives" : "they arrive"}.` }) : null,
+      keys.length ? table : null,
+      makeElement("div", { className: "editor-group" }, [makeElement("h3", { text: "Add a holding" }),
+        makeElement("div", { className: "add-row" }, [search, quick])]),
+      (() => {   // templates: open while the Portfolio is empty, tucked away once you have built one
+        const group = makeElement("details", { className: "editor-group template-group" }, [makeElement("summary", { text: "Or start from a template" }), templates]);
+        group.open = !keys.length;
+        return group;
+      })(),
+      makeElement("div", { className: "editor-group" }, [portfolioImport()]),
     ].filter(Boolean)));
   renderPortfolioAnalysis();
 }
@@ -215,7 +252,7 @@ function portfolioSearch() {
           item.addEventListener("mousedown", async (event) => {
             event.preventDefault(); list.hidden = true; input.value = "";
             const key = (watchBySymbol(result.symbol)?.key) || await chooseResult(result);
-            if (key) setHolding(key, Math.max(500, Math.round((portfolioTotal() || readSettings().start || 10000) * 0.1)));
+            if (key) setHolding(key, newHoldingAmount());
           });
           return item;
         }) : [makeElement("li", { className: "compare-empty", text: "No funds, ETFs, trusts or companies match." })]));
@@ -249,8 +286,8 @@ function portfolioImport() {
       if (key) holdings[key] = (holdings[key] || 0) + line.amount; else missed.push(line.name);
     }
     go.disabled = false;
-    analysis.portfolio = holdings; portfolioTemplate = null; portfolioChanged();
-    note.textContent = missed.length ? `Imported ${Object.keys(holdings).length}. Not found: ${missed.join(", ")}. Search for them above.` : `Imported ${Object.keys(holdings).length} holdings.`;
+    analysis.portfolio = scaledToAmount(holdings); portfolioTemplate = null; portfolioChanged();
+    note.textContent = missed.length ? `Imported ${Object.keys(holdings).length}, in the same proportions across your ${pounds(currentAmount())}. Not found: ${missed.join(", ")}. Search for them above.` : `Imported ${Object.keys(holdings).length} holdings, in the same proportions across your ${pounds(currentAmount())}.`;
   });
   panel.append(makeElement("summary", { text: "Import a holdings list" }),
     makeElement("p", { className: "caption", text: "Paste from your platform's holdings export, or upload it as a CSV: one holding per line, a name or ticker and its value in pounds. Nothing leaves this browser except the searches to find each one." }),
@@ -303,7 +340,7 @@ async function applySharedPortfolio() {
   const clean = new URL(location.href); clean.search = "";
   history.replaceState(null, "", clean.href);   // applied once: a reload keeps any changes made since
   if (Object.keys(holdings).length) {
-    analysis.portfolio = holdings; portfolioTemplate = null; portfolioChanged();
+    analysis.portfolio = scaledToAmount(holdings); portfolioTemplate = null; portfolioChanged();
     pageStatus("ready", "Showing the Portfolio from the link you opened. Change it freely; your own saved Portfolio is replaced only in this browser.", 7000);
   }
 }
@@ -311,6 +348,12 @@ const restoreChoicesBeforePortfolio = restoreChoices;
 restoreChoices = async function () { await restoreChoicesBeforePortfolio(); await applySharedPortfolio(); renderMixer(); };
 
 /* The page's analysis */
+// The biggest fall from a high point, from monthly returns.
+function worstFall(returns) {
+  let value = 1, peak = 1, worst = 0;
+  for (const monthReturn of returns) { value *= 1 + monthReturn; peak = Math.max(peak, value); worst = Math.min(worst, value / peak - 1); }
+  return worst;
+}
 function portfolioReturns(weights) {
   const names = Object.keys(weights);
   if (!names.length) return null;
@@ -328,7 +371,7 @@ function portfolioStats(weights) {
 }
 
 function portfolioReplay() {
-  const meta = { id: "portfolio-replay", section: "My Portfolio · Replay", title: "How would your exact mix have done?" };
+  const meta = { id: "portfolio-replay", section: "My Portfolio · Looking back", title: "How has this mix behaved in the past?" };
   const weights = portfolioWeights();
   const mine = portfolioReturns(weights);
   if (!mine) return notEnough(meta.id, meta.section, meta.title, "Needs at least 13 months of prices that every holding shares.");
@@ -342,9 +385,12 @@ function portfolioReplay() {
   const myYearly = annualisedReturn(myReturns), worldYearly = worldReturns ? annualisedReturn(worldReturns) : NaN;
   return finding({
     ...meta,
-    headline: [`Held over the last ${fixed(months.length / 12, 1)} years and rebalanced each month, your mix would have turned ${pounds(total)} into `, [pounds(myPath.at(-1))],
-      ` (${percent(myYearly, 1)} a year, worst fall ${percent(-worstFall(myReturns), 0)}).`,
-      worldPath ? ` The same money in VWRP alone: ${pounds(worldPath.at(-1))} (${percent(worldYearly, 1)} a year, worst fall ${percent(-worstFall(worldReturns), 0)}).` : ""],
+    intro: "A backtest: your current mix applied to real past prices, as if you had held it all along. It shows the ups and downs this mix has been through, which a single average hides. It says nothing about what happens next.",
+    stats: [{ label: `Your mix after ${Math.round(months.length / 12)} years`, value: pounds(myPath.at(-1)) }, { label: "A year", value: percent(myYearly, 1) },
+      { label: "Worst fall", value: signedPercent(worstFall(myReturns), 0) }, worldPath ? { label: "VWRP alone", value: pounds(worldPath.at(-1)) } : null],
+    headline: [`Over the last ${fixed(months.length / 12, 1)} years, ${pounds(total)} held in this mix would have grown to `, [pounds(myPath.at(-1))],
+      `, an average of ${percent(myYearly, 1)} a year. On the way it fell as much as ${percent(-worstFall(myReturns), 0)} from a high point.`,
+      worldPath ? ` For comparison, the same money in a single world tracker (VWRP) would have reached ${pounds(worldPath.at(-1))} (${percent(worldYearly, 1)} a year, worst fall ${percent(-worstFall(worldReturns), 0)}).` : ""],
     figure: [
       makeElement("h3", { text: `Value of ${pounds(total)} in your mix${worldPath ? " and in VWRP alone" : ""}` }),
       legend([{ name: "Your Portfolio", colour: "var(--accent)" }, ...(worldPath ? [{ name: "VWRP alone", colour: "var(--muted)" }] : [])]),
@@ -352,9 +398,10 @@ function portfolioReplay() {
         xLabels: ["Start", ...months].map((month, i) => (i && /-01$/.test(month) && Number(month.slice(0, 4)) % 2 === 0 ? month.slice(0, 4) : undefined)),
         yFormat: (value) => compactPounds(value) }),
       noteBox("How to read this", [
-        "This replays your exact mix on real past prices, in pounds with dividends included, rebalanced back to your weights every month.",
-        "It only covers the months every holding has prices for, so one new holding can shorten it.",
-        "Past returns are not a forecast. The projection below shows a range of possible futures instead.",
+        "A backtest takes today's mix and runs it through history: real monthly prices in pounds, dividends included, with the mix reset to your weights every month (rebalancing).",
+        "The worst fall is the biggest drop from a high point to a later low. It shows how bumpy the ride was, which the average return alone does not.",
+        "It only covers the months every holding has prices for, so a holding with a short history shortens it.",
+        "Past returns are not a forecast. Markets in the next 10 years will not repeat the last 10; the projection below shows a range of possible futures instead.",
       ]),
     ],
   });
@@ -374,6 +421,9 @@ function portfolioXray() {
   const sectors = [...sectorTotals(keys, through, weights).entries()].filter(([sector]) => sector !== "Unknown").sort((a, b) => b[1] - a[1]).slice(0, 8);
   return finding({
     ...meta,
+    intro: "Looks through every fund to the companies underneath, to show what you really own and where the same company turns up more than once.",
+    stats: [{ label: "In your 10 largest companies", value: percent(through.slice(0, 10).reduce((sum, holding) => sum + holding.weight, 0), 0) },
+      { label: "Largest company", value: percent(rows[0].weight, 1) }, { label: "Companies held more than once", value: String(rows.filter((row) => row.count > 1).length) }],
     headline: hotspot ? [`Your biggest hidden overlap is ${hotspot.name}: `, [percent(hotspot.weight, 1)], ` of your money (${pounds(hotspot.pounds)}), held through ${hotspot.count} of your investments (${hotspot.via}).`]
       : [`Your largest company holding is ${rows[0].name} at `, [percent(rows[0].weight, 1)], ` of your money (${pounds(rows[0].pounds)}). No company appears through more than one of your largest holdings.`],
     figure: [
@@ -398,6 +448,8 @@ function portfolioCosts() {
   const yearly = rows.reduce((sum, row) => sum + (row.cost || 0), 0);
   return finding({
     ...meta,
+    intro: "Adds up what each fund's ongoing charge takes from your Portfolio every year, in pounds.",
+    stats: [{ label: "Fund fees a year", value: pounds(yearly) }, { label: "Share of your money", value: percent(yearly / (total || 1), 2) }],
     headline: [`Your funds' ongoing charges take about `, [pounds(yearly)], ` a year (${percent(yearly / (total || 1), 2)} of your money)${rows[0].cost > 0 ? `, most of it from ${rows[0].key}` : ""}.`,
       rows.some((row) => !row.known) ? ` No fee is published for ${rows.filter((row) => !row.known).map((row) => row.key).join(", ")}, so the true figure is higher.` : ""],
     figure: [
@@ -441,6 +493,8 @@ function portfolioProjection() {
   };
   return finding({
     ...meta,
+    intro: "Plays out thousands of possible futures for your Portfolio, with an optional top-up each month, to show a range rather than one guess.",
+    stats: [{ label: "Middle outcome", value: pounds(bands[2].at(-1)) }, { label: "Bad case (1 in 20)", value: pounds(bands[0].at(-1)) }, { label: "Good case (1 in 20)", value: pounds(bands[4].at(-1)) }],
     headline: [`With ${pounds(start)} today${portfolioMonthly ? ` and ${pounds(portfolioMonthly)} a month` : ""}, the middle outcome after ${portfolioYears} years is `, [pounds(bands[2].at(-1))],
       `, with a range of ${pounds(bands[0].at(-1))} to ${pounds(bands[4].at(-1))} (5th to 95th percentile). You would have paid in ${pounds(paidIn)}.`],
     figure: [
@@ -460,17 +514,17 @@ function portfolioWhatIf() {
   const candidates = fundNames().filter((key) => analysis.prices[key]);
   if (!keys.length || candidates.length < 2) return notEnough(meta.id, meta.section, meta.title, "Add a holding to your Portfolio first.");
   if (!keys.includes(swapFrom)) swapFrom = keys.reduce((a, b) => (weights[b] > weights[a] ? b : a));
-  if (!candidates.includes(swapTo) || swapTo === swapFrom) swapTo = candidates.find((key) => !keys.includes(key)) || candidates.find((key) => key !== swapFrom);
-  const select = (value, options, onChange, label) => {
-    const element = makeElement("select", { "aria-label": label }, options.map((key) => makeElement("option", { value: key, text: labelOf(key) === key ? key : `${key}, ${labelOf(key)}` })));
-    element.value = value;
+  if (!candidates.includes(swapTo) || swapTo === swapFrom) swapTo = null;   // nothing is picked for you
+  const select = (value, options, onChange, label, prompt = null) => {
+    const element = makeElement("select", { "aria-label": label }, [...(prompt ? [makeElement("option", { value: "", text: prompt })] : []),
+      ...options.map((key) => makeElement("option", { value: key, text: labelOf(key) === key ? key : `${key}, ${labelOf(key)}` }))]);
+    element.value = value || "";
     element.addEventListener("change", () => { onChange(element.value); renderPortfolioAnalysis(); });
     return element;
   };
   const after = { ...weights };
-  after[swapTo] = (after[swapTo] || 0) + after[swapFrom];
-  delete after[swapFrom];
-  const before = portfolioStats(weights), next = portfolioStats(after);
+  if (swapTo) { after[swapTo] = (after[swapTo] || 0) + after[swapFrom]; delete after[swapFrom]; }
+  const before = portfolioStats(weights), next = swapTo ? portfolioStats(after) : null;
   const total = portfolioTotal();
   const rows = before && next ? [
     { label: "Return a year (replayed)", before: percent(before.yearly, 1), after: percent(next.yearly, 1), change: signedPercent(next.yearly - before.yearly, 1) },
@@ -487,11 +541,13 @@ function portfolioWhatIf() {
   });
   return finding({
     ...meta,
-    headline: rows.length ? [`Moving ${pounds(weights[swapFrom] * total)} from ${swapFrom} into ${swapTo} would change your replayed return from ${rows[0].before} to `, [rows[0].after],
+    intro: "Pick one holding to swap for another and compare return, risk, concentration and fees before and after, over the same past months.",
+    stats: rows.length ? [{ label: "Return a year", value: `${rows[0].before} to ${rows[0].after}` }, { label: "Worst fall", value: `${rows[2].before} to ${rows[2].after}` }, { label: "Fund fees a year", value: rows[4].change }] : null,
+    headline: !swapTo ? [`Choose an investment to swap ${swapFrom} for, and the numbers before and after appear here.`] : rows.length ? [`Moving ${pounds(weights[swapFrom] * total)} from ${swapFrom} into ${swapTo} would change your replayed return from ${rows[0].before} to `, [rows[0].after],
       ` a year, and your fund fees by ${rows[4].change} a year.`] : ["Pick two investments with enough shared price history to compare."],
     figure: [
       makeElement("div", { className: "swap-controls" }, [makeElement("label", { className: "xc-pick" }, [makeElement("span", { text: "Swap" }), select(swapFrom, keys, (value) => { swapFrom = value; }, "Holding to swap out")]),
-        makeElement("label", { className: "xc-pick" }, [makeElement("span", { text: "for" }), select(swapTo, candidates.filter((key) => key !== swapFrom), (value) => { swapTo = value; }, "Investment to swap in")])]),
+        makeElement("label", { className: "xc-pick" }, [makeElement("span", { text: "for" }), select(swapTo, candidates.filter((key) => key !== swapFrom), (value) => { swapTo = value || null; }, "Investment to swap in", "Choose an investment")])]),
       rows.length ? dataTable([{ key: "label", label: "" }, { key: "before", label: "Now" }, { key: "after", label: "After the swap" }, { key: "change", label: "Change" }], rows) : null,
       rows.length ? apply : null,
       makeElement("p", { className: "caption", text: "Both sides are replayed over the same past months. This compares the numbers; it is not a recommendation to buy or sell anything." }),
@@ -499,9 +555,27 @@ function portfolioWhatIf() {
   });
 }
 
+// What the page will show, listed while the Portfolio is still empty, so it reads as a starting point, not as errors.
+const PORTFOLIO_SECTIONS = [
+  ["Looking back", "How your mix behaved over the last 10 years of real prices, against a world tracker"],
+  ["X-ray", "The companies you really own underneath your funds, and where they repeat"],
+  ["What if", "Swap one holding for another and compare the numbers before and after"],
+  ["Projection", "A range of possible futures, with an optional monthly top-up"],
+  ["Fees", "What your funds' ongoing charges take each year, in pounds"],
+];
+function portfolioEmptyState() {
+  return makeElement("section", { className: "portfolio-empty" }, [
+    makeElement("h2", { text: "Your analysis appears here" }),
+    makeElement("p", { className: "section-intro", text: "Add at least one holding and these five sections fill in with your own numbers." }),
+    makeElement("ol", { className: "empty-sections" }, PORTFOLIO_SECTIONS.map(([name, note]) =>
+      makeElement("li", {}, [makeElement("strong", { text: name }), makeElement("span", { text: note })]))),
+  ]);
+}
+
 function renderPortfolioAnalysis() {
   const box = document.getElementById("portfolio-results");
   if (!box || !PORTFOLIO_TEMPLATES) return;
+  if (!portfolioMembers().length) { box.replaceChildren(portfolioEmptyState()); return; }
   const parts = [];
   for (const build of [portfolioReplay, portfolioXray, portfolioWhatIf, portfolioProjection, portfolioCosts]) {
     try { parts.push(build()); } catch (error) { parts.push(makeElement("p", { className: "data-warning", text: `Part of the page failed: ${error.message}` })); }
@@ -518,3 +592,14 @@ runAnalysis = function () {
   if (portfolioMembers().join("|") !== renderedMembers) renderPortfolioPage(); else renderPortfolioAnalysis();
 };
 if (typeof currentView !== "undefined" && currentView === "portfolio") renderPortfolioPage();
+
+// The pinned header keeps only its top row once the page has scrolled, so it never covers a fifth of the screen.
+(function compactHeaderOnScroll() {
+  let compact = false;
+  const update = () => {
+    const next = window.scrollY > 160;
+    if (next !== compact) { compact = next; document.body.classList.toggle("nav-compact", compact); }
+  };
+  window.addEventListener("scroll", update, { passive: true });
+  update();
+})();
