@@ -431,7 +431,7 @@ const termMeaning = (word) => TERMS.find(([term]) => term === word.toLowerCase()
 const TERM_PLACES = "main p, main li, main dd, main td, .headline, .read-hint, .lede, .stat span, .tile-label, .tile-note, .found-sentence, "
   + ".compare-figures dt, .sc-panel dt, main span, .mix-weights, .growth-note, .table-intro, .controls p, .controls span";
 const TERM_SCOPES = ".finding, .lesson, .market-detail, .card, article, section, .controls";
-const TERM_SKIP = "button, a, summary, label, select, option, input, svg, h1, h2, h3, h4, th, .term, .term-pop, "
+const TERM_SKIP = "button, a, summary, label, select, option, input, svg, h1, h2, h3, h4, th, .term, .term-pop, .field-examples, "
   + ".glossary dt, .glossary-table, .info-label, .key-terms dt, .window-side, .lesson-list, .topnav, .market-name, .rating, .report-page, .data-name, .search-results, .search-status, .rail-heading, .view-head, .page-head h1, .peer-name";
 
 // Wraps the first mention of each term in a place, so the page isn't covered in underlines.

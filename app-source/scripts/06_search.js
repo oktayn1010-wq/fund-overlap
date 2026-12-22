@@ -614,7 +614,8 @@ function updateExampleLines() {
   for (const [barName, bar] of Object.entries(SEARCH_BARS)) {
     const line = document.getElementById(bar.input)?.closest(".search-field")?.querySelector(".field-examples");
     if (!line || line.dataset.offline) continue;
-    if (!exampleLines.has(line)) exampleLines.set(line, { lead: line.firstChild.textContent.replace(/such as\s*$/, "").trim(), buttons: [...line.querySelectorAll("button[data-query]")] });
+    // The whole sentence before "such as", even if parts of it have been wrapped (defined terms), not just the first text piece.
+    if (!exampleLines.has(line)) exampleLines.set(line, { lead: line.textContent.split("such as")[0].trim(), buttons: [...line.querySelectorAll("button[data-query]")] });
     const { lead, buttons } = exampleLines.get(line);
     const left = buttons.filter((button) => !exampleAdded(button.dataset.query));
     line.hidden = false;
