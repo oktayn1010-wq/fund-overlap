@@ -7,7 +7,8 @@ analysis.yahooHoldings = new Set();   // funds whose holdings are Yahoo's top-10
 let liveStatus = null;
 
 const OWN_BENCHMARKS = { FUNDSMITH: "MSCI World", SMT: "VWRP" };
-const BENCHMARK_TICKERS = { "MSCI World": "SWDA.L" };
+// "FTSE All-Share" is the home market of London-listed companies (scripts/18_companies.js), not a fund in the analysis.
+const BENCHMARK_TICKERS = { "MSCI World": "SWDA.L", "FTSE All-Share": "FTAL.L" };
 const BENCHMARK_INDEX = { "MSCI World": "MSCI World", VWRP: "FTSE All World" };
 // The cheapest way to buy each benchmark: the fee an active manager has to beat before adding anything.
 const BENCHMARK_TRACKER_FEES = {
@@ -17,21 +18,6 @@ const BENCHMARK_TRACKER_FEES = {
   CNX1: [0.0030, "iShares Nasdaq 100 (CNX1), iShares product page, 2026"],
   VFEM: [0.0017, "Vanguard FTSE Emerging Markets (VFEM), Vanguard factsheet, 30 November 2025"],
 };
-
-// The project's starting portfolios (config.py), using only funds that have prices, scaled to 100%.
-const STARTING_PORTFOLIOS = {
-  Cautious: { VWRP: 0.4, VUSA: 0.1, VFEM: 0.1, BOND: 0.4 },
-  Balanced: { VWRP: 0.6, VUSA: 0.1, VFEM: 0.1, BOND: 0.2 },
-  Growth: { VWRP: 0.6, CNX1: 0.2, VFEM: 0.2 },
-};
-function setStartingPortfolios() {
-  for (const name of PORTFOLIO_NAMES) {
-    if (portfolioTotal(name) > 0) continue;   // keep weights you've already set
-    const usable = Object.entries(STARTING_PORTFOLIOS[name]).filter(([fund]) => analysis.prices[fund]);
-    const total = usable.reduce((sum, [, weight]) => sum + weight, 0);
-    analysis.portfolios[name] = Object.fromEntries(usable.map(([fund, weight]) => [fund, weight / total]));
-  }
-}
 
 // Yearly fees (ongoing charges) from each fund's own documents, checked December 2026. Yahoo lists few UK fund fees.
 const PUBLISHED_FEES = {
@@ -53,6 +39,7 @@ function startFresh() {
   analysis.holdings = {}; analysis.prices = {}; analysis.fundSettings = {}; analysis.series = {};
   analysis.sectorWeights = {}; analysis.yahooHoldings.clear(); startingExclusions();
   analysis.portfolios = { Cautious: {}, Balanced: {}, Growth: {} };
+  analysis.portfolio = null;   // equal weights until you set your own
 }
 
 // Expected yearly returns: midpoints of Vanguard's 10-year outlook for UK investors in pounds
@@ -118,6 +105,12 @@ const SYMBOL_FEES = {
   "0P00000QX4.L": [0.0052, "Hargreaves Lansdown and Fidelity fund pages"],    // Baillie Gifford American B Inc
   "0P0001OWVF.L": [0.0068, "AJ Bell and Fidelity fund pages"],                // Lindsell Train Global Equity B GBP Acc
   "0P0000SVHP.L": [0.0068, "AJ Bell and Fidelity fund pages"],                // Lindsell Train Global Equity B GBP Inc
+  // Listed private equity trusts: AIC ongoing charges, read 22 December 2026 (theaic.co.uk, Charges tab of each company).
+  // Performance fees come on top. 3i Group is not an AIC member and publishes no ongoing charge, so it stays N/A.
+  "HGT.L": [0.015, "AIC ongoing charge at 31 December 2025; a 20% performance fee over an 8% hurdle comes on top"],
+  "PIN.L": [0.0139, "AIC ongoing charge at 31 May 2026"],
+  "HVPE.L": [0.0217, "AIC ongoing charge at 31 January 2026 (2.74% including performance fees)"],
+  "ICGT.L": [0.0139, "AIC ongoing charge at 31 January 2026; performance fees come on top"],
 };
 const FEE_NOTE = {};   // analysis name -> where its fee came from
 
@@ -166,7 +159,7 @@ async function loadProjectFunds() {
   button.disabled = true;
   button.textContent = "Loading from Yahoo…";
   document.getElementById("data-status").textContent = "Loading from Yahoo…";
-  note.textContent = "Fetching prices, holdings and sectors for your funds. This takes a few seconds.";
+  note.textContent = "Fetching prices, holdings and sectors for your investments. This takes a few seconds.";
   const fundCount = Object.keys(liveStatus.tickers).length;
   pageStatus("loading", "Loading live prices and holdings from Yahoo. The figures update when it finishes, in a few seconds.");
 
@@ -204,7 +197,6 @@ function useLiveResults({ funds, results, benchmarks }, fetchedAt, saved = false
   analysis.live = { fetchedAt, saved };
   applyLivePrices();
   ensureSettings();
-  setStartingPortfolios();
   renderSettings();
   runAnalysis();
 }
@@ -248,13 +240,23 @@ async function checkLiveLink() {
   await loadPeers();
 }
 
-// Sectors straight from Yahoo's full-fund split when every fund has one; otherwise from the holdings.
-function sectorTotals(funds, holdings) {
-  if (!funds.every((fund) => analysis.sectorWeights[fund])) return exposureBy(holdings, "sector");
+// A Company is all in its own sector, from Yahoo's company profile.
+function companySectors(key) {
+  const sector = analysis.screens?.[key]?.basic?.sector;
+  // Yahoo writes "Consumer Cyclical" for companies but "Consumer cyclical" for funds, so match the funds' style.
+  return isCompany(key) && sector ? { [sector.charAt(0).toUpperCase() + sector.slice(1).toLowerCase()]: 1 } : null;
+}
+
+// Sectors straight from Yahoo's full-fund split when every investment has one; otherwise from the holdings.
+// weights: each investment's share of the money (equal when left out).
+function sectorTotals(funds, holdings, weights = null) {
+  const split = (fund) => analysis.sectorWeights[fund] || companySectors(fund);
+  if (!funds.every(split)) return exposureBy(holdings, "sector");
   const totals = new Map();
   for (const fund of funds) {
-    for (const [sector, weight] of Object.entries(analysis.sectorWeights[fund])) {
-      totals.set(sector, (totals.get(sector) || 0) + weight / funds.length);
+    const share = weights ? weights[fund] : 1 / funds.length;
+    for (const [sector, weight] of Object.entries(split(fund))) {
+      totals.set(sector, (totals.get(sector) || 0) + weight * share);
     }
   }
   return totals;

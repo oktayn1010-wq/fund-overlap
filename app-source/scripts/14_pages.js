@@ -1,6 +1,6 @@
 /* Pages: the overview, Compare and About the data, plus the line chart they share. */
 
-const VIEWS = ["overview", "learn", "markets", "compare", "analysis", "about"];
+const VIEWS = ["overview", "learn", "markets", "compare", "analysis", "private", "about"];
 let currentView = "overview";
 
 /* Charts drawn at the width they are shown, so text stays its real size */
@@ -185,7 +185,7 @@ function setView(name, { keepScroll = false } = {}) {
   for (const view of document.querySelectorAll(".view")) view.hidden = view.dataset.view !== name;
   placeSearch(name);
   document.querySelectorAll(".page-tabs a").forEach((link) => link.setAttribute("aria-current", String(link.dataset.view === name)));
-  const titles = { overview: "Overview", learn: "Learn", markets: "Watchlist", compare: "Compare", analysis: "Analysis", about: "About the data" };
+  const titles = { overview: "Overview", learn: "Learn", markets: "Watchlist", compare: "Compare", analysis: "Analysis", private: "Private markets", about: "About the data" };
   document.title = `${titles[name]} | Fund Overlap`;
   if (location.hash.slice(1) !== name && !(name === "analysis" && location.hash.startsWith("#finding-")) && !(name === "about" && location.hash === "#faq")) {
     history.replaceState(null, "", `#${name}`);
@@ -193,6 +193,7 @@ function setView(name, { keepScroll = false } = {}) {
   if (name === "overview") renderOverview();
   if (name === "compare") renderCompare();
   if (name === "about") renderAbout();
+  if (name === "private") renderPrivateMarkets();
   if (name === "analysis" && Math.abs(chartWidth() - (analysis.chartWidthUsed || 0)) > 40) runAnalysis();
   if (!keepScroll) window.scrollTo({ top: 0, behavior: "auto" });
 }
@@ -285,11 +286,11 @@ function renderFindings() {
   const active = (analysis.kpi.ratings || []).filter((rating) => rating.kind === "Active fund");
   if (active.length) points.push(["finding-recommendations", `${active.filter((rating) => rating.reliablyBeat).length} of ${active.length}`, `active funds reliably beat their own benchmark${active.some((rating) => rating.reliablyBeat) ? "." : `, so ${active.length === 2 ? "neither" : "none"} has shown the manager adds value.`}`]);
   const concentration = analysis.kpi.concentration;
-  if (concentration) points.push(["finding-exposure", percent(concentration.portfolioTop, 0), `of an equal split across your funds sits in just 10 companies, ${concentration.portfolioTop > concentration.marketTop ? "more" : "less"} than the ${percent(concentration.marketTop, 0)} in ${concentration.marketFund} alone.`]);
+  if (concentration) points.push(["finding-exposure", percent(concentration.portfolioTop, 0), `of your Portfolio sits in just 10 companies, ${concentration.portfolioTop > concentration.marketTop ? "more" : "less"} than the ${percent(concentration.marketTop, 0)} in ${concentration.marketFund} alone.`]);
   const avg = analysis.kpi.avgCorrelation;
-  if (Number.isFinite(avg)) points.push(["finding-risk", ratio(avg), `average correlation between your share funds. ${avg >= 0.7 ? "In a bad month, most of them fall together." : "They do not all fall together, which spreads risk."}`]);
+  if (Number.isFinite(avg)) points.push(["finding-risk", ratio(avg), `average correlation between your share investments. ${avg >= 0.7 ? "In a bad month, most of them fall together." : "They do not all fall together, which spreads risk."}`]);
   const monteCarlo = analysis.kpi.mc;
-  if (monteCarlo?.lowest) points.push(["finding-monte-carlo", `${compactPounds(monteCarlo.lowest.p5)} to ${compactPounds(monteCarlo.lowest.p95)}`, `is where ${pounds(currentAmount())} in ${monteCarlo.lowest.fund} could end up after 10 years, the widest range of your funds.`]);
+  if (monteCarlo?.portfolio) points.push(["finding-monte-carlo", `${compactPounds(monteCarlo.portfolio.p5)} to ${compactPounds(monteCarlo.portfolio.p95)}`, `is where ${pounds(currentAmount())} in your Portfolio could end up after 10 years (5th to 95th percentile).`]);
   document.getElementById("found-points").replaceChildren(...points.map(([target, number, sentence]) => makeElement("li", {},
     makeElement("a", { href: `#${target}`, className: "found-point" }, [
       makeElement("strong", { className: "found-number", text: number }),
@@ -400,7 +401,7 @@ function renderCompare() {
   document.getElementById("compare-table").replaceChildren(
     makeElement("div", { className: "pair-facts" }, [
       makeElement("p", {}, [makeElement("strong", { text: together ? ratio(together.value) : "–" }), makeElement("span", { text: `Correlation of monthly returns. ${verdict}` })]),
-      makeElement("p", {}, [makeElement("strong", { text: shared === null ? "–" : percent(shared, 0) }), makeElement("span", { text: shared === null ? "Overlap: needs holdings for both." : "Overlap, from each fund's top 10 holdings." })]),
+      makeElement("p", {}, [makeElement("strong", { text: shared === null ? "–" : percent(shared, 0) }), makeElement("span", { text: shared === null ? "Overlap: needs holdings for both." : "Overlap, from each fund's holdings (top 10 unless a full file is loaded)." })]),
     ]),
     makeElement("p", { className: "table-intro", text: "Marked in each row: the higher return, the lower volatility and the smaller fall. Total returns in pounds, dividends reinvested." }),
     makeElement("div", { className: "table-wrap" }, table));
@@ -422,9 +423,9 @@ const GLOSSARY = [
   ["Volatility", "How bumpy the ride is. Higher means bigger rises and falls.", "Standard deviation of monthly returns, multiplied by √12 to give a yearly figure."],
   ["Maximum drawdown", "The worst fall from a high point before the value recovered.", "(Lowest value after a peak − peak) ÷ peak, over the whole period."],
   ["Return to volatility", "How much return you got for each unit of bumpiness. Higher is better.", "Annualised return ÷ annualised volatility. Above 0.5 is reasonable."],
-  ["Correlation", "How closely two funds rise and fall together.", "Pearson correlation of monthly returns, from −1 to 1. 0.7 or more is high."],
-  ["Overlap", "How much of two funds is the same companies.", "Σ min(weight in fund A, weight in fund B) across every company both hold."],
-  ["Concentration", "How much of your money sits in just a few companies.", "Sum of the 10 largest company weights, with your money split equally across your funds."],
+  ["Correlation", "How closely two investments rise and fall together.", "Pearson correlation of monthly returns, from −1 to 1. 0.7 or more is high."],
+  ["Overlap", "How much of two investments is the same companies.", "Σ min(weight in fund A, weight in fund B) across every company both hold."],
+  ["Concentration", "How much of your money sits in just a few companies.", "Sum of the 10 largest company weights, with your money split across your Portfolio at its weights."],
   ["Ongoing charge", "The yearly fee a fund takes for running your money. You never pay it directly: it comes out of the fund's value.", "The ongoing charges figure (OCF): yearly running costs ÷ average fund size. 0.94% means £94 a year on every £10,000."],
   ["Benchmark", "The yardstick an active fund is measured against.", "The index named in the fund's own factsheet, priced through a tracker fund of that index."],
   ["Excess return", "How far ahead of, or behind, the benchmark a fund was each year.", "Average of (fund return − benchmark return), annualised."],
@@ -456,7 +457,7 @@ const LIMITS = [
   ["Monthly prices", "Prices are month end closes, so moves within a month are not counted in the risk figures."],
   ["Costs", "Fees are the ongoing charge only. Platform fees, dealing charges and spreads depend on where you buy, so they are left out."],
   ["Peer group", "Investment trusts are compared with the nine trusts in the AIC Global sector on 4 December 2026. Trusts that closed or merged earlier are missing, so that group looks slightly better than it was. Trackers are compared with the main UK listed trackers of the same index."],
-  ["Currency", "Most of these funds own dollar assets but are priced in pounds, so part of their correlation is the pound's own moves. The Volatility and correlation section measures how much."],
+  ["Currency", "Most of these investments own dollar assets but are priced in pounds, so part of their correlation is the pound's own moves. The Volatility and correlation section measures how much."],
   ["News", "Everything is worked out from numbers. News and events only show once they move prices or figures."],
   ["Your situation", "Fund verdicts do not account for your goals, timeline, tax or attitude to risk. They are not financial advice or a recommendation to buy, hold or sell anything."],
 ];

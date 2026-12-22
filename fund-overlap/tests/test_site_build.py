@@ -91,6 +91,6 @@ def test_the_public_page_has_no_preview_extras(built_pages):
 
 def test_every_script_and_stylesheet_in_the_build_exists():
     assert build_explorer.SCRIPTS[0] == "00_shared_analysis.js"   # the shared code must load first
-    assert len(build_explorer.SCRIPTS) == 18 and len(build_explorer.STYLESHEETS) == 13
+    assert len(build_explorer.SCRIPTS) == 20 and len(build_explorer.STYLESHEETS) == 13
     for path in ["page/head.html", "page/body.html"]:
         assert (APP_SOURCE / path).exists(), path

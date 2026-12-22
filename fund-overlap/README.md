@@ -4,7 +4,9 @@ Fund Overlap checks whether a set of UK funds spreads your money as widely as th
 
 These are the checks a fund selector at an asset manager or wealth firm runs before a fund goes on a recommended list. What does the fund really own? Does it overlap with funds already held? Has the manager beaten a low cost tracker by enough, for long enough, to justify the fee?
 
-The website starts with five low cost trackers: VWRP (world), VUSA (S&P 500), CNX1 (Nasdaq 100), VFEM (emerging markets) and BOND (UK gilts). You can add up to five more funds, stocks or ETFs by searching, and Fundsmith Equity and Scottish Mortgage are one click away in Settings. Active funds are compared with the index their own factsheet names and with a peer group: investment trusts with the AIC Global sector on 4 December 2026, and trackers with the main UK listed trackers of the same index. The peer groups follow a fixed rule, so they are not picked with hindsight.
+The website starts with five low cost trackers: VWRP (world), VUSA (S&P 500), CNX1 (Nasdaq 100), VFEM (emerging markets) and BOND (UK gilts). You can add up to five more investments (funds, stocks or ETFs) by searching. Fundsmith Equity, Scottish Mortgage and five listed private equity trusts (HgCapital, 3i, Pantheon, HarbourVest and ICG Enterprise) are one click away in Settings.
+
+Everything in your list forms your **Portfolio**, with a weight for each investment (equal until you move a slider in Settings). The projection and the combined exposure use those weights. A company you add counts as holding 100% of itself, so its overlap with a fund is its weight in that fund; companies are measured against their home market (the S&P 500 for US listings, the FTSE All-Share for London) but not rated, as they have no fee or manager. The terms are defined in `../GLOSSARY.md`. Active funds are compared with the index their own factsheet names and with a peer group: investment trusts with the AIC Global sector on 4 December 2026, and trackers with the main UK listed trackers of the same index. The peer groups follow a fixed rule, so they are not picked with hindsight.
 
 ## Findings from the original six fund study
 
@@ -17,13 +19,21 @@ These come from the first version of the project, which used VWRP, CNX1, VUSA, B
 
 This is a personal educational project. It is not financial advice, investment research or a recommendation to buy, hold or sell any investment, and the author is not authorised or regulated by the Financial Conduct Authority. Past performance is not a reliable guide to future returns, investments can fall as well as rise, and projections are simulations, not forecasts. Figures may be delayed, incomplete or wrong and are provided as they are, without warranty; the author accepts no liability for any loss arising from their use.
 
+## Findings from the Private markets page
+
+From Yahoo share prices (dividends included) to December 2026, the AIC's ongoing charges and ICG Enterprise Trust's own NAV history table.
+
+- 2 of the 5 listed private equity trusts beat world shares (VWRP) on their share price after all fees over 10 years, none with a t statistic of 2 or more. All 5 fell further than world shares at their worst, and their average correlation with world shares was 0.50.
+- ICG Enterprise Trust's published net asset value swung 7% a year against 12% for its share price over 15 years to January 2026, and never fell in a year, while the price fell in 2. The share price traded 15% to 42% below the published value. Private assets are valued by their managers a few times a year, so published values lag the market and look calmer than the investment is (smoothing).
+
 ## Manager metrics used
 
 Excess return, tracking error, information ratio, t statistic, beta, up and down capture, and fee hurdle (active fee minus the lowest cost tracker of the benchmark). The Python version is in `src/performance.py` and the website's version in `app-source/scripts/00_shared_analysis.js`. Both give the same results.
 
 ## Known limits
 
-- Overlap uses each fund's 10 largest holdings only.
+- Overlap uses each fund's 10 largest holdings only. Full holdings files for the trackers can be downloaded by hand (see `data/raw/SOURCES.md`), but the site does not read them yet.
+- Listed private equity is measured on share prices. Only ICG Enterprise publishes its NAV history as a table, and only yearly, so the smoothing check uses one trust and 15 yearly figures: an illustration, not proof.
 - Fees are the ongoing charge only; platform fees, dealing charges and spreads depend on the platform and are left out.
 - The Monte Carlo simulation is a bootstrap: each simulated month is a real past month picked at random, shifted so the average matches the expected return. It keeps real crashes but cannot produce one worse than the last 10 years, and it treats months as independent.
 - The peer group misses trusts that closed or merged before December 2026 (survivorship bias).

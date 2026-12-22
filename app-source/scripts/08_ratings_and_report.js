@@ -368,8 +368,8 @@ function findingForReport(section, counter) {
     const copy = staticCopy(figure);
     copy.querySelectorAll(".read-hint").forEach((element) => element.remove());
     if (id === "monte-carlo") {
-      copy.querySelector(".projection-key")?.before(makeElement("h3", { text: `Projected value of ${projectionFund} over 10 years` }));
-      copy.prepend(makeElement("p", { className: "report-note", text: `The chart shows ${projectionFund} on its own; the bars below show every fund, each on its own.` }));
+      copy.querySelector(".projection-key")?.before(makeElement("h3", { text: "Projected value of your Portfolio over 10 years" }));
+      copy.prepend(makeElement("p", { className: "report-note", text: "The chart shows your whole Portfolio at its weights; the bars below show the Portfolio and each investment on its own." }));
     }
     const headings = [...copy.querySelectorAll("h3")];
     if (!headings.length) copy.prepend(makeElement("h3", { text: section.querySelector("h2")?.textContent || "" }));
@@ -400,11 +400,11 @@ function heldThroughFunds(key, funds) {
     const per = funds.map((fund) => [fund, (analysis.holdings[fund] || []).filter((holding) => holding.isin === isin || (name && String(holding.name || "").toLowerCase().replace(/[^a-z ]/g, "").startsWith(name)))
       .reduce((sum, holding) => sum + holding.weight, 0)]).filter(([, weight]) => weight > 0);
     const average = per.reduce((sum, [, weight]) => sum + weight, 0) / (funds.length || 1);
-    return per.length ? `${percent(average, 1)} of your money if it is split equally across your funds, through ${per.map(([fund, weight]) => `${fund} (${percent(weight, 1)})`).join(", ")}` : "None of your funds lists it among its 10 largest holdings";
+    return per.length ? `${percent(average, 1)} of your money if it is split across your Portfolio, through ${per.map(([fund, weight]) => `${fund} (${percent(weight, 1)})`).join(", ")}` : "None of your investments lists it among its 10 largest holdings";
   }
   if (own.length) {   // a fund: its largest overlap with one of yours
     const best = funds.map((fund) => [fund, analysis.holdings[fund] ? calculateOverlap(own, analysis.holdings[fund]) : 0]).sort((fundA, fundB) => fundB[1] - fundA[1])[0];
-    return best && best[1] > 0 ? `Overlaps most with ${best[0]}: ${percent(best[1], 0)} of holdings shared` : "Shares none of its largest holdings with your funds";
+    return best && best[1] > 0 ? `Overlaps most with ${best[0]}: ${percent(best[1], 0)} of holdings shared` : "Shares none of its largest holdings with your investments";
   }
   return "No holdings listed, so overlap cannot be checked";
 }
@@ -467,7 +467,7 @@ function buildReport() {
       makeElement("span", { className: "report-brand" }, [makeElement("span", { className: "logo-word" }, ["Fund ", makeElement("span", { className: "logo-dim", text: "Overlap" })])]),
       makeElement("span", { text: now.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) }),
     ]),
-    makeElement("h1", { text: "How diversified are these funds, and have the active ones beaten a tracker?" }),
+    makeElement("h1", { text: "How diversified are these investments, and have the active funds beaten a tracker?" }),
     makeElement("p", { className: "report-standfirst", text: "This report checks two things: whether your funds really spread your money, and whether the active funds have earned their place next to a low cost tracker of the same market. Each section gives the answer in plain words first, then the figures and the technical terms behind it." }),
     makeElement("dl", { className: "report-meta" }, [
       makeElement("dt", { text: "Data" }), makeElement("dd", { text: document.getElementById("data-status").textContent }),
@@ -502,7 +502,7 @@ function buildReport() {
 
   // Searched companies and funds against your own
   const comparison = searchComparison(funds);
-  if (comparison) section(comparison.count === 1 ? "Your search compared with your funds" : "Your searches compared with your funds", comparison.children);
+  if (comparison) section(comparison.count === 1 ? "Your search compared with your investments" : "Your searches compared with your investments", comparison.children);
 
   // One section per question
   const counter = { figure: 0, table: 0 };
@@ -518,7 +518,7 @@ function buildReport() {
     ["Returns", "In pounds, with every dividend reinvested (total return)."],
     ["Holdings", "Each fund's 10 largest holdings, from Yahoo or the manager's own website."],
     ["Prices", "Month end closes, plus the latest price for the month so far, so the figures run up to today. Untick \"Include this month so far\" in Settings to use finished months only."],
-    ["Projections", `${settings.sims.toLocaleString("en-GB")} possible 10 year futures for each fund on its own (random seed ${settings.seed}, so results can be repeated).`],
+    ["Projections", `${settings.sims.toLocaleString("en-GB")} possible 10 year futures for your Portfolio and each investment on its own (random seed ${settings.seed}, so results can be repeated).`],
     ["Expected returns", "Midpoints of Vanguard's 10 year outlook for UK investors (data as at 30 June 2026): 5.5% a year for share funds, 5.2% for UK government bonds. Values typed in Settings replace them."],
     ["t statistic", `The average monthly lead over the benchmark, divided by how much it varied, times the square root of the number of months. 2 or more means the lead is unlikely to be luck. The chart of rolling ${settings.window} month periods shows how steady it was.`],
     ["Fee comparison", `Every fund earns ${percent(settings.gross, 1)} a year before fees for ${settings.years} years, so the only difference is the fee.`],

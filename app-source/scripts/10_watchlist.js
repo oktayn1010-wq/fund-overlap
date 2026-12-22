@@ -252,7 +252,7 @@ function marketDetail(item) {
 function holdingsPanel(item) {
   const held = [...(analysis.holdings[item.key] || [])].sort((holdingA, holdingB) => holdingB.weight - holdingA.weight);
   if (!held.length) return makeElement("p", { className: "caption", text: "Yahoo lists no holdings for this one. Add a holdings file under Controls, Data to see them." });
-  if (held.length === 1 && held[0].weight > 0.99) return makeElement("p", { className: "caption", text: "A single company: it holds only itself. See how it scores under Rating, and which of your funds own it in the Screener." });
+  if (held.length === 1 && held[0].weight > 0.99) return makeElement("p", { className: "caption", text: "A single company: it holds only itself, so its overlap with a fund is its weight in that fund." });
   const top = held.slice(0, 10);
   const largest = top[0].weight;
   return makeElement("div", { className: "holdings" }, [
@@ -274,7 +274,7 @@ function renderMarkets() {
   const shown = items.filter((item) => marketFilter === "all" || item.kind === marketFilter);
   document.getElementById("market-count").textContent = items.length ? `${items.length} ${items.length === 1 ? "item" : "items"}, change over 1 month` : "";
   const empty = marketFilter === "watch" && !shown.length
-    ? makeElement("div", { className: "market-empty" }, [makeElement("strong", { text: "Nothing searched yet" }), makeElement("p", { text: "Funds, stocks and ETFs you search show up here, next to your own funds." }), searchButtons()])
+    ? makeElement("div", { className: "market-empty" }, [makeElement("strong", { text: "Nothing searched yet" }), makeElement("p", { text: "Funds, stocks and ETFs you search show up here, next to the rest of your investments." }), searchButtons()])
     : emptyMarkets();
   document.getElementById("market-rows").replaceChildren(...(shown.length ? shown.map(marketRow) : [empty]));
   marketDetail(items.find((item) => item.key === selectedMarket));

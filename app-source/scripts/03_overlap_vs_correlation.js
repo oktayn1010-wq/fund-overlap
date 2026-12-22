@@ -167,18 +167,18 @@ function pairRows(pairs, chart) {
 }
 
 reportOverlapVsCorrelation = function () {
-  const meta = { id: "co-movement", section: "Overlap and price moves", title: "Do funds that own the same companies move together?" };
-  const funds = includedFunds().filter((fund) => analysis.prices[fund] && analysis.holdings[fund] && !isCompany(fund));
-  if (funds.length < 3 || !analysis.overlapPairs) return notEnough(meta.id, meta.section, meta.title, "Needs holdings and prices for at least three of your funds.");
+  const meta = { id: "co-movement", section: "Overlap and price moves", title: "Do investments that own the same companies move together?" };
+  const funds = includedFunds().filter((fund) => analysis.prices[fund] && analysis.holdings[fund]);
+  if (funds.length < 3 || !analysis.overlapPairs) return notEnough(meta.id, meta.section, meta.title, "Needs holdings and prices for at least three of your investments.");
   const { months, returns } = monthlyReturns(funds);
-  if (months.length < 13) return notEnough(meta.id, meta.section, meta.title, "Needs at least 13 months of prices that every fund shares.");
+  if (months.length < 13) return notEnough(meta.id, meta.section, meta.title, "Needs at least 13 months of prices that every investment shares.");
   const overlapByPair = new Map(analysis.overlapPairs.map((overlapPair) => [[overlapPair.a, overlapPair.b].sort().join("|"), overlapPair.overlap]));
   const pairs = [];
   funds.forEach((fundA, i) => funds.slice(i + 1).forEach((fundB) => {
     const overlap = overlapByPair.get([fundA, fundB].sort().join("|"));
     if (Number.isFinite(overlap)) pairs.push({ a: fundA, b: fundB, overlap, corr: correlation(returns[fundA], returns[fundB]) });
   }));
-  if (pairs.length < 3) return notEnough(meta.id, meta.section, meta.title, "Needs at least three pairs of funds with holdings and prices.");
+  if (pairs.length < 3) return notEnough(meta.id, meta.section, meta.title, "Needs at least three pairs of investments with holdings and prices.");
   const link = correlation(pairs.map((pair) => pair.overlap), pairs.map((pair) => pair.corr));
   const strength = Math.abs(link) >= 0.5 ? "clearly" : Math.abs(link) >= 0.3 ? "somewhat" : "barely";
   const together = pairs.filter((pair) => pair.corr >= TOGETHER);
@@ -198,7 +198,7 @@ reportOverlapVsCorrelation = function () {
 
   return finding({
     ...meta,
-    headline: [`Funds that share more holdings tend to move more alike (r = ${fixed(link)}). `,
+    headline: [`Investments that share more holdings tend to move more alike (r = ${fixed(link)}). `,
       together.length === pairs.length ? `All ${pairs.length} pairs move closely` : `${together.length} of ${pairs.length} pairs move closely`,
       differentButTogether.length ? `, including ${differentButTogether.length} that share under ${percent(SIMILAR, 0)}, because they all follow the same market.` : ".",
       pairs.length < 10 ? ` With only ${pairs.length} pairs, treat this as a hint rather than proof.` : ""],

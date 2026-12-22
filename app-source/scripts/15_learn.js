@@ -95,7 +95,7 @@ const LESSONS = [
     live: () => {
       const concentration = analysis.kpi.concentration;
       if (!concentration) return null;
-      return `Spread equally across your funds, ${wholePercent(concentration.portfolioTop)} of your money sits in just 10 companies, against ${wholePercent(concentration.marketTop)} in ${concentration.marketFund} on its own.`;
+      return `Across your Portfolio, ${wholePercent(concentration.portfolioTop)} of your money sits in just 10 companies, against ${wholePercent(concentration.marketTop)} in ${concentration.marketFund} on its own.`;
     },
     check: { q: "A fund's top 10 holdings are 30% of it. You invest £2,000. How much goes to those 10?", options: ["£300", "£600", "£1,400"], answer: 1, why: "30% of £2,000 is £600." },
     inShort: "More funds do not help if they all lean on the same few giants.",
@@ -112,7 +112,7 @@ const LESSONS = [
       if (rows.length < 2) return null;
       rows.sort((rowA, rowB) => rowA.volatility - rowB.volatility);
       const calm = rows[0], wild = rows.at(-1);
-      return `Over 3 years, ${calm.f} was your calmest fund (volatility ${wholePercent(calm.volatility)}) and ${wild.f} the bumpiest (${wholePercent(wild.volatility)}), with a worst fall of ${wholePercent(Math.abs(wild.drawdown))}.`;
+      return `Over 3 years, ${calm.f} was your calmest investment (volatility ${wholePercent(calm.volatility)}) and ${wild.f} the bumpiest (${wholePercent(wild.volatility)}), with a worst fall of ${wholePercent(Math.abs(wild.drawdown))}.`;
     },
     check: { q: "A fund falls from £5,000 to £4,000. What is the fall?", options: ["10%", "20%", "25%"], answer: 1, why: "£1,000 out of £5,000 is 20%." },
     inShort: "Higher volatility means bigger swings, both up and down.",
@@ -364,7 +364,7 @@ function renderLearn() {
     ]),
     tryItBox(lessonIndex),
     lesson.technical ? technicalBox(lesson.technical) : null,
-    live ? makeElement("div", { className: "lesson-live" }, [makeElement("strong", { text: "In your funds" }), makeElement("p", { text: live })]) : null,
+    live ? makeElement("div", { className: "lesson-live" }, [makeElement("strong", { text: "In your investments" }), makeElement("p", { text: live })]) : null,
     check,
     makeElement("p", { className: "in-short" }, [makeElement("strong", { text: "In short: " }), lesson.inShort]),
     finish,

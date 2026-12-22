@@ -423,7 +423,11 @@ function fundNames() {
   const names = new Set([...Object.keys(analysis.holdings), ...Object.keys(analysis.prices)]);
   // A name used only as someone's benchmark isn't a fund, but one of your own funds can be a benchmark too (VWRP).
   const isOwnFund = (name) => analysis.holdings[name] || FUND_ORDER.includes(name);
-  return [...names].filter((name) => !/BENCHMARK/i.test(name) && (!benchmarks.has(name) || isOwnFund(name)));
+  // Benchmark price series (such as the FTSE All-Share tracker for UK companies) are reference prices, not investments.
+  // BENCHMARK_TICKERS is set up by scripts/05_live_data.js, which runs after the first call here.
+  let referenceSeries = {};
+  try { referenceSeries = BENCHMARK_TICKERS; } catch { /* not set up yet: the example data has no such series */ }
+  return [...names].filter((name) => !/BENCHMARK/i.test(name) && (!benchmarks.has(name) || isOwnFund(name)) && !(name in referenceSeries && !isOwnFund(name)));
 }
 function ensureSettings() {
   for (const fund of fundNames()) {
@@ -746,7 +750,7 @@ function scatterChart(points, xFormat, yFormat) {
     add("text", { x: left - 8, y: y(tick) + 4, "text-anchor": "end" }, yFormat(tick));
   }
   for (const tick of xTicks) add("text", { x: x(tick), y: height - 36, "text-anchor": "middle" }, xFormat(tick));
-  add("text", { x: (left + width - right) / 2, y: height - 8, "text-anchor": "middle", class: "axis-title" }, "Holdings the two funds share");
+  add("text", { x: (left + width - right) / 2, y: height - 8, "text-anchor": "middle", class: "axis-title" }, "Holdings the two investments share");
   const labelled = new Set([...points].sort((pointA, pointB) => pointB.x - pointA.x).slice(0, 3).concat([...points].sort((pointA, pointB) => pointA.y - pointB.y).slice(0, 1)));
   for (const point of points) {
     const dot = add("circle", { cx: x(point.x), cy: y(point.y), r: 5, class: "dot" });
@@ -759,9 +763,10 @@ function scatterChart(points, xFormat, yFormat) {
 }
 
 function reportOverlap() {
-  const funds = includedHoldingFunds().filter((fund) => !isCompany(fund));
-  const meta = { id: "overlap", section: "Section 3 · Overlap", title: "How much do the funds overlap?" };
-  if (funds.length < 2) return notEnough(meta.id, meta.section, meta.title, "Needs holdings for two funds. They load from Yahoo when you open this with launch-app.bat.");
+  // A Company counts as holding 100% of itself, so its overlap with a fund is its weight in that fund.
+  const funds = includedHoldingFunds();
+  const meta = { id: "overlap", section: "Section 3 · Overlap", title: "How much do your investments overlap?" };
+  if (funds.length < 2) return notEnough(meta.id, meta.section, meta.title, "Needs holdings for two investments. They load from Yahoo when you open this with launch-app.bat.");
   const matrix = {};
   for (const fundA of funds) for (const fundB of funds) matrix[`${fundA}|${fundB}`] = fundA === fundB ? 1 : calculateOverlap(analysis.holdings[fundA], analysis.holdings[fundB]);
   const pairs = [];
@@ -770,8 +775,8 @@ function reportOverlap() {
   analysis.overlapPairs = pairs;
   const top = pairs[0], bottom = pairs.at(-1);
 
-  const pickA = makeElement("select", { id: "pair-a", "aria-label": "First fund" });
-  const pickB = makeElement("select", { id: "pair-b", "aria-label": "Second fund" });
+  const pickA = makeElement("select", { id: "pair-a", "aria-label": "First investment" });
+  const pickB = makeElement("select", { id: "pair-b", "aria-label": "Second investment" });
   funds.forEach((fund) => { pickA.append(new Option(fund, fund)); pickB.append(new Option(fund, fund)); });
   pickA.value = top.a; pickB.value = top.b;
   const sharedBox = makeElement("div");
@@ -780,7 +785,7 @@ function reportOverlap() {
     sharedBox.replaceChildren(shared.length
       ? dataTable([{ key: "name", label: "Company" }, { key: "weightA", label: pickA.value, format: (value) => percent(value, 2) },
                    { key: "weightB", label: pickB.value, format: (value) => percent(value, 2) }, { key: "overlap", label: "Counts as overlap", format: (value) => percent(value, 2) }], shared)
-      : makeElement("p", { className: "empty", text: "These two funds share no companies." }));
+      : makeElement("p", { className: "empty", text: "These two share no companies." }));
   };
   pickA.addEventListener("change", showShared);
   pickB.addEventListener("change", showShared);
@@ -795,23 +800,27 @@ function reportOverlap() {
         : [`. ${bottom.a} and ${bottom.b} share only `, [percent(bottom.overlap, 0)], "."];
       return [`${top.a} and ${top.b} share `, [percent(top.overlap, 0)], " of their money, the most of any pair", ...tail];
     })(),
-    figure: [makeElement("h3", { text: "Share of holdings two funds have in common" }), holdingsNote(), heatmapTable(funds, (fundA, fundB) => matrix[`${fundA}|${fundB}`], (value) => percent(value, 0))],
+    figure: [makeElement("h3", { text: "Share of holdings two investments have in common" }), holdingsNote(), heatmapTable(funds, (fundA, fundB) => matrix[`${fundA}|${fundB}`], (value) => percent(value, 0))],
     details: [makeElement("h3", { text: "Biggest shared companies for a pair" }), makeElement("div", { className: "pair-picker" }, [pickA, makeElement("span", { text: "vs" }), pickB]), sharedBox],
     madeBy: "src/overlap.py",
   });
 }
 
 function reportExposure() {
-  const funds = includedHoldingFunds().filter((fund) => !isCompany(fund));
-  const meta = { id: "exposure", section: "Section 3 · Combined exposure", title: "What do all the funds add up to?" };
+  const weights = portfolioWeights();
+  const funds = includedHoldingFunds().filter((fund) => weights[fund] > 0);
+  const meta = { id: "exposure", section: "Section 3 · Combined exposure", title: "What does your Portfolio add up to?" };
   if (!funds.length) return notEnough(meta.id, meta.section, meta.title, "Needs holdings. They load from Yahoo when you open this with launch-app.bat.");
-  const portfolio = lookThrough(Object.fromEntries(funds.map((fund) => [fund, 1 / funds.length])));
-  const marketFund = funds.includes("VWRP") ? "VWRP" : funds[0];
+  const heldWeight = funds.reduce((total, fund) => total + weights[fund], 0);
+  const scaled = Object.fromEntries(funds.map((fund) => [fund, weights[fund] / heldWeight]));
+  const portfolio = lookThrough(scaled);
+  const equal = isEqualPortfolio();
+  const marketFund = funds.includes("VWRP") ? "VWRP" : funds.find((fund) => !isCompany(fund)) || funds[0];
   const market = analysis.holdings[marketFund];
   const topShare = (holdings) => [...holdings].sort((holdingA, holdingB) => holdingB.weight - holdingA.weight).slice(0, 10).reduce((total, holding) => total + holding.weight, 0);
   const portfolioTop = topShare(portfolio), marketTop = topShare(market);
   const top = portfolio.slice(0, 10).map((holding) => [holding.name, holding.weight]);
-  const sectors = [...sectorTotals(funds, portfolio).entries()].sort((sectorA, sectorB) => sectorB[1] - sectorA[1]);
+  const sectors = [...sectorTotals(funds, portfolio, scaled).entries()].sort((sectorA, sectorB) => sectorB[1] - sectorA[1]);
   const marketSectors = sectorTotals([marketFund], market);
   const countries = [...exposureBy(portfolio, "country").entries()].filter(([country]) => country !== "Unknown").sort((countryA, countryB) => countryB[1] - countryA[1]).slice(0, 8);
   const marketCountries = exposureBy(market, "country");
@@ -821,12 +830,13 @@ function reportExposure() {
 
   return finding({
     ...meta,
-    headline: [`Splitting money equally across all ${funds.length} (${describeMix(funds)}) puts `, [percent(portfolioTop, 0)], " into just 10 companies, ",
+    headline: [equal ? `Splitting money equally across all ${funds.length} (${describeMix(funds)}) puts ` : `Your Portfolio's weights across ${funds.length} investments (${describeMix(funds)}) put `,
+      [percent(portfolioTop, 0)], " into just 10 companies, ",
       moreConcentrated ? "more than " : "less than ", "the ", [percent(marketTop, 0)], ` in ${marketFund} on its own.`,
-      moreConcentrated ? " More funds made the portfolio less diversified, not more." : ""],
-    figure: [makeElement("h3", { text: `Top 10 companies across all ${funds.length}: ${describeMix(funds)}` }), barList(top, top[0][1]),
+      moreConcentrated ? " Owning more investments made the Portfolio less diversified, not more." : ""],
+    figure: [makeElement("h3", { text: `Top 10 companies across your Portfolio: ${describeMix(funds)}${equal ? ", equal weights" : ", your weights"}` }), barList(top, top[0][1]),
       exposureComparison(funds, sectors, countries, marketFund),
-      covered < 0.995 ? makeElement("p", { className: "muted", text: `${percent(1 - covered)} of the money isn't covered by the holdings files (only each fund's 10 largest holdings are listed).` }) : null,
+      covered < 0.995 ? makeElement("p", { className: "muted", text: `${percent(1 - covered)} of the money isn't covered by the holdings files (some funds list only their 10 largest holdings).` }) : null,
     ].filter(Boolean),
     madeBy: "src/exposure.py",
   });
@@ -843,7 +853,7 @@ function exposureComparison(funds, sectors, countries, defaultBench) {
     const max = Math.max(...items.map(([, weight]) => weight), ...items.map(([name]) => benchValues.get(name) || 0), 0.0001);
     return makeElement("div", { className: "xc-block" }, [
       makeElement("div", { className: "xc-row xc-head" }, [makeElement("h3", { text: title }), makeElement("span", {}),
-        makeElement("span", { text: "All funds" }), makeElement("span", { text: bench }), makeElement("span", { text: "Difference" })]),
+        makeElement("span", { text: "Portfolio" }), makeElement("span", { text: bench }), makeElement("span", { text: "Difference" })]),
       ...items.map(([label, value]) => {
         const other = benchValues.get(label) || 0, diff = value - other;
         const track = makeElement("div", { className: "xc-track" }, [
@@ -861,7 +871,7 @@ function exposureComparison(funds, sectors, countries, defaultBench) {
     box.replaceChildren(
       makeElement("div", { className: "xc-controls" }, [
         makeElement("label", { className: "xc-pick" }, [makeElement("span", { text: "Compare with" }), pick]),
-        makeElement("p", { className: "xc-key" }, [makeElement("i", { className: "xc-key-fill" }), "All funds together ",
+        makeElement("p", { className: "xc-key" }, [makeElement("i", { className: "xc-key-fill" }), "Your Portfolio ",
           makeElement("i", { className: "xc-key-mark" }), `${bench} on its own`])]),
       table("Sectors", sectors, sectorTotals([bench], holdings), bench),
       ...(countries.length ? [table("Countries", countries, exposureBy(holdings, "country"), bench)] : []));
@@ -872,11 +882,11 @@ function exposureComparison(funds, sectors, countries, defaultBench) {
 }
 
 function reportOverlapVsCorrelation() {
-  const meta = { id: "co-movement", section: "Sections 3 and 5 · Overlap and risk", title: "Do funds that own the same companies move together?" };
-  const funds = includedFunds().filter((fund) => analysis.prices[fund] && analysis.holdings[fund] && !isCompany(fund));
-  if (funds.length < 3 || !analysis.overlapPairs) return notEnough(meta.id, meta.section, meta.title, "Needs holdings and prices for at least three funds.");
+  const meta = { id: "co-movement", section: "Sections 3 and 5 · Overlap and risk", title: "Do investments that own the same companies move together?" };
+  const funds = includedFunds().filter((fund) => analysis.prices[fund] && analysis.holdings[fund]);
+  if (funds.length < 3 || !analysis.overlapPairs) return notEnough(meta.id, meta.section, meta.title, "Needs holdings and prices for at least three investments.");
   const { months, returns } = monthlyReturns(funds);
-  if (months.length < 13) return notEnough(meta.id, meta.section, meta.title, "Needs at least 13 months that every fund covers.");
+  if (months.length < 13) return notEnough(meta.id, meta.section, meta.title, "Needs at least 13 months that every investment covers.");
   const overlapByPair = new Map(analysis.overlapPairs.map((overlapPair) => [[overlapPair.a, overlapPair.b].sort().join("|"), overlapPair.overlap]));
   const points = [];
   funds.forEach((fundA, i) => funds.slice(i + 1).forEach((fundB) => {
@@ -886,8 +896,8 @@ function reportOverlapVsCorrelation() {
   const strength = Math.abs(link) >= 0.5 ? "clearly" : Math.abs(link) >= 0.3 ? "somewhat" : "barely";
   return finding({
     ...meta,
-    headline: ["Pairs with more overlap ", [strength], ` move together more (r = ${fixed(link)} across ${points.length} pairs). Even funds with little overlap are highly correlated, because they all follow the same market. With this few pairs, treat it as a hint, not proof.`],
-    figure: [makeElement("h3", { text: "Each dot is a pair of funds (hover for the name)" }), scatterChart(points, (value) => percent(value, 0), (value) => fixed(value, 1))],
+    headline: ["Pairs with more overlap ", [strength], ` move together more (r = ${fixed(link)} across ${points.length} pairs). Even investments with little overlap are highly correlated, because they all follow the same market. With this few pairs, treat it as a hint, not proof.`],
+    figure: [makeElement("h3", { text: "Each dot is a pair of investments (hover for the name)" }), scatterChart(points, (value) => percent(value, 0), (value) => fixed(value, 1))],
     details: [dataTable([{ key: "label", label: "Pair" }, { key: "x", label: "Overlap", format: (value) => percent(value, 0) }, { key: "y", label: "Correlation", format: fixed }],
       [...points].sort((pointA, pointB) => pointB.x - pointA.x))],
     madeBy: "src/risk.py",
@@ -971,16 +981,16 @@ function reportSkill(settings) {
 }
 
 function reportRisk() {
-  const meta = { id: "risk", section: "Section 5 · Risk", title: "How bumpy is each fund, and do they move together?" };
+  const meta = { id: "risk", section: "Section 5 · Risk", title: "How bumpy is each investment, and do they move together?" };
   const funds = includedFunds().filter((fund) => analysis.prices[fund]);
-  if (funds.length < 2) return notEnough(meta.id, meta.section, meta.title, "Add price files for at least two funds.");
+  if (funds.length < 2) return notEnough(meta.id, meta.section, meta.title, "Add price files for at least two investments.");
   const { months, returns } = monthlyReturns(funds);
-  if (months.length < 13) return notEnough(meta.id, meta.section, meta.title, "Needs at least 13 months that every fund covers.");
+  if (months.length < 13) return notEnough(meta.id, meta.section, meta.title, "Needs at least 13 months that every investment covers.");
   const rows = funds.map((fund) => ({ fund: fund, yearly: annualisedReturn(returns[fund]), volatility: standardDeviation(returns[fund]) * Math.sqrt(12) }))
     .sort((rowA, rowB) => rowA.volatility - rowB.volatility);
   const correlations = {};
   for (const fundA of funds) for (const fundB of funds) correlations[`${fundA}|${fundB}`] = correlation(returns[fundA], returns[fundB]);
-  const equity = funds.filter((fund) => fund !== "BOND" && !isCompany(fund));
+  const equity = funds.filter((fund) => fund !== "BOND");
   const equityPairs = [];
   equity.forEach((fundA, i) => equity.slice(i + 1).forEach((fundB) => equityPairs.push(correlations[`${fundA}|${fundB}`])));
   const averageCorrelation = equityPairs.length ? mean(equityPairs) : NaN;

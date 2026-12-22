@@ -5,7 +5,7 @@ const ANALYSIS_GROUPS = [
     ["recommendations", "Active fund ratings", "Did each active fund beat a low cost tracker of its market?"],
   ]],
   ["Risk and return", [
-    ["monte-carlo", "Monte Carlo simulation", "10 year outcomes for each fund on its own"],
+    ["monte-carlo", "Monte Carlo simulation", "10 year outcomes for your whole Portfolio and each investment"],
     ["risk", "Volatility and correlation", "Annualised volatility and correlation of monthly returns"],
   ]],
   ["Active funds", [
@@ -13,10 +13,13 @@ const ANALYSIS_GROUPS = [
     ["skill", "Benchmark performance", "Excess return and t statistic against the benchmark"],
     ["peers", "Peer group", "Each fund against funds of the same kind"],
   ]],
+  ["Companies", [
+    ["companies", "Companies vs home market", "Each company against the broad market it is listed on"],
+  ]],
   ["Diversification", [
-    ["overlap", "Overlap", "Shared holdings between each pair of funds"],
-    ["exposure", "Sector and country exposure", "Combined exposure across your funds"],
-    ["co-movement", "Overlap vs correlation", "Whether funds that share holdings move together"],
+    ["overlap", "Overlap", "Shared holdings between each pair of investments"],
+    ["exposure", "Sector and country exposure", "Your Portfolio's combined exposure, at its weights"],
+    ["co-movement", "Overlap vs correlation", "Whether investments that share holdings move together"],
   ]],
 ];
 const ANALYSIS_ORDER = ANALYSIS_GROUPS.flatMap(([, items]) => items.map(([id]) => id));

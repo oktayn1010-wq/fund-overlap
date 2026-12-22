@@ -321,8 +321,8 @@ function searchStatus(state, result, detail = "") {
     settingsLink.addEventListener("click", () => { box.hidden = true; document.getElementById("toggle-controls")?.click(); });
     box.replaceChildren(statusMark(state), makeElement("span", { className: "search-status-text" }, [
       makeElement("strong", { text: company || full ? `Loaded: ${label} is in your list` : `Loaded: ${label} is in every chart` }),
-      makeElement("span", { text: full ? `The analysis already has ${MAX_ANALYSED} funds, stocks and ETFs, so it is in Settings but unticked. Untick another to swap it in.` : company
-        ? "It is in Watchlist and Compare. Companies are not counted as funds in the analysis."
+      makeElement("span", { text: full ? `The analysis already has ${MAX_ANALYSED} investments, so it is in Settings but unticked. Untick another to swap it in.` : company
+        ? "It is in the analysis like any other investment. Companies are not rated, as they have no fee or manager."
         : "It is now in Settings and included in every section of the analysis. Untick it in Settings to leave it out." })]),
       makeElement("span", { className: "status-links" }, company ? [open] : [settingsLink, open]));
     fadeStatus(box, 8000);
@@ -420,7 +420,7 @@ async function chooseResult(result) {
   const have = alreadyHave(result);
   if (have?.kind === "own") {
     if (have.on) { searchNotice(`${result.name || have.key} is already in your list`, "It is one of the funds this site starts with, so there is nothing new to add."); return; }
-    if (includedFunds().length >= MAX_ANALYSED) { searchNotice(`${result.name || have.key} is one of the site's funds`, `The analysis already has ${MAX_ANALYSED} funds, stocks and ETFs. Untick one in Settings, then tick ${have.key}.`); return; }
+    if (includedFunds().length >= MAX_ANALYSED) { searchNotice(`${result.name || have.key} is one of the site's funds`, `The analysis already has ${MAX_ANALYSED} investments. Untick one in Settings, then tick ${have.key}.`); return; }
     analysis.excluded.delete(have.key);
     if (typeof renderSettings === "function") renderSettings();
     refresh();
@@ -462,8 +462,9 @@ async function chooseResult(result) {
     const isTracker = /\bindex\b|tracker/i.test(result.name || "");
     if (!isCompany && addedSettings && !addedSettings.benchmark && /fund|trust/i.test(result.type || "")) addedSettings.benchmark = defaultBenchmark(key);
     analysis.watch.get(key).tracker = isTracker;
-    const full = !isCompany && includedFunds().filter((fund) => fund !== key).length >= MAX_ANALYSED;
-    if (isCompany || full) analysis.excluded.add(key);
+    // A Company joins the analysis like a fund (overlap, correlation, your Portfolio); it is simply not rated.
+    const full = includedFunds().filter((fund) => fund !== key).length >= MAX_ANALYSED;
+    if (full) analysis.excluded.add(key);
     analysis.watch.get(key).full = full;
     analysis.watch.get(key).company = isCompany;
     applyLivePrices();
@@ -488,6 +489,7 @@ function removeSecurity(key) {
   analysis.yahooHoldings.delete(symbol);
   delete analysis.screens[symbol];
   for (const name of PORTFOLIO_NAMES) delete analysis.portfolios[name][symbol];
+  if (analysis.portfolio) delete analysis.portfolio[symbol];
   renderWatchlist();
   renderSettings();
   runAnalysis();
@@ -560,9 +562,7 @@ function watchOnlyChip(entry) {
   remove.addEventListener("click", () => { removeSecurity(entry.key); pageStatus("ready", `${entry.key} removed.`, 4000); });
   return makeElement("li", { className: "added-chip watch-only" }, [
     makeElement("span", { className: "swatch", style: `background:${fundColour(entry.key)}` }),
-    isCompany(entry.key)
-      ? makeElement("span", { text: `${entry.key} (Watchlist and Compare)`, title: `${entry.name}, ${entry.symbol}. Stocks are shown on the Watchlist and Compare pages, not in the fund analysis.` })
-      : makeElement("span", { text: `${entry.key} (left out of the analysis)`, title: `${entry.name}. Tick it in Settings to put it back in every chart, or press × to remove it completely.` }),
+    makeElement("span", { text: `${entry.key} (left out of the analysis)`, title: `${entry.name}. Tick it in Settings to put it back in every chart, or press × to remove it completely.` }),
     remove]);
 }
 function renderWatchlist() {
@@ -649,7 +649,7 @@ async function restoreChoices() {
   try { saved = JSON.parse(localStorage.getItem(CHOICES_KEY)); } catch { return; }
   if (!saved || !Array.isArray(saved.added)) return;
   const toAdd = saved.added.filter((result) => result?.symbol && !watchBySymbol(result.symbol)).slice(0, MAX_ADDED);
-  if (toAdd.length) pageStatus("loading", `Putting back the ${toAdd.length === 1 ? "fund, stock or ETF" : `${toAdd.length} funds, stocks and ETFs`} you added.`);
+  if (toAdd.length) pageStatus("loading", `Putting back the ${toAdd.length === 1 ? "fund, stock or ETF" : `${toAdd.length} investments`} you added.`);
   restoringChoices = true;
   try {
     for (const result of toAdd) await chooseResult(result);
@@ -659,7 +659,7 @@ async function restoreChoices() {
     renderWatchlist();
     runAnalysis();
   } finally { restoringChoices = false; }
-  if (toAdd.length) pageStatus("ready", "Your funds, stocks and ETFs from last time are back.", 4000);
+  if (toAdd.length) pageStatus("ready", "Your investments from last time are back.", 4000);
   saveChoices();
 }
 function resetChoices() {

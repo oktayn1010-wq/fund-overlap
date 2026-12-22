@@ -29,11 +29,11 @@ const FINDING_TITLES = {
 };
 // One line above each table saying what it shows.
 const TABLE_INTROS = {
-  "finding-overlap": "Overlap for every pair of funds. Click a heading to sort.",
-  "finding-risk": "Annualised return and volatility for each fund. Click a heading to sort.",
+  "finding-overlap": "Overlap for every pair of investments. Click a heading to sort.",
+  "finding-risk": "Annualised return and volatility for each investment. Click a heading to sort.",
   "finding-skill": "Each active fund against its benchmark. A t statistic of 2 or more is significant.",
   "finding-peers": "Every trust in the AIC Global sector against the FTSE All World, after fees, with AIC's figures for size, fee, discount and gearing.",
-  "finding-monte-carlo": "Value after 10 years for each fund on its own.",
+  "finding-monte-carlo": "Value after 10 years for your Portfolio and each investment on its own.",
   "finding-fees": "What each fund's yearly fee adds up to over the years you set.",
   "finding-co-movement": "Overlap and correlation for each pair.",
   "finding-exposure": "Portfolio weight in each sector and country, next to the market's.",
@@ -45,27 +45,27 @@ const SIGNED_COLUMN = /return|gain|over benchmark|change/i;
 // One plain line under each chart's heading: how to read it.
 const READ_HINTS = {
   "finding-recommendations": "Each active fund is measured against the index it names, which a low cost tracker of that index could have given you instead.",
-  "finding-monte-carlo": "Pick a fund to see its range. The line is the middle outcome, the dark band holds the middle half of outcomes and the light band all but the best and worst 5%. The dashed line is what you started with.",
-  "finding-risk": "Each square shows how closely two funds moved together each month. Green is low, red is high.",
+  "finding-monte-carlo": "Your Portfolio's range. The line is the middle outcome, the dark band holds the middle half of outcomes and the light band all but the best and worst 5%. The dashed line is what you started with.",
+  "finding-risk": "Each square shows how closely two investments moved together each month. Green is low, red is high.",
   "finding-fees": "Every fund earns the same before fees, so the gap between the lines is what the fees cost. The dashed line is the cheapest tracker.",
   "finding-skill": "Each line shows how far a fund was ahead of its benchmark over the previous 3 years, as a yearly figure. Above 0% means ahead.",
   "finding-peers": "Bars to the right beat the FTSE All World on average each year; bars to the left trailed it. A t statistic of 2 or more means the gap was steady.",
-  "finding-overlap": "Each square shows how much two funds hold in common. Green is under 10%, amber 10% to 30%, red 30% or more.",
+  "finding-overlap": "Each square shows how much two investments hold in common. Green is under 10%, amber 10% to 30%, red 30% or more.",
   "finding-exposure": "The dark bar is your money's weight in each sector or country. The light bar is the market's.",
-  "finding-co-movement": "Each dot is a pair of funds: how much they hold in common (across) against how closely they move (up).",
+  "finding-co-movement": "Each dot is a pair of investments: how much they hold in common (across) against how closely they move (up).",
 };
 
 // For anyone new to investing: what each section means for your money.
 const WHY_IT_MATTERS = {
   "finding-recommendations": "Active funds cost more than trackers. This checks whether the higher fee came with a higher return, and whether the gap is statistically reliable.",
   "finding-monte-carlo": "Future returns are uncertain, so the simulation shows a range of outcomes rather than one number. The 5th percentile shows a weak outcome.",
-  "finding-risk": "Funds that fall together protect you less in a bad year, whatever their names.",
+  "finding-risk": "Investments that fall together protect you less in a bad year, whatever their names.",
   "finding-fees": "Fees are taken every year, good or bad, so small differences grow large over decades.",
   "finding-skill": "A lead over the benchmark is only statistically reliable when it is large and steady from year to year.",
   "finding-peers": "One fund's record can be luck. Setting it against every similar fund shows how often beating the index happens at all.",
   "finding-overlap": "Two funds that own the same companies are close to one fund held twice.",
   "finding-exposure": "A few very large companies can become a big share of your money without you choosing them.",
-  "finding-co-movement": "Funds that own different companies can still fall together when the whole market drops.",
+  "finding-co-movement": "Investments that own different companies can still fall together when the whole market drops.",
 };
 
 function parseCell(text) {

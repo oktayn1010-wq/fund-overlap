@@ -119,8 +119,10 @@ def monthly_prices_in_pounds(symbol, currency):
     return [[day.strftime("%Y-%m-%d"), round(float(price), 6)] for day, price in prices.items()]
 
 
-# Trusts trade like a company's shares, but own a portfolio Yahoo doesn't list.
-INVESTMENT_TRUSTS = {"SMT.L"}
+# Trusts trade like a company's shares, but own a portfolio Yahoo doesn't list, so they are funds, not companies.
+# The AIC Global sector (the peer group, 4 December 2026) and the listed private equity trusts offered in Settings.
+INVESTMENT_TRUSTS = {"SMT.L", "FCIT.L", "ALW.L", "MNKS.L", "BNKR.L", "AGT.L", "BUT.L", "MWY.L", "LTI.L",
+                     "HGT.L", "III.L", "PIN.L", "HVPE.L", "ICGT.L"}
 
 SECTOR_LABELS = {
     "realestate": "Real estate", "consumer_cyclical": "Consumer cyclical", "basic_materials": "Basic materials",
@@ -155,6 +157,17 @@ def fund_holdings(symbol):
     except Exception:
         pass
     return {"kind": "fund", "holdings": holdings, "sectors": sectors, "fee": fee}
+
+
+def without_nan(value):
+    """The same data with every NaN or infinity replaced by None, so it can be sent as JSON."""
+    if isinstance(value, float) and (value != value or value in (float("inf"), float("-inf"))):
+        return None
+    if isinstance(value, dict):
+        return {key: without_nan(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [without_nan(item) for item in value]
+    return value
 
 
 def pounds_per_unit(currency):
@@ -362,7 +375,8 @@ class AppHandler(SimpleHTTPRequestHandler):
         super().send_error(code, message, explain)
 
     def send_json(self, payload, status=200):
-        body = json.dumps(payload).encode("utf-8")
+        # Yahoo sometimes has no figure (a NaN previous close mid-session); JSON has no NaN, so send null instead.
+        body = json.dumps(without_nan(payload), allow_nan=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Cache-Control", "no-store")

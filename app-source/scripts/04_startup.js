@@ -8,11 +8,10 @@ function analysedCount() { return includedFunds().length; }
 function startingExclusions() { analysis.excluded.clear(); for (const fund of STARTING_OFF) analysis.excluded.add(fund); }
 startingExclusions();
 analysis.kpi = {};
-let activePortfolio = "Balanced";
 
 function includedFunds() { return fundNames().filter((fund) => !analysis.excluded.has(fund)); }
-// A searched company is shown in Markets and Compare but is not a fund, so it stays out of fund analysis.
-function isCompany(key) { return analysis.watch?.get(key)?.company === true || analysis.holdings[key]?.kind === "company" || analysis.screens[key]?.kind === "company"; }
+// A Company joins overlap, correlation and the Portfolio, but has no fee or manager, so it is not rated.
+function isCompany(key) { return analysis.watch?.get(key)?.company === true || analysis.holdings[key]?.kind === "company" || analysis.screens?.[key]?.kind === "company"; }
 function includedHoldingFunds() { return Object.keys(analysis.holdings).filter((fund) => !analysis.excluded.has(fund)); }
 
 // Called after files load, so it keeps the name the shared code expects.
@@ -44,11 +43,12 @@ function renderFundControls() {
       if (include.checked && analysedCount() >= MAX_ANALYSED) {
         include.checked = false;
         const note = document.getElementById("fund-add-note");
-        if (note) { note.textContent = `The analysis takes up to ${MAX_ANALYSED} funds, stocks and ETFs. Untick one first.`; note.dataset.state = "error"; }
+        if (note) { note.textContent = `The analysis takes up to ${MAX_ANALYSED} investments. Untick one first.`; note.dataset.state = "error"; }
         return;
       }
       if (include.checked) analysis.excluded.delete(fund); else analysis.excluded.add(fund);
       row.classList.toggle("off", !include.checked);
+      renderMixer();
       refresh();
       if (typeof pageStatus === "function") pageStatus("ready", include.checked ? `${fund} added to every chart.` : `${fund} removed from every chart. Tick it again to bring it back.`, 4000);
     });
@@ -59,7 +59,8 @@ function renderFundControls() {
     row.append(
       makeElement("div", { className: "fund-row-top" }, [include,
         makeElement("label", { className: "fund-name", for: `use-${fund}`, title: fund }, [makeElement("span", { className: "swatch", style: `background:${fundColour(fund)}` }), makeElement("span", { text: fund })]),
-        makeElement("span", { className: "fund-fee-tag", text: settings.ocf ? `${percent(settings.ocf, 2)} a year fee` : "Fee N/A", title: settings.ocf ? "" : "Yahoo does not publish this fund's fee. Check its factsheet." })]),
+        isCompany(fund) ? makeElement("span", { className: "fund-fee-tag", text: "Company, no fee" })
+        : makeElement("span", { className: "fund-fee-tag", text: settings.ocf ? `${percent(settings.ocf, 2)} a year fee` : "Fee N/A", title: settings.ocf ? "" : "Yahoo does not publish this fund's fee. Check its factsheet." })]),
       makeElement("label", { className: "fund-line", title: "Expected yearly return used by the Monte Carlo simulation" }, [
         makeElement("span", { text: "Expected return" }),
         makeElement("span", { className: "fund-line-value" }, [
@@ -70,24 +71,45 @@ function renderFundControls() {
   }
 }
 
-function portfolioTotal(name) { return Object.values(analysis.portfolios[name]).reduce((total, weight) => total + weight, 0); }
+/* The Portfolio: every investment in the analysis with a weight. Equal weights until you move a slider. */
+analysis.portfolio = null;   // null: equal weights; otherwise { investment: weight } as you set it
+function portfolioMembers() { return includedFunds().filter((fund) => analysis.prices[fund]); }
+function isEqualPortfolio() { return !analysis.portfolio; }
+// Each investment's share of the money, adding up to 1. One added after you set weights starts at 0.
+function portfolioWeights() {
+  const members = portfolioMembers();
+  const raw = members.map((fund) => (analysis.portfolio ? analysis.portfolio[fund] ?? 0 : 1));
+  const total = raw.reduce((sum, weight) => sum + weight, 0);
+  return Object.fromEntries(members.map((fund, i) => [fund, total > 0 ? raw[i] / total : 1 / members.length]));
+}
 
 function renderMixer() {
   const tabs = document.getElementById("portfolio-tabs");
-  tabs.replaceChildren(...PORTFOLIO_NAMES.map((name) => {
-    const button = makeElement("button", { type: "button", text: name, "aria-pressed": String(name === activePortfolio) });
-    button.addEventListener("click", () => { activePortfolio = name; renderMixer(); });
-    return button;
-  }));
-  const weights = analysis.portfolios[activePortfolio];
+  const equal = makeElement("button", { type: "button", text: "Equal weights", "aria-pressed": String(isEqualPortfolio()) });
+  equal.addEventListener("click", () => { analysis.portfolio = null; renderMixer(); refresh(); });
+  tabs.replaceChildren(equal);
+  const shown = portfolioWeights();
   const mixer = document.getElementById("mixer");
   mixer.replaceChildren();
-  for (const fund of fundNames().filter((fund) => analysis.prices[fund])) {
-    const output = makeElement("output", { text: percent(weights[fund] || 0, 0) });
-    const slider = makeElement("input", { type: "range", id: `mix-${fund}`, min: "0", max: "100", step: "5", value: String(Math.round((weights[fund] || 0) * 100)) });
+  const rows = {};
+  for (const fund of portfolioMembers()) {
+    const output = makeElement("output", { text: percent(shown[fund], 0) });
+    const slider = makeElement("input", { type: "range", id: `mix-${fund}`, min: "0", max: "100", step: "1", value: String(Math.round(shown[fund] * 100)) });
+    rows[fund] = { output, slider };
     slider.addEventListener("input", () => {
-      weights[fund] = Number(slider.value) / 100;
-      output.textContent = percent(weights[fund], 0);
+      // The first move turns the equal split into your own weights. The others then shrink or grow in proportion
+      // to make room, so the Portfolio always adds up to 100%.
+      const current = portfolioWeights();
+      const chosen = Number(slider.value) / 100;
+      const others = Object.keys(current).filter((key) => key !== fund);
+      const othersTotal = others.reduce((sum, key) => sum + current[key], 0);
+      analysis.portfolio = { [fund]: chosen };
+      for (const key of others) analysis.portfolio[key] = othersTotal > 0 ? current[key] / othersTotal * (1 - chosen) : (1 - chosen) / others.length;
+      for (const [key, row] of Object.entries(rows)) {
+        row.output.textContent = percent(analysis.portfolio[key], 0);
+        if (key !== fund) row.slider.value = String(Math.round(analysis.portfolio[key] * 100));
+      }
+      equal.setAttribute("aria-pressed", "false");
       renderMixerTotal();
       refresh();
     });
@@ -97,16 +119,16 @@ function renderMixer() {
 }
 
 function renderMixerTotal() {
-  const total = portfolioTotal(activePortfolio);
-  const ok = Math.abs(total - 1) < 0.0005;
   const box = document.getElementById("mixer-total");
+  const members = portfolioMembers();
+  const total = analysis.portfolio ? members.reduce((sum, fund) => sum + (analysis.portfolio[fund] ?? 0), 0) : 1;
+  const ok = Math.abs(total - 1) < 0.0005;
   box.classList.toggle("bad", !ok);
-  const children = [makeElement("span", { text: ok ? `${activePortfolio} adds up to 100%` : `${activePortfolio} adds up to ${percent(total, 0)}` })];
+  const children = [makeElement("span", { text: ok ? "Your Portfolio adds up to 100%" : `Your Portfolio adds up to ${percent(total, 0)}. The analysis scales it to 100%.` })];
   if (!ok && total > 0) {
     const scale = makeElement("button", { className: "btn", type: "button", text: "Scale to 100%" });
     scale.addEventListener("click", () => {
-      const weights = analysis.portfolios[activePortfolio];
-      for (const fund of Object.keys(weights)) weights[fund] = weights[fund] / total;
+      for (const fund of members) analysis.portfolio[fund] = (analysis.portfolio[fund] ?? 0) / total;
       renderMixer();
       refresh();
     });
@@ -188,9 +210,9 @@ function runAnalysis() {
   const findings = [];
   // Investment questions first; the overlap study follows (co-movement needs overlap's results, so it comes after).
   const builders = [() => reportRecommendations(settings), () => reportMonteCarlo(settings), () => withCurrency(reportRisk()),
-    () => withCostNote(reportFees(settings)), () => reportSkill(settings), () => reportPeers(settings), reportOverlap, reportExposure, reportOverlapVsCorrelation];
+    () => withCostNote(reportFees(settings)), () => reportSkill(settings), () => reportCompanies(settings), () => reportPeers(settings), reportOverlap, reportExposure, reportOverlapVsCorrelation];
   for (const build of builders) {
-    try { findings.push(build()); }
+    try { const built = build(); if (built) findings.push(built); }
     catch (error) { findings.push(makeElement("p", { className: "data-warning", text: `Part of the analysis failed: ${error.message}` })); }
   }
   document.getElementById("results").replaceChildren(...findings);
@@ -237,6 +259,7 @@ document.getElementById("load-example").addEventListener("click", () => {
 document.getElementById("clear-data").addEventListener("click", () => {
   analysis.holdings = {}; analysis.prices = {}; analysis.fundSettings = {}; analysis.warnings = [];
   analysis.portfolios = { Cautious: {}, Balanced: {}, Growth: {} };
+  analysis.portfolio = null;
   analysis.excluded.clear();
   analysis.source = "files";
   document.getElementById("holdings-files").value = "";
@@ -265,7 +288,7 @@ document.getElementById("toggle-controls").addEventListener("click", (event) => 
     close(); input.value = "";
     const existing = watchBySymbol(result.symbol)?.key;
     if (existing && includedFunds().includes(existing)) { say(`${existing} is already in the analysis.`, "ready"); return; }
-    if (analysedCount() >= MAX_ANALYSED) { say(`The analysis takes up to ${MAX_ANALYSED} funds, stocks and ETFs. Untick one below first.`, "error"); return; }
+    if (analysedCount() >= MAX_ANALYSED) { say(`The analysis takes up to ${MAX_ANALYSED} investments. Untick one below first.`, "error"); return; }
     if (!existing && analysis.watch.size >= MAX_ADDED) { say(`You have added ${MAX_ADDED}, the most at once. Remove one under the search bars first.`, "error"); return; }
     say(`Loading ${result.name}…`, "loading");
     const key = existing || (await chooseResult(result));
@@ -303,4 +326,9 @@ document.getElementById("toggle-controls").addEventListener("click", (event) => 
     else if (event.key === "Escape") close();
   });
   input.addEventListener("blur", () => setTimeout(close, 120));
+  // Listed private equity trusts: Yahoo files them as company shares, so they are added as investment trusts directly.
+  // They are measured against the FTSE All World (VWRP), like Scottish Mortgage. Yahoo lists no fees or holdings for them.
+  document.querySelectorAll("[data-pe-symbol]").forEach((button) => button.addEventListener("click", () => {
+    pick({ symbol: button.dataset.peSymbol, name: button.dataset.peName, exchange: "London", type: "Investment trust" });
+  }));
 })();

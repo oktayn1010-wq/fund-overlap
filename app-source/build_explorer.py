@@ -111,11 +111,12 @@ def without_hyphens(script):
 
 
 SERVER = "http://127.0.0.1:8000"
-BENCHMARK_TICKERS = {"MSCI World": "SWDA.L"}   # keep in step with scripts/05_live_data.js
+BENCHMARK_TICKERS = {"MSCI World": "SWDA.L", "FTSE All-Share": "FTAL.L"}   # keep in step with scripts/05_live_data.js
 # Every trust in the AIC Global sector on 4 December 2026; keep in step with PEER_TRUSTS in scripts/09_peer_group.js.
 PEER_SYMBOLS = ["SMT.L", "FCIT.L", "ALW.L", "MNKS.L", "BNKR.L", "AGT.L", "BUT.L", "MWY.L", "LTI.L",
                 "VWRP.L", "SWDA.L", "HMWO.L", "XDWD.L", "SSAC.L", "VEVE.L", "VUSA.L", "CSP1.L", "HSPX.L", "SPXP.L",
                 "CNX1.L", "EQQQ.L", "XNAS.L", "ISF.L", "VUKE.L", "HUKX.L", "CUKX.L", "IGLT.L", "VGOV.L", "GLTY.L",
+                "HGT.L", "III.L", "PIN.L", "HVPE.L", "ICGT.L",   # listed private equity, keep in step with scripts/19_private_markets.js
                 "USDGBP=X"]   # last: the dollar in pounds
 
 

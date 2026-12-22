@@ -73,74 +73,76 @@ function spreadChart(rows, colours, key = "p50") {
   ])));
 }
 
-// Each fund is simulated on its own: no portfolios, no blending.
-let projectionFund = "VWRP";
+// The main chart projects your whole Portfolio at its weights; the ranked bars show each investment on its own.
 // Which outcome to look at: the bad case (5th percentile), the median or the good case (95th percentile).
 let projectionScenario = "p50";
 const SCENARIOS = { p5: { name: "Bad case", band: 0, note: "5th percentile: 1 in 20 paths end lower" },
   p50: { name: "Median", band: 2, note: "half of the paths end higher, half lower" },
   p95: { name: "Good case", band: 4, note: "95th percentile: 1 in 20 paths end higher" } };
+const PORTFOLIO_KEY = "Your Portfolio";
 
-function projectionChoices() {
-  // On the very first run the search list isn't set up yet, so fall back to your own funds.
-  const items = analysis.watch ? marketItems() : fundNames().map((key) => ({ key, name: key, kind: "fund" }));
-  return items.filter((item) => analysis.prices[item.key]).map((item) => [item.key, item.kind === "watch" ? `${item.name} (${item.key})` : item.key]);
+function projectionLabel(key) {
+  const entry = analysis.watch?.get(key);
+  return entry ? `${entry.name} (${key})` : key;
 }
 
-// 10 years of simulated monthly returns for one fund, from its own history and expected return.
-function simulateFund(fund, settings) {
-  const { months, returns } = monthlyReturns([fund]);
+// 10 years of simulated monthly values for a mix of investments, from their shared history and expected returns.
+function simulateMix(weights, settings) {
+  const names = Object.keys(weights);
+  const { months, returns } = monthlyReturns(names);
   if (months.length < 13) return null;
-  const variance = covariance(returns[fund], returns[fund]);
-  const means = monthlyMeanReturns([analysis.fundSettings[fund]?.expected ?? 0.05], [variance]);
+  const covarianceDiagonal = names.map((name) => covariance(returns[name], returns[name]));
+  const expected = names.map((name) => analysis.fundSettings[name]?.expected ?? 0.055);
+  const means = monthlyMeanReturns(expected, covarianceDiagonal);
   const horizon = 120;
-  const [values] = simulatePortfolios([returns[fund]], means, [[1]], horizon, settings.sims, settings.start, settings.seed);
+  const [values] = simulatePortfolios(names.map((name) => returns[name]), means, [names.map((name) => weights[name])], horizon, settings.sims, settings.start, settings.seed);
   const bands = projectionPercentiles(values, settings.sims, horizon);
-  return { fund, bands, p5: bands[0].at(-1), p50: bands[2].at(-1), p95: bands[4].at(-1), expected: analysis.fundSettings[fund]?.expected ?? 0.055 };
+  return { bands, months, p5: bands[0].at(-1), p50: bands[2].at(-1), p95: bands[4].at(-1),
+    expected: names.reduce((sum, name, i) => sum + weights[name] * expected[i], 0) };
+}
+
+// One investment on its own.
+function simulateFund(fund, settings) {
+  const result = simulateMix({ [fund]: 1 }, settings);
+  return result && { fund, ...result };
 }
 
 reportMonteCarlo = function (settings) {
-  const meta = { id: "monte-carlo", section: "Monte Carlo simulation", title: `What could ${pounds(settings.start)} become in 10 years?` };
-  const choices = projectionChoices();
-  const results = choices.map(([fund]) => simulateFund(fund, settings)).filter(Boolean);
-  if (!results.length) return notEnough(meta.id, meta.section, meta.title, "Needs at least 13 months of prices for a fund.");
-  if (!results.some((result) => result.fund === projectionFund)) projectionFund = results[0].fund;
-  const chosen = results.find((result) => result.fund === projectionFund);
-  // Funds with the same expected return have almost the same median, so they are ranked by the bad case: the real difference.
+  const meta = { id: "monte-carlo", section: "Monte Carlo simulation", title: `What could ${pounds(settings.start)} in your Portfolio become in 10 years?` };
+  const weights = Object.fromEntries(Object.entries(portfolioWeights()).filter(([, weight]) => weight > 0));
+  const results = Object.keys(portfolioWeights()).map((fund) => simulateFund(fund, settings)).filter(Boolean);
+  const mix = Object.keys(weights).length ? simulateMix(weights, settings) : null;
+  if (!mix || !results.length) return notEnough(meta.id, meta.section, meta.title, "Needs at least 13 months of prices that every investment in your Portfolio shares.");
+  const chosen = { fund: PORTFOLIO_KEY, ...mix };
   const ranked = [...results].sort((resultA, resultB) => resultB.p5 - resultA.p5);
-  analysis.kpi.mc = { best: ranked[0], lowest: ranked.at(-1) };
-  const label = (fund) => choices.find(([key]) => key === fund)?.[1] || fund;
-
-  // Pick one fund: a labelled dropdown in the same order as the rest of the site.
-  const picker = makeElement("label", { className: "fund-picker" }, [makeElement("span", { text: "Fund" })]);
-  const select = makeElement("select", { className: "fund-select", "aria-label": "Fund to project" });
-  for (const result of results) select.append(new Option(label(result.fund), result.fund, false, result.fund === projectionFund));
-  select.addEventListener("change", () => { projectionFund = select.value; runAnalysis(); });
-  picker.append(select);
+  analysis.kpi.mc = { best: ranked[0], lowest: ranked.at(-1), portfolio: chosen };
+  const weightText = isEqualPortfolio() ? `equal weights across ${Object.keys(weights).length}`
+    : Object.entries(weights).sort((entryA, entryB) => entryB[1] - entryA[1]).map(([fund, weight]) => `${fund} ${percent(weight, 0)}`).join(", ");
+  const colour = "var(--ink)";
 
   const scenario = SCENARIOS[projectionScenario] ? projectionScenario : "p50";
   const outcomes = makeElement("div", { className: "mix-buttons", role: "group", "aria-label": "Outcome to show" }, Object.entries(SCENARIOS).map(([key, info]) => {
-    const button = makeElement("button", { type: "button", className: "mix-button outcome", "aria-pressed": String(key === scenario), style: `--tint:${fundColour(chosen.fund)}` }, [
+    const button = makeElement("button", { type: "button", className: "mix-button outcome", "aria-pressed": String(key === scenario), style: `--tint:${colour}` }, [
       makeElement("span", { className: "mix-name", text: info.name }), makeElement("strong", { text: pounds(chosen[key]) }), makeElement("span", { className: "mix-weights", text: info.note })]);
     button.addEventListener("click", () => { projectionScenario = key; runAnalysis(); });
     return button;
   }));
   const plot = makeElement("div", { className: "projection-plot" });
-  projectionChart(plot, chosen.bands, settings.start, fundColour(chosen.fund), Math.max(...chosen.bands[4]), SCENARIOS[scenario].band);
+  projectionChart(plot, chosen.bands, settings.start, colour, Math.max(...chosen.bands[4]), SCENARIOS[scenario].band);
 
-  // Every fund in the chosen scenario, highest first.
-  const byScenario = [...results].sort((resultA, resultB) => resultB[scenario] - resultA[scenario]);
-  const spreadRows = byScenario.map((result) => ({ portfolio: result.fund, p5: result.p5, p50: result.p50, p95: result.p95 }));
-  const spreadColours = Object.fromEntries(byScenario.map((result) => [result.fund, fundColour(result.fund)]));
+  // The Portfolio and every investment in it, in the chosen scenario, highest first.
+  const rowsFor = [chosen, ...results];
+  const byScenario = [...rowsFor].sort((resultA, resultB) => resultB[scenario] - resultA[scenario]);
+  const spreadRows = byScenario.map((result) => ({ portfolio: result.fund === PORTFOLIO_KEY ? PORTFOLIO_KEY : projectionLabel(result.fund), p5: result.p5, p50: result.p50, p95: result.p95 }));
+  const spreadColours = Object.fromEntries(byScenario.map((result) => [result.fund === PORTFOLIO_KEY ? PORTFOLIO_KEY : projectionLabel(result.fund), result.fund === PORTFOLIO_KEY ? colour : fundColour(result.fund)]));
   const spread = spreadChart(spreadRows, spreadColours, scenario);
-  spread.querySelectorAll(".spread-row").forEach((row, i) => row.classList.toggle("is-chosen", byScenario[i].fund === chosen.fund));
+  spread.querySelectorAll(".spread-row").forEach((row, i) => row.classList.toggle("is-chosen", byScenario[i].fund === PORTFOLIO_KEY));
 
   return finding({
     ...meta,
-    headline: [`${label(chosen.fund)} after 10 years: ${SCENARIOS[scenario].name.toLowerCase()} `, [pounds(chosen[scenario])],
+    headline: [`Your Portfolio (${weightText}) after 10 years: ${SCENARIOS[scenario].name.toLowerCase()} `, [pounds(chosen[scenario])],
       `, with a range of ${pounds(chosen.p5)} to ${pounds(chosen.p95)}.`],
     figure: [
-      picker,
       outcomes,
       makeElement("div", { className: "projection-key" }, [
         makeElement("span", {}, [makeElement("i", { className: "k-line" }), "Median"]),
@@ -149,20 +151,21 @@ reportMonteCarlo = function (settings) {
         makeElement("span", {}, [makeElement("i", { className: "k-start" }), `Starting ${pounds(settings.start)}`]),
       ]),
       plot,
-      makeElement("h3", { text: `Every fund after 10 years, ranked by ${SCENARIOS[scenario].name.toLowerCase()}` }),
+      makeElement("p", { className: "caption", text: `Change the weights under Settings, Your Portfolio. The mix uses the ${Math.round(chosen.months.length / 12)} years of monthly prices that every investment in it shares.` }),
+      makeElement("h3", { text: `Your Portfolio and each investment on its own after 10 years, ranked by ${SCENARIOS[scenario].name.toLowerCase()}` }),
       spread,
-      scenario === "p50" ? makeElement("p", { className: "caption", text: "Medians sit close together because funds of the same type share one expected return. Switch to the bad or good case to see the real difference." }) : null,
+      scenario === "p50" ? makeElement("p", { className: "caption", text: "Medians sit close together because investments of the same type share one expected return. Switch to the bad or good case to see the real difference, and how mixing them narrows the range." }) : null,
       noteBox("How the simulation works", [
-        `${settings.sims.toLocaleString("en-GB")} simulated paths for each fund on its own.`,
-        "Each simulated month is one of the fund's real past months, picked at random, so real crashes are included.",
-        "Months are shifted so the average matches an expected return: 5.5% a year for equity funds and 5.2% for UK government bonds, unless changed in Settings.",
-        "Bars run from the 5th to the 95th percentile. The mark is the median.",
+        `${settings.sims.toLocaleString("en-GB")} simulated paths for your Portfolio, and for each investment on its own.`,
+        "Each simulated month is a real past month picked at random, the same month for every investment, so real crashes are included and investments that fell together still fall together.",
+        "Months are shifted so the average matches an expected return: 5.5% a year for shares and 5.2% for UK government bonds, unless changed in Settings.",
+        "The Portfolio is rebalanced to its weights every month. Bars run from the 5th to the 95th percentile; the mark is the median.",
       ], "Expected returns: Vanguard's 10 year outlook for UK investors."),
     ].filter(Boolean),
     details: [
-      dataTable([{ key: "portfolio", label: "Fund" }, { key: "expected", label: "Expected return", format: (value) => percent(value, 1) },
+      dataTable([{ key: "portfolio", label: "Investment" }, { key: "expected", label: "Expected return", format: (value) => percent(value, 1) },
         { key: "p5", label: "Bad case (5th pct)", format: pounds }, { key: "p50", label: "Middle (median)", format: pounds }, { key: "p95", label: "Good case (95th pct)", format: pounds }],
-        ranked.map((result) => ({ portfolio: label(result.fund), expected: result.expected, p5: result.p5, p50: result.p50, p95: result.p95 }))),
+        [chosen, ...ranked].map((result) => ({ portfolio: result.fund === PORTFOLIO_KEY ? PORTFOLIO_KEY : projectionLabel(result.fund), expected: result.expected, p5: result.p5, p50: result.p50, p95: result.p95 }))),
     ],
   });
 };

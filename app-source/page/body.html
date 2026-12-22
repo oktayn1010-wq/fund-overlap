@@ -11,6 +11,7 @@
       <a href="#markets" data-view="markets"><svg class="icon icon-chart-line-up" viewBox="0 0 256 256" aria-hidden="true"><path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0V156.69l50.34-50.35a8,8,0,0,1,11.32,0L128,132.69,180.69,80H160a8,8,0,0,1,0-16h40a8,8,0,0,1,8,8v40a8,8,0,0,1-16,0V91.31l-58.34,58.35a8,8,0,0,1-11.32,0L96,123.31l-56,56V200H224A8,8,0,0,1,232,208Z"/></svg><span>Watchlist</span></a>
       <a href="#compare" data-view="compare"><svg class="icon icon-arrows-left-right" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,181.66l-32,32a8,8,0,0,1-11.32-11.32L188.69,184H48a8,8,0,0,1,0-16H188.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,213.66,181.66Zm-139.32-64a8,8,0,0,0,11.32-11.32L67.31,88H208a8,8,0,0,0,0-16H67.31L85.66,53.66A8,8,0,0,0,74.34,42.34l-32,32a8,8,0,0,0,0,11.32Z"/></svg><span>Compare</span></a>
       <a href="#analysis" data-view="analysis"><svg class="icon icon-chart-bar" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/></svg><span>Analysis</span></a>
+      <a href="#private" data-view="private"><svg class="icon icon-buildings" viewBox="0 0 256 256" aria-hidden="true"><path d="M240,208H224V96a16,16,0,0,0-16-16H144V32a16,16,0,0,0-24.88-13.32L39.12,72A16,16,0,0,0,32,85.34V208H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM208,96V208H144V96ZM48,85.34,128,32V208H48ZM112,112v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm-32,0v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm0,56v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Zm32,0v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Z"/></svg><span>Private markets</span></a>
       <a href="#about" data-view="about"><svg class="icon icon-info" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg><span>About the data</span></a>
       </nav>
       <a class="brand" href="#overview" aria-label="Fund Overlap, back to the overview"><span class="logo-word">Fund <span class="logo-dim">Overlap</span></span></a>
@@ -29,7 +30,7 @@
     <!-- Overview: the chart comes first -->
     <section class="view" id="view-overview" data-view="overview" aria-labelledby="overview-title">
       <div class="intro hero-centre" id="overview">
-        <h1 id="overview-title" class="hero-title">See what your funds really hold</h1>
+        <h1 id="overview-title" class="hero-title">See what your investments really hold</h1>
         <p class="lede">Search a fund, stock or ETF to see what it owns, how it moves and how much it overlaps with the rest of your money. Five low cost index trackers to start: world, US, Nasdaq, emerging markets and UK gilts. Add up to five more to compare. An active fund is compared with a low cost tracker of the same market, to see whether its manager earned the higher fee.</p>
         <div class="hero-search-slot" id="hero-search-slot">
           <div class="search-hero search-pair">
@@ -58,7 +59,7 @@
         </div>
         <div class="watchlist" id="watchlist" hidden aria-label="Your additions"></div>
         <div class="search-nudge" id="search-nudge" hidden>
-          <p><strong>Start with a search.</strong> Add a fund you hold, then a stock or ETF, and every section shows how much they overlap with the funds already here.</p>
+          <p><strong>Start with a search.</strong> Add a fund you hold, then a stock or ETF, and every section shows how much they overlap with the investments already here.</p>
           <div class="search-nudge-actions">
             <button type="button" class="btn" data-go-search="funds">Search a fund</button>
             <button type="button" class="btn" data-go-search="shares">Search a stock or ETF</button>
@@ -131,7 +132,7 @@
           <div class="market-list-head"><h2 id="markets-title">Your list</h2><span class="caption" id="market-count"></span></div>
           <div class="list-filters" role="group" aria-label="Show">
             <button type="button" data-filter="all" aria-pressed="true">All</button>
-            <button type="button" data-filter="fund" aria-pressed="false">Your funds</button>
+            <button type="button" data-filter="fund" aria-pressed="false">Your investments</button>
             <button type="button" data-filter="watch" aria-pressed="false">Searched</button>
           </div>
           <div class="market-rows" id="market-rows" role="list"></div>
@@ -173,12 +174,18 @@
 
     <!-- Analysis: every question visible as a button -->
     <section class="view analysis" id="analysis" data-view="analysis" aria-labelledby="analysis-title" hidden>
-      <div class="page-head"><h1 id="analysis-title">Analysis</h1><p class="lede">Fund verdicts, risk and diversification for your funds.</p></div>
+      <div class="page-head"><h1 id="analysis-title">Analysis</h1><p class="lede">Fund verdicts, risk and diversification for your investments.</p></div>
       <div class="page-nudge" id="nudge-analysis" hidden></div>
       <div class="question-rail" id="question-rail"></div>
       <div class="data-warning" id="data-warning" hidden></div>
       <div id="results"></div>
       <div class="question-steps" id="question-steps"></div>
+    </section>
+
+    <!-- Private markets -->
+    <section class="view" id="view-private" data-view="private" aria-labelledby="private-title" hidden>
+      <div class="page-head"><h1 id="private-title">Private markets</h1><p class="lede">Private equity seen through the trusts listed in London: what they returned against world shares after fees, and how much calmer their published values look than their share prices.</p></div>
+      <div id="private-results"></div>
     </section>
 
     <!-- About the data -->
@@ -263,8 +270,8 @@
     </section>
 
     <section class="control-group" aria-labelledby="set-funds-title">
-      <h3 id="set-funds-title">Funds</h3>
-      <p class="hint">Untick a fund to leave it out. Expected % is the yearly return the Monte Carlo simulation assumes, and the benchmark is what an active fund is measured against.</p>
+      <h3 id="set-funds-title">Investments</h3>
+      <p class="hint">Untick an investment to leave it out. Expected % is the yearly return the Monte Carlo simulation assumes, and the benchmark is what an active fund is measured against.</p>
       <div class="fund-add">
         <label for="fund-add-search">Add a fund or ETF to the analysis</label>
         <p class="hint">For example Fidelity Index World or iShares Core FTSE 100.</p>
@@ -274,6 +281,14 @@
           <ul class="compare-results" id="fund-add-results" role="listbox" hidden></ul>
         </div>
         <p class="fund-add-note" id="fund-add-note"></p>
+        <p class="hint">Listed private equity trusts, one click each:</p>
+        <div class="pe-quick-add" role="group" aria-label="Add a listed private equity trust">
+          <button type="button" class="btn" data-pe-symbol="HGT.L" data-pe-name="HgCapital Trust">HgCapital</button>
+          <button type="button" class="btn" data-pe-symbol="III.L" data-pe-name="3i Group">3i</button>
+          <button type="button" class="btn" data-pe-symbol="PIN.L" data-pe-name="Pantheon International">Pantheon</button>
+          <button type="button" class="btn" data-pe-symbol="HVPE.L" data-pe-name="HarbourVest Global Private Equity">HarbourVest</button>
+          <button type="button" class="btn" data-pe-symbol="ICGT.L" data-pe-name="ICG Enterprise Trust">ICG Enterprise</button>
+        </div>
       </div>
       <div id="fund-controls"></div>
     </section>
@@ -288,9 +303,10 @@
         <p class="hint">How long the money stays invested. Fees take a share every year, so their cost grows the longer you hold.</p></div>
     </section>
 
-    <section class="control-group" hidden>
-      <h3>Portfolio mixer</h3>
-      <div class="segmented" role="group" aria-label="Portfolio" id="portfolio-tabs"></div>
+    <section class="control-group" aria-labelledby="set-portfolio-title">
+      <h3 id="set-portfolio-title">Your Portfolio</h3>
+      <p class="hint">How much of your money goes into each investment. The projection and the Portfolio X-ray use these weights. Equal until you move a slider.</p>
+      <div class="segmented" role="group" aria-label="Portfolio weights" id="portfolio-tabs"></div>
       <div id="mixer"></div>
       <div class="mixer-total" id="mixer-total"></div>
     </section>
@@ -303,7 +319,7 @@
       <div class="setting-field">
         <label for="set-sims">Simulated paths</label>
         <select id="set-sims"><option value="1000">1,000, quickest</option><option value="5000">5,000</option><option value="10000" selected>10,000, steadiest</option></select>
-        <p class="hint">How many possible futures the Monte Carlo simulation plays out for each fund.</p>
+        <p class="hint">How many possible futures the Monte Carlo simulation plays out for your Portfolio and each investment.</p>
       </div>
       <div class="setting-field">
         <label for="set-seed">Random seed</label>
