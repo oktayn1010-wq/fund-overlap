@@ -33,11 +33,14 @@ function currentAmount() {
 const formatAmount = (value) => value.toLocaleString("en-GB", { minimumFractionDigits: value % 1 ? 2 : 0, maximumFractionDigits: 2 });
 
 // One small message under a box, read out by screen readers, cleared when the value is fixed.
+// Found by its box's id anywhere on the page, so there is only ever one message per box and a fixed value clears it.
+// In the top bar the message sits inside the amount box and floats below it, so it never pushes the menu aside.
 function fieldMessage(input, message) {
-  let note = input.closest("label, .slider-row, .fund-row, .pair-fields, .amount-box")?.querySelector(`.field-error[data-for="${input.id}"]`);
+  let note = document.querySelector(`.field-error[data-for="${input.id}"]`);
   if (!note) {
     note = makeElement("span", { className: "field-error", "data-for": input.id, role: "status", "aria-live": "polite" });
-    (input.closest(".amount-box") || input.closest("label") || input).after(note);
+    const amountBox = input.closest(".amount-box");
+    if (amountBox) amountBox.append(note); else (input.closest("label") || input).after(note);
   }
   input.setAttribute("aria-invalid", String(Boolean(message)));
   note.textContent = message || "";
