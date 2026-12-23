@@ -409,3 +409,5 @@ html body .amount-box .field-error { position: absolute; top: calc(100% + 8px); 
   font-size: 13px; line-height: 18px; font-weight: 500; white-space: normal; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
 html body .amount-box .field-error[hidden] { display: none; }
 html body .amount-box .amount-field:has(input[aria-invalid="true"]) { border-color: #F87171 !important; }
+/* The status box is a two-column grid (tick, text): the Undo button goes under the text, sized to its label. */
+html body #search-status .status-action { grid-column: 2; justify-self: start; width: auto !important; min-width: max-content; margin: 8px 0 0 0 !important; white-space: nowrap; }
