@@ -31,7 +31,7 @@ const PUBLISHED_FEES = {
 };
 
 function timeLabel(date = new Date()) {
-  return `${date.getDate()} ${MONTHS[date.getMonth()]} ${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+  return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}, ${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
 
 function startFresh() {
@@ -168,11 +168,11 @@ async function loadProjectFunds() {
   const results = await Promise.allSettled(funds.map(([, symbol]) => getJson(`/api/security?symbol=${encodeURIComponent(symbol)}`).finally(() => { done += 1; progress(); })));
   const benchmarks = await Promise.allSettled(Object.values(BENCHMARK_TICKERS).map((symbol) => getJson(`/api/security?symbol=${encodeURIComponent(symbol)}`)));
   useLiveResults({ funds, results, benchmarks }, timeLabel());
-  note.textContent = `${results.filter((result) => result.status === "fulfilled").length} funds loaded at ${analysis.live.fetchedAt}. Holdings are each fund's 10 largest, from Yahoo, or from the manager's own website for Scottish Mortgage and the gilt fund. Search at the top to add any company or fund.`;
+  note.textContent = `${results.filter((result) => result.status === "fulfilled").length} funds loaded on ${analysis.live.fetchedAt}. Holdings are each fund's 10 largest, from Yahoo, or from the manager's own website for Scottish Mortgage and the gilt fund. Search at the top to add any company or fund.`;
   button.disabled = false;
   button.textContent = "Refresh from Yahoo";
   const loaded = results.filter((result) => result.status === "fulfilled").length;
-  if (loaded === funds.length) pageStatus("ready", `Live prices and holdings loaded from Yahoo at ${analysis.live.fetchedAt}.`, 7000);
+  if (loaded === funds.length) pageStatus("ready", `Live prices and holdings loaded from Yahoo on ${analysis.live.fetchedAt}.`, 7000);
   else pageStatus("error", `Only ${loaded} of ${funds.length} funds loaded from Yahoo. Use Refresh from Yahoo under Settings to try again.`, 12000);
 }
 
