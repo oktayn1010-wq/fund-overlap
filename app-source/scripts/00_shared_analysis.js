@@ -697,8 +697,8 @@ function barList(items, maxValue, marketValues = null) {
 const monthLabel = (key) => {
   const [year, month] = key.split("-");
   // The month still running is shown with today's date, so it is clear the figures run up to today.
-  if (typeof currentMonthKey === "function" && key === currentMonthKey()) return `${new Date().getDate()} ${MONTHS[Number(month) - 1]} ${year.slice(2)}`;
-  return `${MONTHS[Number(month) - 1]} ${year.slice(2)}`;
+  if (typeof currentMonthKey === "function" && key === currentMonthKey()) return `${new Date().getDate()} ${MONTHS[Number(month) - 1]} ${year}`;
+  return `${MONTHS[Number(month) - 1]} ${year}`;
 };
 
 async function readFiles(fileList, reader) {
@@ -839,8 +839,8 @@ function scatterChart(points, xFormat, yFormat) {
 function reportOverlap() {
   // A Company counts as holding 100% of itself, so its overlap with a fund is its weight in that fund.
   const funds = includedHoldingFunds();
-  const meta = { id: "overlap", section: "Section 3 · Overlap", title: "How much do your investments overlap?" };
-  if (funds.length < 2) return notEnough(meta.id, meta.section, meta.title, "Needs holdings for two investments. They load from Yahoo when you open this with launch-app.bat.");
+  const meta = { id: "overlap", section: "Overlap", title: "How much do your investments overlap?" };
+  if (funds.length < 2) return notEnough(meta.id, meta.section, meta.title, "Needs holdings for at least two investments. Yahoo does not publish them for every investment.");
   const matrix = {};
   for (const fundA of funds) for (const fundB of funds) matrix[`${fundA}|${fundB}`] = fundA === fundB ? 1 : calculateOverlap(analysis.holdings[fundA], analysis.holdings[fundB]);
   const pairs = [];
@@ -883,9 +883,9 @@ function reportOverlap() {
 function reportExposure() {
   const weights = portfolioWeights();
   const funds = Object.keys(weights).filter((fund) => weights[fund] > 0 && analysis.holdings[fund]);   // what you own, compared or not
-  const meta = { id: "exposure", section: "Section 3 · Combined exposure", title: "What does your Portfolio add up to?" };
+  const meta = { id: "exposure", section: "Combined exposure", title: "What does your Portfolio add up to?" };
   if (!Object.keys(weights).length) return notEnough(meta.id, meta.section, meta.title, "Build your Portfolio on the My Portfolio page to see what it adds up to.");
-  if (!funds.length) return notEnough(meta.id, meta.section, meta.title, "Needs holdings. They load from Yahoo when you open this with launch-app.bat.");
+  if (!funds.length) return notEnough(meta.id, meta.section, meta.title, "Yahoo does not publish holdings for the funds in your Portfolio.");
   const heldWeight = funds.reduce((total, fund) => total + weights[fund], 0);
   const scaled = Object.fromEntries(funds.map((fund) => [fund, weights[fund] / heldWeight]));
   const portfolio = lookThrough(scaled);
@@ -956,7 +956,7 @@ function exposureComparison(funds, sectors, countries, defaultBench) {
 }
 
 function reportOverlapVsCorrelation() {
-  const meta = { id: "co-movement", section: "Sections 3 and 5 · Overlap and risk", title: "Do investments that own the same companies move together?" };
+  const meta = { id: "co-movement", section: "Overlap and risk", title: "Do investments that own the same companies move together?" };
   const funds = includedFunds().filter((fund) => analysis.prices[fund] && analysis.holdings[fund]);
   if (funds.length < 3 || !analysis.overlapPairs) return notEnough(meta.id, meta.section, meta.title, "Needs holdings and prices for at least three investments.");
   const { months, returns } = monthlyReturns(funds);
@@ -979,7 +979,7 @@ function reportOverlapVsCorrelation() {
 }
 
 function reportFees(settings) {
-  const meta = { id: "fees", section: "Section 4 · Fees", title: "What do the fees cost?" };
+  const meta = { id: "fees", section: "Fees", title: "What do the fees cost?" };
   let funds = includedFunds().filter((fund) => analysis.fundSettings[fund]);
   funds = funds.filter((fund) => fund !== "BOND");   // share funds only: a gilt fund is a different kind of investment
   if (!funds.length) return notEnough(meta.id, meta.section, meta.title, "Add funds and their OCFs in the controls.");
@@ -1014,7 +1014,7 @@ function reportFees(settings) {
 }
 
 function reportSkill(settings) {
-  const meta = { id: "skill", section: "Section 4 · Skill vs luck", title: "Did the active funds earn their fees?" };
+  const meta = { id: "skill", section: "Skill vs luck", title: "Did the active funds earn their fees?" };
   const active = includedFunds().filter((fund) => analysis.fundSettings[fund]?.benchmark && analysis.prices[fund] && analysis.prices[analysis.fundSettings[fund].benchmark]);
   if (!active.length) return noActiveFund(meta, "This section measures each active fund against its benchmark index, after fees, and asks whether the gap is steady enough to rule out luck.");
   const rows = [], excessSeries = [];
@@ -1056,7 +1056,7 @@ function reportSkill(settings) {
 }
 
 function reportRisk() {
-  const meta = { id: "risk", section: "Section 5 · Risk", title: "How bumpy is each investment, and do they move together?" };
+  const meta = { id: "risk", section: "Risk", title: "How bumpy is each investment, and do they move together?" };
   const funds = includedFunds().filter((fund) => analysis.prices[fund]);
   if (funds.length < 2) return notEnough(meta.id, meta.section, meta.title, "Add price files for at least two investments.");
   const { months, returns } = monthlyReturns(funds);
@@ -1085,7 +1085,7 @@ function reportRisk() {
 }
 
 function reportMonteCarlo(settings) {
-  const meta = { id: "monte-carlo", section: "Section 7 · Portfolios", title: "What could £10,000 become in 10 years?" };
+  const meta = { id: "monte-carlo", section: "Portfolios", title: "What could £10,000 become in 10 years?" };
   const problems = PORTFOLIO_NAMES.filter((name) => Math.abs(Object.values(analysis.portfolios[name]).reduce((total, weight) => total + weight, 0) - 1) >= 0.0005);
   if (problems.length) return notEnough(meta.id, meta.section, meta.title, `Portfolio weights must add up to 100% (check ${problems.join(", ")} in the controls).`);
   const funds = [...new Set(PORTFOLIO_NAMES.flatMap((name) => Object.entries(analysis.portfolios[name]).filter(([, weight]) => weight > 0).map(([fund]) => fund)))].filter((fund) => analysis.prices[fund]);

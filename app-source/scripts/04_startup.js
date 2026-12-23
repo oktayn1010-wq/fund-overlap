@@ -88,21 +88,28 @@ function tile(label, value, note, target, alert = false) {
     makeElement("span", { className: "tile-value", text: value }),
     makeElement("span", { className: "tile-note", text: note }),
   ]);
-  button.addEventListener("click", () => document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  button.addEventListener("click", () => {
+    if (target === "portfolio") { location.hash = "portfolio"; return; }   // the Portfolio has its own page
+    document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   return button;
 }
 
 function renderTiles() {
   const figures = analysis.kpi;
   const top = analysis.overlapPairs?.[0];
+  const noPortfolio = !Object.keys(portfolioWeights()).length;
+  const portfolioNote = "Build your Portfolio to see this";
   const tiles = [
     top ? tile("Highest overlap", percent(top.overlap, 0), `${top.a} and ${top.b}`, "finding-overlap")
         : tile("Highest overlap", "–", "Needs two holdings files", "finding-overlap"),
     figures.concentration ? tile("Top 10 concentration", percent(figures.concentration.portfolioTop, 0),
         `vs ${percent(figures.concentration.marketTop, 0)} in ${figures.concentration.marketFund} alone`, "finding-exposure", figures.concentration.portfolioTop > figures.concentration.marketTop)
-      : tile("Top 10 concentration", "–", "Needs holdings files", "finding-exposure"),
+      : noPortfolio ? tile("Top 10 concentration", "–", portfolioNote, "portfolio")
+      : tile("Top 10 concentration", "–", "Yahoo has no holdings for your Portfolio's funds", "finding-exposure"),
     figures.mc ? tile("Strongest 10 yr bad case", pounds(figures.mc.best.p5), `${figures.mc.best.fund}; median ${pounds(figures.mc.best.p50)}`, "finding-monte-carlo")
-      : tile("Strongest 10 yr bad case", "–", "Needs prices", "finding-monte-carlo"),
+      : noPortfolio ? tile("Strongest 10 yr bad case", "–", portfolioNote, "portfolio")
+      : tile("Strongest 10 yr bad case", "–", "Needs 13 months of shared prices", "finding-monte-carlo"),
   ];
   const activeFunds = (figures.ratings || []).filter((rating) => rating.kind === "Active fund");
   if (activeFunds.length) {
@@ -115,16 +122,15 @@ function renderTiles() {
   document.getElementById("tiles").replaceChildren(...tiles);
 }
 
-// Each finding gets a plain header row: its number, its report section, and its title.
+// Each finding gets a plain header row: its number and its name.
 function numberSections(findings) {
   findings.filter((finding) => finding.classList.contains("finding")).forEach((section, index) => {
     const label = section.querySelector(".eyebrow");
     if (!label) return;
-    const reportSection = label.textContent.replace(/^Sections?\s*/, "").split(" · ")[0];
+    // One pattern for every section: its number on the page and its name. The source is in its Source line.
     label.replaceChildren(
       makeElement("span", { className: "section-number", text: String(index + 1).padStart(2, "0") }),
-      makeElement("span", { className: "section-name", text: label.textContent.split(" · ")[1] || "" }),
-      makeElement("span", { className: "section-ref", text: /^Sections?\s/.test(label.textContent) ? `Report section ${reportSection}` : "Yahoo Finance" }),
+      makeElement("span", { className: "section-name", text: label.textContent.split(" · ").at(-1) }),
     );
   });
 }
