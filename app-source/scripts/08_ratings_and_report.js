@@ -94,7 +94,7 @@ function allRatings(settings) {
 const RATING_ORDER = {};
 
 function reportRecommendations(settings) {
-  const meta = { id: "recommendations", section: "Active fund ratings", title: "Active fund ratings" };
+  const meta = { id: "recommendations", section: "Active funds against their benchmarks", title: "Active funds vs trackers" };
   const ratings = allRatings(settings).sort((ratingA, ratingB) => (ratingA.order ?? RATING_ORDER[ratingA.rating] ?? 3) - (ratingB.order ?? RATING_ORDER[ratingB.rating] ?? 3));
   analysis.kpi.ratings = ratings;
   const funds = ratings.filter((rating) => rating.kind === "Active fund");
@@ -113,7 +113,7 @@ function reportRecommendations(settings) {
       { key: "downCapture", label: "Down capture", format: (value) => percent(value, 0) },
       { key: "feeHurdle", label: "Fee hurdle", format: (value) => (value === null ? "" : percent(value, 2)) },
       funds.some((fund) => fund.overlap !== null) ? { key: "overlap", label: "Overlap with benchmark", format: (value) => (value === null ? "" : percent(value, 0)) } : null,
-      { key: "years", label: "Years", format: (value) => value.toFixed(1) }, { key: "rating", label: "Verdict" },
+      { key: "years", label: "Years", format: (value) => value.toFixed(1) }, { key: "rating", label: "Result" },
       { key: "gap6", label: "Last 6 months against benchmark", format: (value) => (value === null ? "" : plusMinus(value)) },
       { key: "gap3", label: "Last 3 months against benchmark", format: (value) => (value === null ? "" : plusMinus(value)) },
     ].filter(Boolean), funds)],
@@ -170,7 +170,7 @@ function growthBars(rating) {
       makeElement("span", { className: "growth-track" }, makeElement("i", { style: `width:${(row.value / top) * 100}%;background:${fundColour(row.name)}` })),
       makeElement("strong", { text: pounds(row.value) }),
     ]))),
-    makeElement("p", { className: "growth-note", text: `The verdict uses ${rating.benchmark}${benchmarkNote(rating.name, rating.benchmark)}. VUSA and CNX1 hold only US shares, so the gap against them mostly reflects how US shares did over the period.` }),
+    makeElement("p", { className: "growth-note", text: `The result uses ${rating.benchmark}${benchmarkNote(rating.name, rating.benchmark)}. VUSA and CNX1 hold only US shares, so the gap against them mostly reflects how US shares did over the period.` }),
   ]);
 }
 
@@ -265,7 +265,7 @@ function fundVerdictCards(funds, { forReport = false } = {}) {
     const hurdle = fund.feeHurdle === null ? null : fund.period ? fund.feeHurdle * fund.period / 12 : fund.feeHurdle;
     return makeElement("div", { className: "rc-body" }, [
       makeElement("div", { className: "rc-ours" }, [
-        makeElement("span", { className: "rc-label", text: fund.period ? `The ${lastPeriod(fund.period)} against ${fund.benchmark}` : `Verdict against ${fund.benchmark}, all time` }),
+        makeElement("span", { className: "rc-label", text: fund.period ? `The ${lastPeriod(fund.period)} against ${fund.benchmark}` : `Result against ${fund.benchmark}, all time` }),
         ratingChip(fund.rating, fund.period ? fund.tone : null),
         makeElement("p", { className: "rc-reason", text: fund.reason }),
         growthBars(fund),
@@ -493,7 +493,7 @@ function buildReport() {
   // Ratings
   const fundRatings = ratings.filter((rating) => rating.kind === "Active fund");
   if (fundRatings.length) {
-    section("Active fund ratings", [
+    section("Active funds vs trackers", [
       makeElement("p", { className: "report-lead", text: fundRatingSentence(fundRatings) }),
       makeElement("p", { className: "report-why" }, [makeElement("strong", { text: "Why it matters. " }), WHY_IT_MATTERS["finding-recommendations"]]),
       sectionTerms(SECTION_TERMS["finding-recommendations"]),

@@ -25,6 +25,7 @@ function renderSettings() {
 // Once selected they stay listed for the visit, so unticking one does not make it vanish under your cursor.
 const shownInSettings = new Set();
 function inSettings(fund) {
+  if (analysis.removed?.has(fund)) return false;   // removed with the ×: gone until searched for again or reset
   if (!STARTING_OFF.includes(fund)) return true;
   if (!analysis.excluded.has(fund)) shownInSettings.add(fund);
   return shownInSettings.has(fund);

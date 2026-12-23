@@ -23,7 +23,7 @@ function iconSvg(name) {
 
 const NAV_LABELS = {
   recommendations: "Recommendations", overlap: "Overlap", exposure: "Exposure", "co-movement": "Moving together",
-  fees: "Fees", skill: "Skill vs luck", peers: "Peer group", companies: "Companies", factors: "Factor check", consistency: "Consistency", closet: "Closet trackers", "true-cost": "True cost", risk: "Risk", "monte-carlo": "Portfolios",
+  fees: "Fees", skill: "Skill vs luck", peers: "Peer group", companies: "Companies", factors: "Factor check", consistency: "Consistency", closet: "Closet trackers", "true-cost": "All-in cost", risk: "Risk", "monte-carlo": "Portfolios",
 };
 
 function navButton(label, icon, onClick, target) {

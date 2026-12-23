@@ -1,29 +1,30 @@
 /* Analysis page: every question as a button, with one answer shown at a time. */
 
+// Each group: its name, then [id, label, what it shows, what it covers]. The last item says which kinds of investment are included.
 const ANALYSIS_GROUPS = [
-  ["Verdicts", [
-    ["recommendations", "Active fund ratings", "Did each active fund beat a low cost tracker of its market?"],
+  ["Active funds against their benchmarks", [
+    ["recommendations", "Active funds vs trackers", "Each active fund's return after fees, against a low cost tracker of its market", "Active funds"],
+    ["skill", "Benchmark statistics", "Excess return, t statistic, beta and capture against each fund's benchmark", "Active funds"],
+    ["factors", "Factor check", "How much of the return came from leaning towards value, quality, momentum or size", "Active funds"],
+    ["consistency", "Manager consistency", "Calendar years ahead, worst fall and time to recover", "Active funds"],
+    ["closet", "Closet tracker check", "How closely each active fund has moved with its index", "Active funds"],
+    ["peers", "Peer group", "Each fund against funds of the same kind", "Funds"],
   ]],
   ["Risk and return", [
-    ["monte-carlo", "Monte Carlo simulation", "10 year outcomes for your whole Portfolio and each investment"],
-    ["risk", "Volatility and correlation", "Annualised volatility and correlation of monthly returns"],
+    ["monte-carlo", "Monte Carlo simulation", "A range of 10 year outcomes for your Portfolio and each investment", "All investments"],
+    ["risk", "Volatility and correlation", "How much each investment moves, and how closely they move together", "All investments"],
   ]],
-  ["Active funds", [
-    ["fees", "Fees", "What each fund's yearly fee costs you over time"],
-    ["skill", "Benchmark performance", "Excess return and t statistic against the benchmark"],
-    ["factors", "Factor check", "How much of the return is a lean towards value, quality, momentum or size"],
-    ["consistency", "Manager consistency", "Calendar years ahead, worst fall and time to recover"],
-    ["closet", "Closet tracker check", "Whether an active fee buys a fund that moves like its index"],
-    ["peers", "Peer group", "Each fund against funds of the same kind"],
-    ["true-cost", "True cost to own", "Fees, platform, dealing and spread costs for your Portfolio"],
-  ]],
-  ["Companies", [
-    ["companies", "Companies vs home market", "Each company against the broad market it is listed on"],
+  ["Costs", [
+    ["fees", "Fees", "What each fund's yearly charge adds up to over time", "Funds only"],
+    ["true-cost", "All-in yearly cost", "Fees plus platform, dealing and spread costs on your Portfolio", "Your Portfolio"],
   ]],
   ["Diversification", [
-    ["overlap", "Overlap", "Shared holdings between each pair of investments"],
-    ["exposure", "Sector and country exposure", "Your Portfolio's combined exposure, at its weights"],
-    ["co-movement", "Overlap vs correlation", "Whether investments that share holdings move together"],
+    ["overlap", "Overlap", "Holdings shared by each pair of investments", "All investments"],
+    ["exposure", "Sector and country exposure", "Your Portfolio's combined sectors and countries, at its amounts", "Your Portfolio"],
+    ["co-movement", "Overlap vs correlation", "Whether investments that share holdings also move together", "All investments"],
+  ]],
+  ["Company shares", [
+    ["companies", "Companies vs home market", "Each company against the broad market it is listed on", "Companies only"],
   ]],
 ];
 const ANALYSIS_ORDER = ANALYSIS_GROUPS.flatMap(([, items]) => items.map(([id]) => id));
@@ -37,7 +38,7 @@ function availableQuestions() {
 
 function questionInfo(id) {
   for (const [, items] of ANALYSIS_GROUPS) for (const item of items) if (item[0] === id) return item;
-  return [id, id, ""];
+  return [id, id, "", ""];
 }
 
 function stepButton(id, direction) {
@@ -68,24 +69,33 @@ function showQuestion(id) {
     position < available.length - 1 ? stepButton(available[position + 1], "next") : makeElement("span"));
 }
 
-// The question buttons, grouped, always on screen.
+// The question buttons: one row per group, every button the same size, each saying what it shows and which investments it covers.
 buildSideNav = function () {
   const rail = document.getElementById("question-rail");
   const available = availableQuestions();
-  rail.replaceChildren(...ANALYSIS_GROUPS.map(([group, items]) => {
+  const groups = ANALYSIS_GROUPS.map(([group, items]) => {
     const shown = items.filter(([id]) => available.includes(id));
     if (!shown.length) return null;
     return makeElement("div", { className: "rail-group", role: "group", "aria-label": group }, [
       makeElement("span", { className: "rail-heading", text: group }),
-      makeElement("div", { className: "rail-chips" }, shown.map(([id, label, note]) => {
-        const chip = makeElement("button", { type: "button", className: "question-chip", "data-question": id, "aria-pressed": "false", title: note });
-        chip.innerHTML = iconSvg(id);
-        chip.append(makeElement("span", { text: label }));
+      makeElement("div", { className: "rail-chips" }, shown.map(([id, label, note, covers]) => {
+        const chip = makeElement("button", { type: "button", className: "question-chip", "data-question": id, "aria-pressed": "false" }, [
+          makeElement("span", { className: "chip-label", text: label }),
+          makeElement("span", { className: "chip-note", text: note }),
+          makeElement("span", { className: "chip-covers", text: covers }),
+        ]);
         chip.addEventListener("click", () => showQuestion(id));
         return chip;
       })),
     ]);
-  }).filter(Boolean));
+  }).filter(Boolean);
+  // The Portfolio's own analysis lives on its page; say so here so nobody looks for it in this list.
+  const portfolioNote = makeElement("div", { className: "rail-portfolio" }, [
+    makeElement("p", {}, [makeElement("strong", { text: "Looking at your own Portfolio? " }),
+      "My Portfolio has five more sections this page does not: how your mix behaved in the past, an X-ray of the companies underneath, a what-if swap, a projection with monthly top-ups, and your yearly costs in pounds."]),
+    makeElement("a", { className: "btn", href: "#portfolio", text: "Open My Portfolio" }),
+  ]);
+  rail.replaceChildren(...groups, portfolioNote);
   showQuestion(currentQuestion);
 };
 

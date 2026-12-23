@@ -500,7 +500,9 @@ function evenLabelPicks(count, maxLabels, xOf, labelOf, minGap = 16) {
 }
 
 // width: for a chart sharing a row with another, so it is drawn at its real size rather than shrunk.
-function lineChart({ series, xLabels, yFormat, zeroLine = false, band = null, height = 280, yMin = null, yMax = null, width: drawWidth = null }) {
+// Every line chart has the same hover: a vertical line, a dot on each line, and the values at that point.
+// tipLabel(i) names the point (default: its x label); tipFormat writes the values (default: yFormat). Name each series to label it.
+function lineChart({ series, xLabels, yFormat, zeroLine = false, band = null, height = 280, yMin = null, yMax = null, width: drawWidth = null, tipLabel = null, tipFormat = null }) {
   // Up to three lines get their latest value written at their end, so the current position reads straight off the chart.
   const endValues = series.filter((line) => !line.dashed).length <= 3;
   const width = drawWidth || chartWidth(), left = 84, right = endValues ? 72 : 16, top = 16, bottom = 40;
@@ -565,7 +567,43 @@ function lineChart({ series, xLabels, yFormat, zeroLine = false, band = null, he
       add("text", { x: x(end.at) + 8, y: labelY, "text-anchor": "start", class: "end-value", fill: end.colour }, String(yFormat(end.value)).replace(/^-/, "−"));
     }
   }
+  addChartHover(svg, add, { series, band, count, x, y, top, bottom, height, width, left, right,
+    label: tipLabel || ((i) => xLabels?.[i] ?? `Point ${i + 1}`), format: tipFormat || yFormat });
   return svg;
+}
+
+function addChartHover(svg, add, { series, band, count, x, y, top, bottom, height, width, left, right, label, format }) {
+  const lines = series.map((line, index) => ({ ...line, colour: line.colour || SERIES_COLOURS[index % SERIES_COLOURS.length], name: line.name || `Line ${index + 1}` }));
+  if (band) lines.push({ values: band.high, offset: 0, colour: "var(--muted)", name: band.highName || "Good case" }, { values: band.low, offset: 0, colour: "var(--muted)", name: band.lowName || "Bad case" });
+  const cursor = add("line", { x1: 0, x2: 0, y1: top, y2: height - bottom, class: "cursor", visibility: "hidden" });
+  const dots = lines.map((line) => add("circle", { r: 4, fill: line.colour, class: "cursor-dot", visibility: "hidden" }));
+  const readout = makeElement("div", { className: "chart-tip", hidden: true });
+  const valueAt = (line, i) => line.values[i - (line.offset || 0)];
+  svg.addEventListener("pointermove", (event) => {
+    if (!readout.isConnected && svg.parentElement) {   // placed beside the chart the first time it is needed
+      if (getComputedStyle(svg.parentElement).position === "static") svg.parentElement.style.position = "relative";
+      svg.after(readout);
+    }
+    const rect = svg.getBoundingClientRect();
+    const pointerX = ((event.clientX - rect.left) / rect.width) * width;
+    if (pointerX < left || pointerX > width - right) return;
+    const i = Math.max(0, Math.min(count - 1, Math.round(((pointerX - left) / (width - left - right)) * (count - 1))));
+    cursor.setAttribute("x1", x(i)); cursor.setAttribute("x2", x(i)); cursor.setAttribute("visibility", "visible");
+    lines.forEach((line, n) => {
+      const value = valueAt(line, i);
+      dots[n].setAttribute("visibility", Number.isFinite(value) ? "visible" : "hidden");
+      if (Number.isFinite(value)) { dots[n].setAttribute("cx", x(i)); dots[n].setAttribute("cy", y(value)); }
+    });
+    readout.hidden = false;
+    readout.replaceChildren(makeElement("strong", { text: label(i) }), ...lines.map((line) => [line, valueAt(line, i)]).filter(([, value]) => Number.isFinite(value))
+      .sort((entryA, entryB) => entryB[1] - entryA[1])
+      .map(([line, value]) => makeElement("span", {}, [makeElement("i", { style: `background:${line.colour}` }), `${line.name} `, makeElement("b", { text: String(format(value)).replace(/^-/, "−") })])));
+    const share = x(i) / width;   // flip to the left once past the middle
+    readout.style.top = "8px";
+    readout.style.left = share > 0.55 ? "auto" : `calc(${share * 100}% + 16px)`;
+    readout.style.right = share > 0.55 ? `calc(${(1 - share) * 100}% + 16px)` : "auto";
+  });
+  svg.addEventListener("pointerleave", () => { readout.hidden = true; cursor.setAttribute("visibility", "hidden"); dots.forEach((dot) => dot.setAttribute("visibility", "hidden")); });
 }
 
 function legend(items) {
@@ -734,7 +772,11 @@ function finding({ id, section, title, headline, figure, details, madeBy, intro,
   if (madeBy) children.push(makeElement("p", { className: "made-by", text: `Python equivalent: ${madeBy}` }));
   return makeElement("section", { className: "finding", id: `finding-${id}`, "data-title": title }, children);
 }
-const notEnough = (id, section, title, message) => finding({ id, section, title, figure: makeElement("p", { className: "empty", text: message }) });
+// While data is on its way, grey shapes stand where the chart will be, with the message under them.
+const notEnough = (id, section, title, message) => finding({ id, section, title, figure: /^Loading\b/.test(message)
+  ? makeElement("div", { className: "loading-shape", "aria-busy": "true" }, [makeElement("div", { className: "shape-lines", "aria-hidden": "true" }, [makeElement("i"), makeElement("i"), makeElement("i")]),
+    makeElement("div", { className: "shape-chart", "aria-hidden": "true" }), makeElement("p", { className: "empty", text: message })])
+  : makeElement("p", { className: "empty", text: message }) });
 
 // The site starts with trackers only, so the active fund checks wait for an active fund. Offer the two ways to add one.
 function addActiveFund(fund) {
@@ -962,8 +1004,9 @@ function reportFees(settings) {
         `${unknownFees.join(", ")}. Yahoo does not publish ${unknownFees.length > 1 ? "these funds' fees" : "this fund's fee"}, so ${unknownFees.length > 1 ? "they are" : "it is"} left out here rather than guessed. The fee is on the fund's factsheet.`]) : null,
       makeElement("h3", { text: `Value of ${pounds(settings.start)} over ${settings.years} years` }),
       legend(chartFunds.map((chartFund, i) => ({ name: i === 0 ? `${chartFund} (cheapest tracker)` : chartFund, colour: fundColour(chartFund) }))),
-      lineChart({ series: chartFunds.map((chartFund, i) => ({ values: projections[chartFund], colour: fundColour(chartFund), width: 2, dashed: i === 0 })),
-        xLabels: projections[cheapest].map((_, year) => `Yr ${year}`), yFormat: (value) => "£" + Math.round(value / 1000) + "k" })],
+      lineChart({ series: chartFunds.map((chartFund, i) => ({ name: chartFund, values: projections[chartFund], colour: fundColour(chartFund), width: 2, dashed: i === 0 })),
+        xLabels: projections[cheapest].map((_, year) => `Yr ${year}`), yFormat: (value) => "£" + Math.round(value / 1000) + "k",
+        tipLabel: (year) => `After ${year} ${year === 1 ? "year" : "years"}`, tipFormat: pounds })],
     details: [dataTable([{ key: "fund", label: "Fund" }, { key: "ocf", label: "OCF", format: (value) => percent(value, 2) },
       { key: "final", label: `After ${settings.years} years`, format: pounds }, { key: "cost", label: `Less than ${cheapest}`, format: pounds }], rows)],
     madeBy: "src/fees.py",
@@ -994,8 +1037,8 @@ function reportSkill(settings) {
       skilled.length ? "" : " No fund has a lead steady enough to rule out luck yet."],
     figure: [makeElement("h3", { text: `Rolling ${settings.window} month return above the benchmark, per year` }),
       legend(excessSeries.map((excessSeries) => ({ name: excessSeries.name, colour: fundColour(excessSeries.name) }))),
-      lineChart({ series: excessSeries.map((excessSeries) => ({ values: excessSeries.values, colour: fundColour(excessSeries.name), offset: longest.months.length - excessSeries.months.length })),
-        xLabels: longest.months.map(monthLabel), yFormat: (value) => percent(value, 0), zeroLine: true })],
+      lineChart({ series: excessSeries.map((excessSeries) => ({ name: excessSeries.name, values: excessSeries.values, colour: fundColour(excessSeries.name), offset: longest.months.length - excessSeries.months.length })),
+        xLabels: longest.months.map(monthLabel), yFormat: (value) => percent(value, 0), zeroLine: true, tipFormat: (value) => percent(value, 1) })],
     details: [
       noteBox("How to read the t statistic", [
         "It asks one question: is the fund's lead over its benchmark steady enough to rule out luck?",
@@ -1062,8 +1105,9 @@ function reportMonteCarlo(settings) {
   analysis.kpi.mc = { cautious, growth };
   const panels = PORTFOLIO_NAMES.map((name, portfolioIndex) => makeElement("div", {}, [
     makeElement("h4", { text: name }),
-    lineChart({ series: [{ values: bands[portfolioIndex][1], colour: "var(--ink)", width: 2 }, { values: Array(horizon + 1).fill(settings.start), colour: "var(--muted)", width: 1, dashed: true }],
-      band: { low: bands[portfolioIndex][0], high: bands[portfolioIndex][2] }, height: 300, yMin: 0, yMax: sharedTop,
+    lineChart({ series: [{ name: "Median", values: bands[portfolioIndex][1], colour: "var(--ink)", width: 2 }, { name: "Amount invested", values: Array(horizon + 1).fill(settings.start), colour: "var(--muted)", width: 1, dashed: true }],
+      band: { low: bands[portfolioIndex][0], high: bands[portfolioIndex][2], lowName: "5th percentile", highName: "95th percentile" }, height: 300, yMin: 0, yMax: sharedTop,
+      tipLabel: (month) => (month % 12 ? `Year ${Math.floor(month / 12)}, month ${month % 12}` : `After ${month / 12} ${month === 12 ? "year" : "years"}`), tipFormat: pounds,
       xLabels: Array.from({ length: horizon + 1 }, (_, i) => (i % 24 === 0 ? `Yr ${i / 12}` : undefined)), yFormat: (value) => "£" + Math.round(value / 1000) + "k" }),
   ]));
   return finding({

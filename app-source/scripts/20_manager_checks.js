@@ -2,7 +2,7 @@
    1. Factor check: is the extra return skill, or a lean towards cheap factors (value, quality, momentum, size)?
    2. Closet tracker check: does an active fund charge an active fee while moving like its index?
    3. Manager consistency: calendar years ahead, the worst fall and how long it took to recover.
-   4. True cost to own: the fund's fee plus platform, dealing and spread costs, for your Portfolio. */
+   4. All-in yearly cost: the fund's fee plus platform, dealing and spread costs, for your Portfolio. */
 
 // Factor trackers: iShares Edge MSCI World factor ETFs, against the MSCI World itself (SWDA).
 // Keep in step with PEER_SYMBOLS in build_explorer.py, which saves their prices with the page.
@@ -83,6 +83,7 @@ function reportFactors() {
     rows.push({ fund, alpha: alpha * 12, alphaT: alpha / fit.errors[0], beta, rSquared: fit.rSquared, years: months.length / 12,
       ...Object.fromEntries(FACTORS.map((factor, i) => [factor.key, tilts[i]])), tiltT: Object.fromEntries(FACTORS.map((factor, i) => [factor.key, tilts[i] / fit.errors[i + 2]])) });
   }
+  analysis.kpi.factors = rows;
   if (!rows.length) return notEnough(meta.id, meta.section, meta.title, "Needs at least 3 years of prices that each active fund shares with the factor trackers.");
   const strongest = (row) => FACTORS.filter((factor) => Math.abs(row.tiltT[factor.key]) >= 2).map((factor) => `${row[factor.key] > 0 ? "towards" : "away from"} ${factor.name.toLowerCase()}`);
   const sentence = (row) => {
@@ -129,6 +130,7 @@ function reportClosetTrackers() {
     rows.push({ fund, benchmark, trackingError, rSquared, fee, extraFee: Number.isFinite(trackerFee) && fee ? fee - trackerFee : NaN,
       verdict: trackingError < CLOSET_TRACKING_ERROR ? "Moves like its index" : trackingError < 0.08 ? "Moderately active" : "Clearly active" });
   }
+  analysis.kpi.closet = rows;
   if (!rows.length) return notEnough(meta.id, meta.section, meta.title, "Needs at least 3 years of prices for an active fund and its benchmark.");
   const closet = rows.filter((row) => row.trackingError < CLOSET_TRACKING_ERROR);
   return finding({
@@ -140,7 +142,7 @@ function reportClosetTrackers() {
       makeElement("h3", { text: "How far each active fund strays from its index" }),
       dataTable([{ key: "fund", label: "Fund" }, { key: "benchmark", label: "Benchmark" }, { key: "trackingError", label: "Tracking error", format: (value) => percent(value, 1) },
         { key: "rSquared", label: "R² with index", format: fixed }, { key: "fee", label: "Ongoing charge", format: (value) => percent(value, 2) },
-        { key: "extraFee", label: "Fee above a tracker", format: (value) => percent(value, 2) }, { key: "verdict", label: "Verdict" }], rows),
+        { key: "extraFee", label: "Fee above a tracker", format: (value) => percent(value, 2) }, { key: "verdict", label: "Result" }], rows),
       noteBox("How to read this", [
         "Tracking error is how much a fund's monthly lead or lag on its index varies, as a yearly figure. A tracker's is close to 0%.",
         `Under ${percent(CLOSET_TRACKING_ERROR, 0)} a year, the line Cremers and Petajisto (2009) used, a fund moves so closely with its index that its returns differ little from a tracker's.`,
@@ -209,7 +211,7 @@ function reportConsistency() {
   });
 }
 
-/* True cost to own: what holding each investment costs a year on top of, or including, its ongoing charge. */
+/* All-in yearly cost: what holding each investment costs a year on top of, or including, its ongoing charge. */
 const COST_ASSUMPTIONS = { platformFee: 0.0025, platformCap: 0, dealing: 5, tradesPerYear: 2, spread: 0.001 };   // example values: change them to your platform's
 function costAssumptions() {
   try { return { ...COST_ASSUMPTIONS, ...JSON.parse(localStorage.getItem("fund-overlap-costs") || "{}") }; } catch { return { ...COST_ASSUMPTIONS }; }
@@ -219,7 +221,7 @@ function saveCostAssumptions(values) { try { localStorage.setItem("fund-overlap-
 function tradesOnExchange(key) { return isCompany(key) || !/^0P/i.test(analysis.watch?.get(key)?.symbol || liveStatus?.tickers?.[key] || key); }
 
 function reportTrueCost(settings) {
-  const meta = { id: "true-cost", section: "True cost to own", title: "What does each investment really cost to hold?" };
+  const meta = { id: "true-cost", section: "All-in yearly cost", title: "What does each investment really cost to hold?" };
   const weights = portfolioWeights();
   const members = Object.keys(weights);
   if (!members.length) return notEnough(meta.id, meta.section, meta.title, "Build your Portfolio on the My Portfolio page to see what holding it costs.");
@@ -236,6 +238,7 @@ function reportTrueCost(settings) {
     return { key, held, fee: held * fee, platform, dealing, spread, total, rate: held ? total / held : NaN, feeKnown: isCompany(key) || Boolean(analysis.fundSettings[key]?.ocf) };
   }).sort((rowA, rowB) => rowB.rate - rowA.rate);
   const total = rows.reduce((sum, row) => sum + row.total, 0);
+  analysis.kpi.trueCost = { amount, total };
   const tenYears = amount * ((1 + 0.055) ** 10 - (1 + 0.055 - total / amount) ** 10);
   const field = (label, key, step, unit, scale = 1) => {
     const input = makeElement("input", { type: "number", step, min: "0", value: String(+(costs[key] * scale).toFixed(4)) });
@@ -253,7 +256,7 @@ function reportTrueCost(settings) {
       dataTable([{ key: "key", label: "Investment" }, { key: "held", label: "Amount held", format: pounds }, { key: "fee", label: "Ongoing charge", format: pounds },
         { key: "platform", label: "Platform", format: pounds }, { key: "dealing", label: "Dealing", format: pounds }, { key: "spread", label: "Spread", format: pounds },
         { key: "total", label: "Total a year", format: pounds }, { key: "rate", label: "As a share", format: (value) => percent(value, 2) }], rows),
-      rows.some((row) => !row.feeKnown) ? makeElement("p", { className: "muted", text: `No ongoing charge published for ${rows.filter((row) => !row.feeKnown).map((row) => row.key).join(", ")}, so it counts as nothing here; the true cost is higher.` }) : null,
+      rows.some((row) => !row.feeKnown) ? makeElement("p", { className: "muted", text: `No ongoing charge published for ${rows.filter((row) => !row.feeKnown).map((row) => row.key).join(", ")}, so it counts as nothing here; the all-in cost is higher.` }) : null,
       noteBox("How to read this", [
         "The ongoing charge comes out of the fund's own value. The other costs are charged by the platform you hold it on, and differ between platforms.",
         "Unit trusts and OEICs are usually bought without a dealing charge or spread. ETFs, investment trusts and shares trade on the stock exchange, so each trade costs a dealing charge and the gap between the buying and selling price.",

@@ -32,6 +32,7 @@ function reportCompanies(settings) {
   }
   if (!rows.length) return notEnough(meta.id, meta.section, meta.title, "Needs at least 13 months of prices for a company and its home market.");
   rows.sort((rowA, rowB) => rowB.compoundedGap - rowA.compoundedGap);
+  analysis.kpi.companies = rows;
   const ahead = rows.filter((row) => row.compoundedGap > 0);
   const best = rows[0];
   const names = (list) => list.map((row) => row.key).join(" and ");

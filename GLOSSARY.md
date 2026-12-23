@@ -34,6 +34,18 @@ _Avoid_: Managed fund
 The **Investments** you own, each with an amount in pounds. Kept apart from the **Investments** you are only comparing.
 _Avoid_: Basket, mix, list, watchlist
 
+**Analysis list**:
+The **Investments** being compared in every chart, shown as chips under the search bar. Separate from the **Portfolio**.
+_Avoid_: Watchlist, basket, selection
+
+**Remove**:
+Take an **Investment** off the **Analysis list** and out of Settings, remembered on the next visit. It comes back only by searching for it again, by Undo, or by Reset for the starting **Trackers**. Does not touch the **Portfolio**.
+_Avoid_: Delete, hide
+
+**Switch off**:
+Leave an **Investment** out of the charts while keeping it listed in Settings, ready to tick back.
+_Avoid_: Remove, exclude, disable
+
 **Template**:
 A ready-made **Portfolio** to start from, such as one global **Tracker** or 60/40 shares and gilts, set out at the amount invested.
 _Avoid_: Model portfolio, preset

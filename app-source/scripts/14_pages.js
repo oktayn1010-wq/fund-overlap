@@ -459,7 +459,7 @@ const LIMITS = [
   ["Peer group", "Investment trusts are compared with the nine trusts in the AIC Global sector on 4 December 2026. Trusts that closed or merged earlier are missing, so that group looks slightly better than it was. Trackers are compared with the main UK listed trackers of the same index."],
   ["Currency", "Most of these investments own dollar assets but are priced in pounds, so part of their correlation is the pound's own moves. The Volatility and correlation section measures how much."],
   ["News", "Everything is worked out from numbers. News and events only show once they move prices or figures."],
-  ["Your situation", "Fund verdicts do not account for your goals, timeline, tax or attitude to risk. They are not financial advice or a recommendation to buy, hold or sell anything."],
+  ["Your situation", "The results do not account for your goals, timeline, tax or attitude to risk. They are not financial advice or a recommendation to buy, hold or sell anything."],
 ];
 
 function holdingsSource(key) {

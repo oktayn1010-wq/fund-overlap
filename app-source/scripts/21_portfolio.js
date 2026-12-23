@@ -172,9 +172,12 @@ function renderPortfolioPage() {
     const button = makeElement("button", { type: "button", className: "template-button", "aria-pressed": String(portfolioTemplate === template.id) },
       [preview, makeElement("strong", { text: template.name }), makeElement("span", { className: "template-note", text: template.note }), legend]);
     button.addEventListener("click", () => {
+      const before = { holdings: { ...analysis.portfolio }, template: portfolioTemplate };
       analysis.portfolio = templateHoldings(template.id, readSettings().start || 10000);
       portfolioTemplate = template.id; portfolioChanged();
-      pageStatus("ready", `${template.name}: ${pounds(readSettings().start || 10000)} set out as the template. Type your own amounts to change it.`, 5000);
+      undoStatus(`${template.name}: ${pounds(readSettings().start || 10000)} set out as the template.`, () => {
+        analysis.portfolio = before.holdings; portfolioTemplate = before.template; portfolioChanged();
+      });
     });
     return button;
   }));
@@ -184,7 +187,11 @@ function renderPortfolioPage() {
       "aria-label": `Amount in ${labelOf(key)}, in pounds`, "data-holding-amount": key });
     input.addEventListener("change", () => { const value = Number(input.value.replace(/[£,\s]/g, "")); if (Number.isFinite(value) && value >= 0) setHolding(key, value); else input.value = Math.round(holdings[key]).toLocaleString("en-GB"); });
     const remove = makeElement("button", { type: "button", className: "added-remove", text: "×", "aria-label": `Remove ${key} from your Portfolio`, title: `Remove ${key}` });
-    remove.addEventListener("click", () => setHolding(key, 0));
+    remove.addEventListener("click", () => {
+      const before = { holdings: { ...analysis.portfolio }, template: portfolioTemplate };
+      setHolding(key, 0);
+      undoStatus(`${labelOf(key)} removed from your Portfolio.`, () => { analysis.portfolio = before.holdings; portfolioTemplate = before.template; portfolioChanged(); });
+    });
     return makeElement("tr", {}, [
       makeElement("td", {}, [makeElement("span", { className: "swatch", style: `background:${fundColour(key)}` }), makeElement("span", { className: "holding-name", text: labelOf(key) }),
         labelOf(key) !== key ? makeElement("span", { className: "muted holding-key", text: ` ${key}` }) : null].filter(Boolean)),
@@ -345,7 +352,7 @@ async function applySharedPortfolio() {
   }
 }
 const restoreChoicesBeforePortfolio = restoreChoices;
-restoreChoices = async function () { await restoreChoicesBeforePortfolio(); await applySharedPortfolio(); renderMixer(); };
+restoreChoices = async function (snapshot = null) { await restoreChoicesBeforePortfolio(snapshot); if (!snapshot) await applySharedPortfolio(); renderMixer(); };   // a snapshot is an Undo, not a page load
 
 /* The page's analysis */
 // The biggest fall from a high point, from monthly returns.
@@ -383,6 +390,7 @@ function portfolioReplay() {
   const grow = (returns) => returns.reduce((path, monthReturn) => { path.push(path.at(-1) * (1 + monthReturn)); return path; }, [total]);
   const myPath = grow(myReturns), worldPath = worldReturns ? grow(worldReturns) : null;
   const myYearly = annualisedReturn(myReturns), worldYearly = worldReturns ? annualisedReturn(worldReturns) : NaN;
+  analysis.kpi.replay = { years: months.length / 12, yearly: myYearly, worst: -worstFall(myReturns) };
   return finding({
     ...meta,
     intro: "A backtest: your current mix applied to real past prices, as if you had held it all along. It shows the ups and downs this mix has been through, which a single average hides. It says nothing about what happens next.",
@@ -394,7 +402,8 @@ function portfolioReplay() {
     figure: [
       makeElement("h3", { text: `Value of ${pounds(total)} in your mix${worldPath ? " and in VWRP alone" : ""}` }),
       legend([{ name: "Your Portfolio", colour: "var(--accent)" }, ...(worldPath ? [{ name: "VWRP alone", colour: "var(--muted)" }] : [])]),
-      lineChart({ series: [{ values: myPath, colour: "var(--accent)", width: 2 }, ...(worldPath ? [{ values: worldPath, colour: "var(--muted)", width: 1.5, dashed: true }] : [])],
+      lineChart({ series: [{ name: "Your Portfolio", values: myPath, colour: "var(--accent)", width: 2 }, ...(worldPath ? [{ name: "VWRP alone", values: worldPath, colour: "var(--muted)", width: 1.5, dashed: true }] : [])],
+        tipLabel: (i) => (i ? monthLabel(months[i - 1]) : "Start"), tipFormat: pounds,
         xLabels: ["Start", ...months].map((month, i) => (i && /-01$/.test(month) && Number(month.slice(0, 4)) % 2 === 0 ? month.slice(0, 4) : undefined)),
         yFormat: (value) => compactPounds(value) }),
       noteBox("How to read this", [
@@ -455,7 +464,7 @@ function portfolioCosts() {
     figure: [
       dataTable([{ key: "key", label: "Investment" }, { key: "amount", label: "Amount", format: pounds }, { key: "fee", label: "Ongoing charge", format: (value) => (Number.isFinite(value) && value ? percent(value, 2) : "–") },
         { key: "cost", label: "Cost a year", format: (value) => (Number.isFinite(value) ? pounds(value) : "–") }], rows),
-      makeElement("p", { className: "muted" }, ["Platform, dealing and spread costs come on top: see ", makeElement("a", { href: "#finding-true-cost", text: "True cost to own" }), " in the Analysis."]),
+      makeElement("p", { className: "muted" }, ["Platform, dealing and spread costs come on top: see ", makeElement("a", { href: "#finding-true-cost", text: "All-in yearly cost" }), " in the Analysis."]),
     ],
   });
 }

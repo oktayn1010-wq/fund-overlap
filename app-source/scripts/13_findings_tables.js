@@ -23,7 +23,7 @@ const COLUMN_NAMES = {
 };
 // Section titles: the standard name for each analysis.
 const FINDING_TITLES = {
-  "finding-recommendations": "Active fund ratings", "finding-monte-carlo": "Monte Carlo simulation: 10 year outcomes",
+  "finding-recommendations": "Active funds vs trackers", "finding-monte-carlo": "Monte Carlo simulation: 10 year outcomes",
   "finding-risk": "Volatility and correlation", "finding-skill": "Benchmark performance", "finding-peers": "Peer group", "finding-fees": "Fees", "finding-overlap": "Overlap",
   "finding-exposure": "Sector and country exposure", "finding-co-movement": "Overlap vs correlation",
 };

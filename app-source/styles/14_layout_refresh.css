@@ -288,3 +288,116 @@ html body .app .watchlist .reset-funds { display: inline-flex; align-items: cent
 html body .app .watchlist .reset-funds .reset-icon { width: 13px; height: 13px; }
 html body #watchlist .added-chip { border-radius: 24px !important; }
 html body .app .watchlist .reset-funds { border-radius: 24px !important; }
+
+/* Analysis index: one row per group (name on the left, even cards on the right), so short and long groups line up */
+html body #question-rail { display: grid !important; grid-template-columns: 1fr !important; gap: 0 !important; margin: 0 0 32px !important; padding: 0 !important; border-bottom: 0 !important; }
+html body #question-rail .rail-group { display: grid !important; grid-template-columns: 200px minmax(0, 1fr); gap: 16px 24px !important; align-items: start; padding: 20px 0 !important; border-top: 1px solid var(--line) !important; }
+html body #question-rail .rail-heading { margin: 0 !important; padding-top: 12px; font-size: 14px !important; line-height: 20px !important; font-weight: 600 !important; color: var(--ink) !important; }
+html body #question-rail .rail-chips { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 12px !important; }
+html body #question-rail .question-chip { display: grid !important; grid-template-rows: auto 1fr auto; align-content: start; gap: 4px !important; min-height: 120px; height: 100%; padding: 12px 16px !important;
+  border: 1px solid var(--line) !important; border-radius: 12px !important; background: rgba(10, 23, 72, 0.55) !important; text-align: left; white-space: normal; }
+html body #question-rail .question-chip .chip-label { font-size: 15px; line-height: 20px; font-weight: 600; color: var(--ink); }
+html body #question-rail .question-chip .chip-note { font-size: 13px; line-height: 18px; font-weight: 400; color: var(--muted); }
+html body #question-rail .question-chip .chip-covers { justify-self: start; margin-top: 8px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--fog); }
+html body #question-rail .question-chip:hover { border-color: rgba(110, 168, 255, 0.45) !important; background: rgba(47, 123, 245, 0.10) !important; }
+html body #question-rail .question-chip[aria-pressed="true"] { border-color: #6EA8FF !important; background: rgba(47, 123, 245, 0.22) !important; box-shadow: inset 3px 0 0 #6EA8FF; }
+html body #question-rail .question-chip[aria-pressed="true"] .chip-covers { border-color: rgba(110, 168, 255, 0.45); color: var(--ink); }
+html body #question-rail .rail-portfolio { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px 0 0; border-top: 1px solid var(--line); }
+html body #question-rail .rail-portfolio p { margin: 0; max-width: 78ch; color: var(--muted); font-size: 14px; line-height: 20px; }
+html body #question-rail .rail-portfolio strong { color: var(--ink); }
+@media (max-width: 760px) {
+  html body #question-rail .rail-group { grid-template-columns: 1fr; gap: 12px !important; }
+  html body #question-rail .rail-heading { padding-top: 0; }
+  html body #question-rail .rail-chips { grid-template-columns: 1fr; gap: 8px !important; }
+  html body #question-rail .question-chip { min-height: 0; }
+}
+
+/* Learn: chapters in four parts, one column each on wide screens */
+html body #lesson-list.lesson-list { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 20px !important; align-items: start; }
+html body .lesson-part { display: grid; gap: 8px; align-content: start; padding-top: 12px; border-top: 1px solid var(--line); }
+html body .lesson-part-name { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--fog); }
+html body .lesson-part .lesson-item { min-height: 52px; }
+@media (max-width: 1000px) { html body #lesson-list.lesson-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { html body #lesson-list.lesson-list { grid-template-columns: 1fr; } html body .lesson-part .lesson-item { flex: initial; } html body .lesson-part .lesson-item span:last-child { white-space: normal; } }
+
+/* Learn: Try it says what to do, offers set values, and draws a stacked bar or chart with a legend */
+html body .try-it .try-how { margin: -8px 0 0; font-size: 15px; line-height: 22px; color: var(--fog); }
+html body .try-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+html body .try-preset { height: 32px; padding: 0 12px; border: 1px solid var(--line) !important; border-radius: 16px !important; background: transparent !important;
+  color: var(--fog) !important; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: background 120ms ease, border-color 120ms ease, color 120ms ease; }
+html body .try-preset:hover { border-color: rgba(110, 168, 255, 0.45) !important; color: var(--paper) !important; }
+html body .try-preset[aria-pressed="true"] { border-color: #6EA8FF !important; background: rgba(47, 123, 245, 0.22) !important; color: #fff !important; }
+html body .try-preset:focus-visible { outline: 2px solid #6EA8FF; outline-offset: 2px; }
+html body .try-segments { display: flex; gap: 2px; height: 16px; border-radius: 4px; overflow: hidden; }
+html body .try-segments i { flex-basis: 0; min-width: 0; transition: flex-grow 160ms ease; }
+html body :is(.try-segments i, .try-legend .swatch).a { background: #6EA8FF; }
+html body :is(.try-segments i, .try-legend .swatch).b { background: #3DBE8B; }
+html body :is(.try-segments i, .try-legend .swatch).c { background: #E0A84E; }
+html body :is(.try-segments i, .try-legend .swatch).loss { background: #F87171; }
+html body :is(.try-segments i, .try-legend .swatch).rest { background: rgba(163, 180, 222, 0.28); }
+html body .try-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; list-style: none; }
+html body .try-legend li { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; color: var(--fog); }
+html body .try-legend .swatch { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+html body .try-chart + .try-legend .swatch { height: 3px; width: 14px; border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { html body .try-segments i, html body .try-preset { transition: none; } }
+html body #lesson .try-legend { column-gap: 16px !important; row-gap: 8px !important; }
+
+/* Try it, simpler: set values as text links, and a plain breakdown (name, bar, figure) instead of a coloured bar with a legend */
+html body #lesson .try-presets { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px !important; row-gap: 4px !important; margin-top: -4px; }
+html body #lesson .try-presets-label { font-size: 14px; color: var(--muted); }
+html body #lesson .try-preset { height: auto; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important;
+  color: var(--fog) !important; font-size: 14px; font-weight: 500; text-decoration: underline; text-decoration-color: rgba(163, 180, 222, 0.4); text-underline-offset: 4px; }
+html body #lesson .try-preset:hover { color: var(--paper) !important; text-decoration-color: currentColor; }
+html body #lesson .try-preset[aria-pressed="true"] { background: none !important; color: #fff !important; text-decoration-color: #6EA8FF; text-decoration-thickness: 2px; }
+html body #lesson .try-breakdown { display: grid; row-gap: 0 !important; border-top: 1px solid var(--line); }
+html body #lesson .try-row { display: grid; grid-template-columns: minmax(120px, 200px) minmax(0, 1fr) 72px; align-items: center; column-gap: 16px !important; padding: 8px 0 !important; border-bottom: 1px solid var(--line); }
+html body #lesson .try-row-name { font-size: 14px; line-height: 20px; color: var(--fog); }
+html body #lesson .try-row-figure { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--paper); text-align: right; font-variant-numeric: tabular-nums; }
+html body #lesson .try-row-bar { height: 6px; border-radius: 2px; background: rgba(163, 180, 222, 0.12); overflow: hidden; }
+html body #lesson .try-row-bar i { display: block; height: 100%; background: #6EA8FF; transition: width 160ms ease; }
+html body #lesson .try-row.rest .try-row-bar i { background: rgba(163, 180, 222, 0.45); }
+html body #lesson .try-row.loss .try-row-bar i { background: #F87171; }
+@media (max-width: 600px) { html body #lesson .try-row { grid-template-columns: minmax(0, 1fr) 64px; } html body #lesson .try-row-bar { grid-column: 1 / -1; grid-row: 2; } }
+@media (prefers-reduced-motion: reduce) { html body #lesson .try-row-bar i { transition: none; } }
+
+/* Undo button inside the status message */
+html body #search-status .status-action { margin-left: 12px; padding: 0 12px; height: 30px; border: 1px solid rgba(110, 168, 255, 0.55) !important; border-radius: 6px !important;
+  background: transparent !important; color: #fff !important; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; flex: none; }
+html body #search-status .status-action:hover { background: rgba(47, 123, 245, 0.25) !important; }
+html body #search-status .status-action:focus-visible { outline: 2px solid #6EA8FF; outline-offset: 2px; }
+
+/* Hover on every line chart: a thin vertical line and a dot on each line */
+html body svg.chart .cursor { stroke: rgba(163, 180, 222, 0.6); stroke-width: 1; }
+html body svg.chart .cursor-dot { stroke: var(--surface); stroke-width: 2; }
+
+/* Loading shapes: grey blocks where the chart will be, gently pulsing */
+html body .loading-shape { display: grid; gap: 16px; }
+html body .loading-shape .shape-lines { display: grid; gap: 8px; }
+html body .loading-shape .shape-lines i, html body .loading-shape .shape-chart { display: block; border-radius: 6px; background: rgba(163, 180, 222, 0.10); animation: shape-pulse 1.6s ease-in-out infinite; }
+html body .loading-shape .shape-lines i { height: 12px; }
+html body .loading-shape .shape-lines i:nth-child(1) { width: 72%; }
+html body .loading-shape .shape-lines i:nth-child(2) { width: 56%; }
+html body .loading-shape .shape-lines i:nth-child(3) { width: 40%; }
+html body .loading-shape .shape-chart { height: 200px; }
+html body .loading-shape .empty { margin: 0; }
+@keyframes shape-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { html body .loading-shape .shape-lines i, html body .loading-shape .shape-chart { animation: none; } }
+
+/* Learn chapter footer: one calm bar (text, then two actions side by side), then previous and next as two equal halves */
+html body #lesson .chapter-finish { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 24px !important; row-gap: 16px !important;
+  padding: 20px 24px !important; border: 1px solid var(--line) !important; background: rgba(13, 28, 85, 0.6) !important; }
+html body #lesson .chapter-finish p { margin: 0; font-size: 15px; line-height: 22px; color: var(--fog); }
+html body #lesson .finish-actions { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px !important; row-gap: 8px !important; }
+html body #lesson .finish-button, html body #lesson .lesson-go { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; height: 40px; padding: 0 16px !important;
+  border: 1px solid rgba(110, 168, 255, 0.45) !important; border-radius: 6px !important; background: transparent !important; color: var(--paper) !important;
+  font-size: 14px !important; font-weight: 600; text-decoration: none; box-shadow: none !important; }
+html body #lesson .finish-button svg { color: #6EA8FF; width: 16px; height: 16px; }
+html body #lesson .finish-button:hover, html body #lesson .lesson-go:hover { background: rgba(47, 123, 245, 0.18) !important; border-color: #6EA8FF !important; }
+html body #lesson .finish-button.is-done { border-color: var(--line) !important; color: var(--fog) !important; }
+html body #lesson .lesson-go { border-color: transparent !important; color: #6EA8FF !important; padding: 0 8px !important; }
+html body #lesson .lesson-go:hover { border-color: transparent !important; color: #fff !important; }
+html body #lesson .lesson-steps { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 16px !important; margin-top: 8px; }
+html body #lesson .lesson-steps > span:not(.caption):empty:nth-child(2) { display: none; }
+html body #lesson .lesson-steps .step-link { width: 100%; height: 100%; }
+html body #lesson .lesson-steps .step-link.next { grid-column: 2; text-align: right; }
+@media (max-width: 640px) { html body #lesson .chapter-finish { grid-template-columns: 1fr; } }

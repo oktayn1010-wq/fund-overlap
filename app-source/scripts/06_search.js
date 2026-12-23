@@ -292,11 +292,16 @@ function fadeStatus(box, after) {
 }
 function showStatus(box) { box.classList.remove("fading"); box.hidden = false; }
 const statusMark = (state) => makeElement("span", { className: "status-mark", "aria-hidden": "true" });
-function pageStatus(state, text, hideAfter = 0) {
+// A message with an Undo button, shown for 8 seconds: every remove, reset and template swap can be taken back.
+const UNDO_MS = 8000;
+function undoStatus(text, undo) { pageStatus("ready", text, UNDO_MS, { label: "Undo", onClick: undo }); }
+function pageStatus(state, text, hideAfter = 0, action = null) {
   const box = document.getElementById("search-status");
   clearTimeout(statusTimer);
   box.dataset.state = state;
-  box.replaceChildren(statusMark(state), makeElement("span", { className: "search-status-text", text }),
+  const button = action ? makeElement("button", { type: "button", className: "status-action", text: action.label }) : null;
+  button?.addEventListener("click", () => { clearTimeout(statusTimer); box.hidden = true; action.onClick(); });
+  box.replaceChildren(statusMark(state), makeElement("span", { className: "search-status-text", text }), ...(button ? [button] : []),
     ...(state === "loading" ? [makeElement("span", { className: "search-status-bar", "aria-hidden": "true" })] : []));
   showStatus(box);
   if (hideAfter) fadeStatus(box, hideAfter);
@@ -422,6 +427,7 @@ async function chooseResult(result) {
     if (have.on) { searchNotice(`${result.name || have.key} is already in your list`, "It is one of the funds this site starts with, so there is nothing new to add."); return; }
     if (includedFunds().length >= MAX_ANALYSED) { searchNotice(`${result.name || have.key} is one of the site's funds`, `The analysis already has ${MAX_ANALYSED} investments. Untick one in Settings, then tick ${have.key}.`); return; }
     analysis.excluded.delete(have.key);
+    analysis.removed.delete(have.key);   // searching for a removed investment brings it back
     if (typeof renderSettings === "function") renderSettings();
     refresh();
     searchNotice(`Loaded: ${result.name || have.key} is in every chart`, "It is one of the funds this site already loads, so it was switched on straight away. Untick it in Settings to leave it out.");
@@ -535,17 +541,31 @@ function sparkline(points, previousClose) {
 // The row under the search bars, on every page: everything in the analysis, each with a remove button, then
 // anything added that is in Watchlist only (companies), and the reset button. Always shown, so removing is always one click.
 const MIN_ANALYSED = 2;   // overlap and correlation need at least two to compare
+// Remove (the ×) takes an investment off the site: out of every chart and out of Settings, remembered next visit.
+// Switch off (unticking in Settings) is the gentler one: it stays listed, ready to tick back.
+// A removal can be undone for a few seconds; after that, search for it again (or Reset, for the starting trackers).
+analysis.removed = analysis.removed || new Set();
 function removeFromAnalysis(fund) {
   if (includedFunds().length <= MIN_ANALYSED) {
     pageStatus("error", `Keep at least ${MIN_ANALYSED} in the analysis, so there is something to compare. Add another first, then remove ${fund}.`, 6000);
     return;
   }
-  if (analysis.watch.has(fund)) { removeSecurity(fund); pageStatus("ready", `${fund} removed from every chart.`, 4000); return; }
+  if (analysis.watch.has(fund)) {
+    const result = analysis.watch.get(fund).result;
+    removeSecurity(fund);
+    undoStatus(`${fund} removed.`, () => { if (result) chooseResult(result); });
+    return;
+  }
   analysis.excluded.add(fund);
-  shownInSettings.add(fund);   // stays listed in Settings, unticked, so it can be ticked back
+  analysis.removed.add(fund);
+  shownInSettings.delete(fund);
   if (typeof renderSettings === "function") renderSettings();
   refresh();
-  pageStatus("ready", `${fund} removed from every chart. Tick it in Settings, or reset, to bring it back.`, 5000);
+  undoStatus(`${fund} removed. Search for it to add it back later.`, () => {
+    analysis.removed.delete(fund); analysis.excluded.delete(fund);
+    if (typeof renderSettings === "function") renderSettings();
+    refresh();
+  });
 }
 function analysisChip(fund) {
   const entry = analysis.watch.get(fund);
@@ -635,19 +655,19 @@ for (const bar of Object.values(SEARCH_BARS)) document.getElementById(bar.input)
 const CHOICES_KEY = "fund-overlap-choices";
 function changedFromStart() {
   const starting = new Set(STARTING_OFF);
-  return analysis.watch.size > 0 || analysis.excluded.size !== starting.size || [...starting].some((fund) => !analysis.excluded.has(fund));
+  return analysis.watch.size > 0 || analysis.removed.size > 0 || analysis.excluded.size !== starting.size || [...starting].some((fund) => !analysis.excluded.has(fund));
 }
 function saveChoices() {
   if (restoringChoices) return;
   try {
     const added = [...analysis.watch.values()].filter((entry) => entry.result && !entry.error).map((entry) => entry.result);
-    localStorage.setItem(CHOICES_KEY, JSON.stringify({ added, excluded: [...analysis.excluded] }));
+    localStorage.setItem(CHOICES_KEY, JSON.stringify({ added, excluded: [...analysis.excluded], removed: [...analysis.removed] }));
   } catch { /* remembering is only a convenience */ }
 }
-async function restoreChoices() {
-  let saved = null;
+async function restoreChoices(snapshot = null) {
+  let saved = snapshot;
   renderWatchlist();   // the analysis row is there from the start, even before anything is added
-  try { saved = JSON.parse(localStorage.getItem(CHOICES_KEY)); } catch { return; }
+  if (!saved) try { saved = JSON.parse(localStorage.getItem(CHOICES_KEY)); } catch { return; }
   if (!saved || !Array.isArray(saved.added)) return;
   const toAdd = saved.added.filter((result) => result?.symbol && !watchBySymbol(result.symbol)).slice(0, MAX_ADDED);
   if (toAdd.length) pageStatus("loading", `Putting back the ${toAdd.length === 1 ? "fund, stock or ETF" : `${toAdd.length} investments`} you added.`);
@@ -656,21 +676,26 @@ async function restoreChoices() {
     for (const result of toAdd) await chooseResult(result);
     analysis.excluded.clear();
     for (const fund of saved.excluded || []) if (fundNames().includes(fund)) analysis.excluded.add(fund);
+    analysis.removed.clear();
+    for (const fund of saved.removed || []) if (fundNames().includes(fund)) { analysis.removed.add(fund); analysis.excluded.add(fund); }
     renderSettings();
     renderWatchlist();
     runAnalysis();
   } finally { restoringChoices = false; }
-  if (toAdd.length) pageStatus("ready", "Your investments from last time are back.", 4000);
+  if (toAdd.length && !snapshot) pageStatus("ready", "Your investments from last time are back.", 4000);
   saveChoices();
 }
 function resetChoices() {
+  const before = { added: [...analysis.watch.values()].filter((entry) => entry.result && !entry.error).map((entry) => entry.result),
+    excluded: [...analysis.excluded], removed: [...analysis.removed] };
   restoringChoices = true;
   try { for (const key of [...analysis.watch.keys()]) removeSecurity(key); } finally { restoringChoices = false; }
   startingExclusions();
+  analysis.removed.clear();
   shownInSettings.clear();
   renderSettings();
   renderWatchlist();
   runAnalysis();
   saveChoices();
-  pageStatus("ready", "Back to the starting five trackers.", 4000);
+  undoStatus("Back to the starting five trackers.", () => restoreChoices(before).then(() => pageStatus("ready", "Your list is back as it was.", 4000)));
 }

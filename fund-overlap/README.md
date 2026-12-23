@@ -24,7 +24,7 @@ This is a personal educational project. It is not financial advice, investment r
 - Factor check: each active fund's return split into the world market, value, quality, momentum and size leans (iShares MSCI World factor ETFs), and what is left as alpha.
 - Manager consistency: calendar years ahead of the benchmark, the worst fall and the time to recover.
 - Closet tracker check: tracking error against the 4% line Cremers and Petajisto (2009) used (returns only, as full holdings are not free).
-- True cost to own: ongoing charges plus platform, dealing and spread costs, with assumptions you can change.
+- All-in yearly cost: ongoing charges plus platform, dealing and spread costs, with assumptions you can change.
 
 ## Manager metrics used
 
