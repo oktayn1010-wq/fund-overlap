@@ -1,7 +1,7 @@
 """Builds the Fund Overlap website: joins page/, styles/ and scripts/ into one page, checks it and writes it out.
 
-It writes explorer-public.html (the public website, docs/index.html on GitHub), explorer-published.html (the same page
-with saved data, for a private preview) and ../fund-overlap/guide/explorer.html (the page server.py serves locally).
+It writes explorer-public.html (the public website, docs/index.html on GitHub) and ../fund-overlap/guide/explorer.html
+(the page server.py serves locally).
 
 Run from this folder:  python build_explorer.py
 """
@@ -181,20 +181,13 @@ def build_pages(include_saved_data=True):
                    + page[:script_at] + saved_data + page[script_at:])
     problems = site_checks.problems_in(public_page)
     assert not problems, "The public page failed its checks:\n  " + "\n  ".join(problems)
-
-    # The private online preview needs a little extra for the frame it runs in. That lives in explorer_host.html,
-    # which is kept out of the public repository; the public website (docs/index.html) is built without it.
-    host_file = HERE / "explorer_host.html"
-    host = host_file.read_text(encoding="utf-8") if host_file.exists() else ""
-    preview_page = public_page.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + host, 1)
     local_page = LOCAL_HEAD + page + "</body></html>"
-    return public_page, preview_page, local_page
+    return public_page, local_page
 
 
 def main():
-    public_page, preview_page, local_page = build_pages()
+    public_page, local_page = build_pages()
     (HERE / "explorer-public.html").write_text(public_page, encoding="utf-8")
-    (HERE / "explorer-published.html").write_text(preview_page, encoding="utf-8")
     (PROJECT / "guide" / "explorer.html").write_text(local_page, encoding="utf-8")
     print(f"Built explorer: {len(local_page):,} characters")
 

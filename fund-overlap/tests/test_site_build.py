@@ -78,15 +78,8 @@ def test_repeated_ids_are_caught():
 
 
 def test_the_public_page_passes_every_check(built_pages):
-    public_page, _, _ = built_pages
+    public_page, _ = built_pages
     assert site_checks.problems_in(public_page) == []
-
-
-def test_the_public_page_has_no_preview_extras(built_pages):
-    public_page, preview_page, _ = built_pages
-    assert "previewHost = window" not in public_page
-    if (APP_SOURCE / "explorer_host.html").exists():
-        assert "previewHost = window" in preview_page
 
 
 def test_every_script_and_stylesheet_in_the_build_exists():

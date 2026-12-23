@@ -550,8 +550,6 @@ function buildReport() {
 
 function openReport() {
   const overlay = document.getElementById("report");
-  // Printing works everywhere except inside the sandboxed preview frame of the online copy.
-  document.getElementById("print-report").hidden = Boolean(window.previewHost);
   overlay.querySelector(".report-body").replaceChildren(buildReport());
   overlay.hidden = false;
   overlay.scrollTop = 0;
