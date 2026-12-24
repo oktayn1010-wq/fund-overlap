@@ -635,12 +635,17 @@ function updateExampleLines() {
     const line = document.getElementById(bar.input)?.closest(".search-field")?.querySelector(".field-examples");
     if (!line || line.dataset.offline) continue;
     // The whole sentence before "such as", even if parts of it have been wrapped (defined terms), not just the first text piece.
-    if (!exampleLines.has(line)) exampleLines.set(line, { lead: line.textContent.split("such as")[0].trim(), buttons: [...line.querySelectorAll("button[data-query]")] });
+    if (!exampleLines.has(line)) exampleLines.set(line, { lead: line.dataset.lead || line.textContent.split("such as")[0].trim(), buttons: [...line.querySelectorAll("button[data-query]")] });
     const { lead, buttons } = exampleLines.get(line);
     const left = buttons.filter((button) => !exampleAdded(button.dataset.query));
     line.hidden = false;
     if (!left.length) {
-      line.replaceChildren(barName === "funds" ? "Type any other UK fund's name and press Enter to add it." : "Type any other stock or ETF's name and press Enter to add it.");
+      line.replaceChildren(barName === "funds" ? "Type any other UK fund's name and press Enter to add it." : "All four examples are in. Type any other fund, ETF, trust or company and press Enter to add it.");
+      continue;
+    }
+    if (line.dataset.lead) {   // the main search: the lead sentence, then a row of labelled examples
+      line.replaceChildren(makeElement("span", { className: "ex-lead", text: lead }),
+        makeElement("span", { className: "ex-row" }, [makeElement("span", { className: "ex-try", text: "Try" }), ...left]));
       continue;
     }
     const parts = [`${lead} such as `];
