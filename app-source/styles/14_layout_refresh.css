@@ -413,22 +413,22 @@ html body .amount-box .amount-field:has(input[aria-invalid="true"]) { border-col
 html body #search-status .status-action { grid-column: 2; justify-self: start; width: auto !important; min-width: max-content; margin: 8px 0 0 0 !important; white-space: nowrap; }
 
 /* Overview search: a lead line, then labelled examples; a clear break before the analysis list and the two links. */
-html body #view-overview .search-pair .search-field { gap: 12px !important; }
-html body #view-overview .field-examples { display: grid; gap: 12px; margin: 4px 0 0 !important; }
-html body #view-overview .field-examples .ex-lead { font-size: 14px; line-height: 20px; color: var(--muted); }
-html body #view-overview .field-examples .ex-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-html body #view-overview .field-examples .ex-try { margin-right: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-html body #view-overview .field-examples button.ex-pick { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 12px;
+html body .search-hero .search-pair .search-field { gap: 12px !important; }
+html body .search-hero .field-examples { display: grid; gap: 12px; margin: 4px 0 0 !important; }
+html body .search-hero .field-examples .ex-lead { font-size: 14px; line-height: 20px; color: var(--muted); }
+html body .search-hero .field-examples .ex-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+html body .search-hero .field-examples .ex-try { margin-right: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+html body .search-hero .field-examples button.ex-pick { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 12px;
   border: 1px solid var(--line); border-radius: 24px; background: var(--sunken); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer;
   transition: border-color 150ms ease, background-color 150ms ease; }
-html body #view-overview .field-examples .ex-kind { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 24px;
+html body .search-hero .field-examples .ex-kind { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 24px;
   background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--muted); font-size: 12px; font-weight: 500; }
-html body #view-overview .field-examples button.ex-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+html body .search-hero .field-examples button.ex-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
-  html body #view-overview .field-examples button.ex-pick:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--sunken)); }
+  html body .search-hero .field-examples button.ex-pick:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--sunken)); }
 }
-html body #view-overview #watchlist:not([hidden]) { margin: 32px 0 0 !important; padding-top: 24px; border-top: 1px solid var(--line); gap: 12px 12px; }
+html body #watchlist:not([hidden]) { margin: 32px 0 0 !important; padding-top: 24px; border-top: 1px solid var(--line); gap: 12px 12px; }
 html body #view-overview .hero-actions { margin-top: 32px !important; gap: 32px !important; }
 html body #view-overview .hero-actions .hero-btn { min-height: 0 !important; padding: 0 !important; }
 html body #view-overview .hero-actions .hero-btn { width: auto !important; justify-content: flex-start !important; }
-html body #view-overview #watchlist:not([hidden]) { border-top-color: var(--line-strong, rgba(110, 168, 255, 0.25)); }
+html body #watchlist:not([hidden]) { border-top-color: var(--line-strong, rgba(110, 168, 255, 0.25)); }
