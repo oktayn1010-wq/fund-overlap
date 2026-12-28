@@ -84,7 +84,21 @@ function updateBackButtons() {
     button.querySelector("span").textContent = `Back to ${PAGE_NAMES[target]}`;
     button.dataset.target = target;
   });
+  // A second button straight to the Overview whenever Back would go somewhere else first.
+  document.querySelectorAll(".page-home").forEach((home) => { home.hidden = target === "overview"; });
+  const floating = document.getElementById("home-float");
+  if (floating) floating.hidden = view === "overview";
 }
+const HOME_ICON = '<svg class="back-arrow" viewBox="0 0 256 256" aria-hidden="true"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></svg>';
+function homeButton(className, id) {
+  const home = makeElement("button", { type: "button", className, ...(id ? { id } : {}) });
+  home.innerHTML = `${HOME_ICON}<span>Overview</span>`;
+  home.setAttribute("aria-label", "Go to the Overview");
+  home.addEventListener("click", () => { backTrail.length = 0; goingBack = true; location.hash = "overview"; });
+  return home;
+}
+// Always reachable: a small Overview button bottom left on every page but the Overview, visible while the top bar is away.
+document.body.append(homeButton("page-back home-float", "home-float"));
 document.querySelectorAll(".view:not(#view-overview) .page-head").forEach((head) => {
   const button = makeElement("button", { type: "button", className: "page-back", "data-page-back": "" });
   button.innerHTML = `${BACK_ARROW}<span>Back to Overview</span>`;
@@ -94,7 +108,9 @@ document.querySelectorAll(".view:not(#view-overview) .page-head").forEach((head)
     goingBack = true;
     location.hash = target;
   });
-  head.prepend(button);
+  const home = homeButton("page-back page-home");
+  home.hidden = true;
+  head.prepend(makeElement("div", { className: "page-back-row" }, [button, home]));
 });
 updateBackButtons();
 

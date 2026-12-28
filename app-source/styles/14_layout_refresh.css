@@ -745,3 +745,12 @@ html body #portfolio-editor .template-row { display: grid !important; grid-templ
 html body #portfolio-editor .template-button { height: 100%; }
 @media (max-width: 600px) { html body #portfolio-editor .template-row { grid-template-columns: 1fr 1fr !important; } }
 @media (max-width: 400px) { html body #portfolio-editor .template-row { grid-template-columns: 1fr !important; } }
+
+/* Back and Overview buttons side by side at the top of each page; a small Overview button bottom left while scrolling. */
+html body .page-back-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+html body .page-back-row .page-back { margin: 0 !important; }
+html body .page-back[hidden] { display: none !important; }
+html body .home-float { position: fixed !important; left: 16px; bottom: 16px; z-index: 45; margin: 0 !important; background-color: #0D1C55 !important; opacity: 0; transform: translateY(8px); pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease; }
+html body:has(.topnav.topnav-away) .home-float:not([hidden]) { opacity: 1; transform: none; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { html body .home-float { transition: none; } }
