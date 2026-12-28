@@ -222,7 +222,7 @@ function tradesOnExchange(key) { return isCompany(key) || !/^0P/i.test(analysis.
 
 function reportTrueCost(settings) {
   const meta = { id: "true-cost", section: "All-in yearly cost", title: "What does each investment really cost to hold?" };
-  const weights = portfolioWeights();
+  const weights = sectionWeights();
   const members = Object.keys(weights);
   if (!members.length) return needsPortfolio(meta, "works out what holding your investments costs a year");
   const costs = costAssumptions();

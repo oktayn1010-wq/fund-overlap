@@ -98,7 +98,7 @@ function tile(label, value, note, target, alert = false) {
 function renderTiles() {
   const figures = analysis.kpi;
   const top = analysis.overlapPairs?.[0];
-  const noPortfolio = !Object.keys(portfolioWeights()).length;
+  const noPortfolio = !Object.keys(sectionWeights()).length;
   const portfolioNote = "Build your Portfolio to see this";
   const tiles = [
     top ? tile("Highest overlap", percent(top.overlap, 0), `${top.a} and ${top.b}`, "finding-overlap")

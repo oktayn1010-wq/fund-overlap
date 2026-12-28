@@ -81,12 +81,12 @@ buildSideNav = function () {
     return makeElement("div", { className: "rail-group", role: "group", "aria-label": group }, [
       makeElement("span", { className: "rail-heading", text: group }),
       makeElement("div", { className: "rail-chips" }, shown.map(([id, label, note, covers]) => {
-        const waiting = PORTFOLIO_FIRST.has(id) && !Object.keys(portfolioWeights()).length;
+        const waiting = PORTFOLIO_FIRST.has(id) && !Object.keys(sectionWeights()).length;
         const chip = makeElement("button", { type: "button", className: "question-chip", "data-question": id, "aria-pressed": "false" }, [
           makeElement("span", { className: "chip-label", text: label }),
           makeElement("span", { className: "chip-note", text: note }),
           makeElement("span", { className: "chip-covers", text: covers }),
-          waiting ? makeElement("span", { className: "chip-needs", text: "Build your Portfolio first" }) : null,
+          waiting ? makeElement("span", { className: "chip-needs", text: "Needs your Portfolio, not just added funds" }) : null,
         ]);
         chip.addEventListener("click", () => openQuestion(id));
         return chip;

@@ -110,8 +110,8 @@ function simulateFund(fund, settings) {
 reportMonteCarlo = function (settings) {
   settings = { ...settings, start: portfolioTotal() || settings.start };   // the Portfolio's own amount in pounds
   const meta = { id: "monte-carlo", section: "Monte Carlo simulation", title: `What could ${pounds(settings.start)} in your Portfolio become in 10 years?` };
-  const weights = Object.fromEntries(Object.entries(portfolioWeights()).filter(([, weight]) => weight > 0));
-  const results = Object.keys(portfolioWeights()).map((fund) => simulateFund(fund, settings)).filter(Boolean);
+  const weights = Object.fromEntries(Object.entries(sectionWeights()).filter(([, weight]) => weight > 0));
+  const results = Object.keys(sectionWeights()).map((fund) => simulateFund(fund, settings)).filter(Boolean);
   const mix = Object.keys(weights).length ? simulateMix(weights, settings) : null;
   if (!Object.keys(weights).length) return needsPortfolio(meta, "projects what you own over 10 years");
   if (!mix || !results.length) return notEnough(meta.id, meta.section, meta.title, "Needs at least 13 months of prices that every investment in your Portfolio shares.");

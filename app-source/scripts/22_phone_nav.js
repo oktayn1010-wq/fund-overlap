@@ -28,12 +28,19 @@ function updatePhoneNav() {
   const count = document.getElementById("search-toggle-label");
   if (count) {
     const used = typeof includedFunds === "function" ? includedFunds().length : 0;
-    count.textContent = "Add a fund, ETF, trust or company";
+    count.textContent = addedSome() ? "Add another fund, ETF, trust or company" : "Add a fund, ETF, trust or company";
     const tally = document.getElementById("search-toggle-count");
     if (tally) tally.textContent = used ? `${used} in use` : "";
   }
   const toggle = document.getElementById("search-toggle");
   if (toggle) toggle.hidden = view === "overview";
+  const searchLabel = document.querySelector('label[for="security-search"]');
+  if (searchLabel && typeof addedSome === "function") {
+    const words = addedSome() ? "Add another fund, ETF, trust or company to analyse" : "Add a fund, ETF, trust or company to analyse";
+    const textNode = [...searchLabel.childNodes].find((node) => node.nodeType === 3 && node.textContent.trim());
+    if (textNode && textNode.textContent !== words) textNode.textContent = words;
+  }
+  if (typeof updatePageSteps === "function") updatePageSteps();
 }
 
 document.getElementById("menu-toggle")?.addEventListener("click", () => setPhoneMenu(!document.querySelector(".topnav").classList.contains("menu-open")));
@@ -109,3 +116,72 @@ updateBackButtons();
   window.addEventListener("hashchange", () => header.classList.remove("topnav-away"));
   header.addEventListener("focusin", () => header.classList.remove("topnav-away"));
 })();
+
+/* "What to do here" steps under the title of every page that needs you to pick something. One look everywhere:
+   a number, a short bold line, one muted line, and the button for that step. */
+function inUseLine() {
+  const keys = typeof includedFunds === "function" ? includedFunds() : [];
+  return keys.length ? `In use (${keys.length}): ${keys.join(" · ")}` : "Nothing added yet.";
+}
+// True once you have added something yourself (the starting trackers do not count).
+function addedSome() { return !!(typeof analysis !== "undefined" && analysis.watch && analysis.watch.size); }
+function addLabel() { return addedSome() ? "Add another fund, ETF or company" : "Add a fund, ETF or company"; }
+// The investments in use, as small tags with their chart colour, so the list reads at a glance.
+function inUseTags() {
+  const keys = typeof includedFunds === "function" ? includedFunds() : [];
+  if (!keys.length) return makeElement("span", { className: "step-note", text: "Nothing added yet." });
+  return makeElement("span", { className: "in-use" }, [makeElement("span", { className: "in-use-label", text: `In use (${keys.length})` }),
+    ...keys.map((key) => makeElement("span", { className: "in-use-tag" }, [
+      makeElement("i", { style: `background:${typeof fundColour === "function" ? fundColour(key) : "currentColor"}` }), key]))]);
+}
+function hasPortfolio() { return typeof portfolioWeights === "function" && Object.keys(portfolioWeights()).length > 0; }
+var PAGE_STEPS = {
+  analysis: () => [
+    { title: addedSome() ? "Add more to analyse" : "Add what to analyse", note: inUseLine(), tags: true, action: { text: addLabel(), search: true } },
+    { title: "Pick a section below", note: "Its answer opens underneath, in plain words first." },
+    hasPortfolio() ? null : { title: "Optional: build your Portfolio", note: "Uses your own amounts. Until then, Portfolio sections split what you added evenly.", action: { text: "Build Portfolio", href: "#portfolio" } },
+  ],
+  markets: () => [
+    { title: addedSome() ? "Add more to watch" : "Add what to watch", note: inUseLine(), tags: true, action: { text: addLabel(), search: true } },
+    { title: "Tap an investment in your list", note: "Its chart, key figures and holdings open alongside." },
+  ],
+  compare: () => [
+    { title: addedSome() ? "Add more to compare" : "Add what to compare", note: inUseLine(), tags: true, action: { text: addLabel(), search: true } },
+    { title: "Pick one in First and one in Second", note: "Everything below updates straight away." },
+  ],
+  portfolio: () => [
+    { title: "Add what you own", note: hasPortfolio() ? `${Object.keys(portfolioWeights()).length} holding${Object.keys(portfolioWeights()).length === 1 ? "" : "s"} so far.` : "Search below, or tap one of the loaded investments." },
+    { title: "Set the amounts", note: "Type pounds or drag the bar. The total stays at your amount invested." },
+    { title: "Read the sections below", note: "Looking back, X-ray, what if, projection and yearly costs." },
+  ],
+};
+function stepsFor(view) {
+  const list = makeElement("ol", { className: "page-steps", "aria-label": "What to do on this page" });
+  (PAGE_STEPS[view]?.() || []).filter(Boolean).forEach((step, i) => {
+    const action = !step.action ? null : step.action.href
+      ? makeElement("a", { className: "btn", href: step.action.href, text: step.action.text })
+      : makeElement("button", { type: "button", className: "btn", "data-go-search": "shares", text: step.action.text });
+    list.append(makeElement("li", {}, [
+      makeElement("span", { className: "step-n", text: String(i + 1) }),
+      makeElement("span", { className: "step-body" }, [makeElement("strong", { text: step.title }), step.tags ? inUseTags() : makeElement("span", { className: "step-note", text: step.note })]),
+      action,
+    ]));
+  });
+  return list;
+}
+var stepsKey = "";
+function updatePageSteps() {
+  if (!PAGE_STEPS) return;   // called by updatePhoneNav before this part of the file has run
+  const key = Object.keys(PAGE_STEPS).map((view) => JSON.stringify(PAGE_STEPS[view]())).join("|");
+  if (key === stepsKey) return;
+  stepsKey = key;
+  for (const view of Object.keys(PAGE_STEPS)) {
+    const section = document.getElementById(view === "analysis" ? "analysis" : `view-${view}`);
+    const head = section?.querySelector(".page-head");
+    if (!head) continue;
+    section.querySelector(":scope .page-steps")?.remove();
+    const nudge = section.querySelector(".page-nudge");
+    (nudge && nudge.parentElement === head.parentElement ? nudge : head).after(stepsFor(view));
+  }
+}
+updatePageSteps();

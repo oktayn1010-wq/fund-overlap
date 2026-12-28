@@ -47,14 +47,14 @@
               <p class="field-examples">UK funds, such as <button type="button" data-bar="funds" data-query="Fundsmith Equity">Fundsmith</button>, <button type="button" data-bar="funds" data-query="Fidelity Index World">Fidelity World</button> or <button type="button" data-bar="funds" data-query="Baillie Gifford American">Baillie Gifford American</button></p>
             </div>
             <div class="search-field">
-              <label class="search-field-label" for="security-search">Add a fund, ETF, trust or company to analyse</label>
+              <label class="search-field-label" for="security-search"><span class="step-n" aria-hidden="true">1</span>Add a fund, ETF, trust or company to analyse</label>
               <div class="search-wrap" data-search="shares">
                 <svg class="search-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>
                 <input type="search" id="security-search" placeholder="Search funds, ETFs, trusts or companies" autocomplete="off"
                        role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
                 <ul class="search-results" id="search-results" role="listbox" hidden></ul>
               </div>
-              <p class="field-examples" data-lead="Covers any UK fund, ETF, investment trust or listed company."><span class="ex-lead">Covers any UK fund, ETF, investment trust or listed company.</span><span class="ex-row"><span class="ex-try">Try</span><button type="button" class="ex-pick" data-bar="shares" data-query="Fundsmith Equity"><span class="ex-name">Fundsmith</span><span class="ex-kind">Fund</span></button><button type="button" class="ex-pick" data-bar="shares" data-query="iShares Core MSCI World"><span class="ex-name">iShares MSCI World</span><span class="ex-kind">ETF</span></button><button type="button" class="ex-pick" data-bar="shares" data-query="Hg Capital Trust"><span class="ex-name">HgCapital</span><span class="ex-kind">Investment trust</span></button><button type="button" class="ex-pick" data-bar="shares" data-query="Apple"><span class="ex-name">Apple</span><span class="ex-kind">Company</span></button></span></p>
+              <p class="field-examples" data-lead="Type a name or ticker, then pick it from the list. Or tap an example:"><span class="ex-lead">Type a name or ticker, then pick it from the list. Or tap an example:</span><span class="ex-row"><span class="ex-try">Examples</span><button type="button" class="ex-pick" data-bar="shares" data-query="Fundsmith Equity" data-symbol="0P0000RU81.L"><span class="ex-name">Fundsmith</span><span class="ex-kind">Fund</span></button><button type="button" class="ex-pick" data-bar="shares" data-query="iShares Core MSCI World" data-symbol="SWDA.L"><span class="ex-name">iShares MSCI World</span><span class="ex-kind">ETF</span></button><button type="button" class="ex-pick" data-bar="shares" data-query="Hg Capital Trust" data-symbol="HGT.L"><span class="ex-name">HgCapital</span><span class="ex-kind">Investment trust</span></button><button type="button" class="ex-pick" data-bar="shares" data-query="Apple" data-symbol="AAPL"><span class="ex-name">Apple</span><span class="ex-kind">Company</span></button></span></p>
             </div>
             <div class="search-status" id="search-status" role="status" aria-live="polite" hidden></div>
           </div>
@@ -138,7 +138,6 @@
       <div class="page-nudge" id="nudge-markets" hidden></div>
       <div class="markets" id="markets">
         <div class="market-list card">
-          <p class="pick-prompt"><span class="pick-badge">Pick</span><span class="pick-text">Tap an investment in your list to see its chart, key figures and holdings.</span></p>
           <div class="market-list-head"><h2 id="markets-title">Your list</h2><span class="caption" id="market-count"></span></div>
           <div class="list-filters" role="group" aria-label="Show">
             <button type="button" data-filter="all" aria-pressed="true">All</button>
@@ -156,7 +155,6 @@
       <div class="page-head"><h1 id="compare-title">Compare two</h1><p class="lede">Put two investments side by side: their returns, fees, overlap and how closely they move together.</p></div>
       <div class="page-nudge" id="nudge-compare" hidden></div>
       <div class="card compare-pick">
-        <p class="pick-prompt"><span class="pick-badge">Pick</span><span class="pick-text">Tap one investment in <strong>First</strong> and one in <strong>Second</strong>. Everything below updates straight away.</span></p>
         <div class="pick-row"><span class="pick-label">First</span><div class="chip-row" id="compare-a" role="radiogroup" aria-label="First to compare"></div></div>
         <div class="pick-row"><span class="pick-label">Second</span><div class="chip-row" id="compare-b" role="radiogroup" aria-label="Second to compare"></div></div>
         <div class="pick-row compare-add">

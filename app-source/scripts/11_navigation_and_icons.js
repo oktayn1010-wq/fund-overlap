@@ -163,6 +163,11 @@ setUpReveals();
   document.getElementById("controls").tabIndex = -1;
   button.addEventListener("click", () => setOpen(!app.classList.contains("controls-open")));
   backdrop.addEventListener("click", () => setOpen(false));
+  // A Back button inside the drawer too: on a phone the drawer covers the gear that opened it.
+  const back = makeElement("button", { type: "button", className: "page-back", id: "close-controls" });
+  back.innerHTML = '<svg class="back-arrow" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg><span>Back to the site</span>';
+  back.addEventListener("click", () => { setOpen(false); button.focus({ preventScroll: true }); });
+  document.querySelector("#controls .controls-head")?.prepend(back);
   document.addEventListener("keydown", (event) => { if (event.key === "Escape" && app.classList.contains("controls-open")) setOpen(false); });
   setOpen(false);
 })();

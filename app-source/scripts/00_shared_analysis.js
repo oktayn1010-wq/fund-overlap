@@ -785,31 +785,73 @@ const notEnough = (id, section, title, message) => finding({ id, section, title,
 
 // Sections that work on your Portfolio say so plainly while it is empty, with one button to go and build it.
 function needsPortfolio(meta, what) {
-  return finding({ ...meta, figure: makeElement("div", { className: "needs-portfolio" }, [
-    makeElement("p", { className: "needs-portfolio-text" }, [makeElement("span", { className: "pick-badge", text: "Portfolio first" }),
-      makeElement("span", {}, [`This section ${what}, and your Portfolio is empty. Build it on the My Portfolio page: add what you own, in pounds. Then come back here.`])]),
-    makeElement("a", { className: "btn btn-primary", href: "#portfolio", text: "Build your Portfolio" }),
+  // Adding an investment puts it in the comparison; your Portfolio is what you own, in pounds. Say which is missing,
+  // and if you have added investments, offer to make them your Portfolio in one click.
+  const added = [...(analysis.watch?.keys() || [])].filter((key) => analysis.prices[key] && !analysis.excluded?.has(key));
+  const names = added.map((key) => (typeof labelOf === "function" ? labelOf(key) : key));
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+  const text = added.length
+    ? `You have added ${list} to compare; this section reads what you own.`
+    : "This section reads what you own, in pounds.";
+  const actions = [];
+  if (added.length) {
+    const use = makeElement("button", { type: "button", className: "btn btn-primary", text: added.length > 1 ? `Use these ${added.length} as my Portfolio, split evenly` : `Use ${added[0]} as my Portfolio` });
+    use.addEventListener("click", () => {
+      const holdings = portfolioHoldings();
+      for (const key of Object.keys(holdings)) delete holdings[key];
+      Object.assign(holdings, scaledToAmount(Object.fromEntries(added.map((key) => [key, 1]))));
+      portfolioTemplate = null;
+      portfolioChanged();
+      if (typeof pageStatus === "function") pageStatus("ok", added.length > 1 ? `Your Portfolio is now ${list}, split evenly. Change the amounts on My Portfolio.` : `Your Portfolio is now ${list}. Add more on My Portfolio.`, 6000);
+    });
+    actions.push(use, makeElement("a", { className: "btn", href: "#portfolio", text: "Set amounts myself" }));
+  } else {
+    actions.push(makeElement("a", { className: "btn btn-primary", href: "#portfolio", text: "Build your Portfolio" }));
+  }
+  return finding({ ...meta, figure: makeElement("div", { className: "needs-portfolio waiting-panel" }, [
+    makeElement("p", { className: "waiting-title" }, [makeElement("strong", { text: "Build your Portfolio to see this." }), ` ${text}`]),
+    makeElement("div", { className: "waiting-actions" }, actions),
   ]) });
 }
 
 // The site starts with trackers only, so the active fund checks wait for an active fund. Offer the two ways to add one.
 function addActiveFund(fund) {
-  if (includedFunds().length >= MAX_ANALYSED) { goToSearch("funds"); return; }
+  if (includedFunds().length >= MAX_ANALYSED) { pageStatus("error", `The analysis holds up to ${MAX_ANALYSED}. Remove one with its × first.`, 6000); return; }
+  // Bring it back whether it was switched off in Settings or removed with its ×.
   analysis.excluded.delete(fund);
+  analysis.removed?.delete(fund);
+  if (typeof shownInSettings !== "undefined") shownInSettings.add(fund);
   if (typeof renderSettings === "function") renderSettings();
+  if (typeof saveChoices === "function") saveChoices();
   refresh();
-  if (typeof pageStatus === "function") pageStatus("ready", `Loaded: ${FUND_LABELS[fund] || fund} is in every chart. Remove it with the × beside it under the search bars.`, 6000);
+  if (typeof pageStatus === "function") pageStatus("ready", `${FUND_LABELS[fund] || fund} added. Remove it any time with its ×.`, 5000);
 }
-const noActiveFund = (meta, what) => finding({ ...meta, figure: makeElement("div", { className: "active-nudge" }, [
-  makeElement("p", {}, [makeElement("strong", { text: "Add an active fund to see this. " }),
-    `Your Portfolio has no active fund yet. Trackers follow an index by design, so there is no manager to judge. ${what}`]),
-  makeElement("p", { className: "active-examples" }, [makeElement("strong", { text: "Well known active funds to try: " }),
-    "Fundsmith Equity, Scottish Mortgage, Baillie Gifford American and Lindsell Train Global Equity."]),
+// Add a well known fund by its exact UK listing, through the same search the top bar uses.
+async function addFundBySymbol(query, symbol) {
+  if (includedFunds().length >= MAX_ANALYSED) { pageStatus("error", `The analysis holds up to ${MAX_ANALYSED}. Remove one with its × first.`, 6000); return; }
+  activeBar = SEARCH_BARS.shares;
+  const input = searchInput();
+  input.value = query;
+  await runSearch(query);
+  const match = searchResults.find((result) => result.symbol === symbol) || searchResults[0];
+  if (match) chooseResult(match); else goToSearch("shares");
+}
+// Well known active funds, offered as one-tap buttons. The first two come with the site, so they load at once.
+const ACTIVE_EXAMPLES = [
+  { key: "FUNDSMITH", label: "Fundsmith Equity" },
+  { key: "SMT", label: "Scottish Mortgage" },
+  { label: "Baillie Gifford American", query: "Baillie Gifford American", symbol: "0P00000VC9.L" },
+  { label: "Lindsell Train Global Equity", query: "Lindsell Train Global Equity", symbol: "0P0000SVHP.L" },
+];
+// A section that needs an active fund shows only this: what to add, and the buttons to add it.
+const noActiveFund = (meta, what) => finding({ ...meta, figure: makeElement("div", { className: "active-nudge waiting-panel" }, [
+  makeElement("p", { className: "waiting-title" }, [makeElement("strong", { text: "Add an active fund to see this." }), " Trackers have no manager to judge."]),
   makeElement("p", { className: "report-only" }, "To include one here, switch on Fundsmith or Scottish Mortgage in Settings, or search an active fund at the top of the page, then build the report again."),
-  makeElement("div", { className: "search-nudge-actions" }, [
-    ...["FUNDSMITH", "SMT"].filter((fund) => analysis.prices[fund] && analysis.excluded.has(fund)).map((fund) =>
-      Object.assign(makeElement("button", { type: "button", className: "btn", text: `Add ${FUND_LABELS[fund] || fund}` }), { onclick: () => addActiveFund(fund) })),
-    Object.assign(makeElement("button", { type: "button", className: "btn", text: "Search a fund" }), { onclick: () => goToSearch("funds") }),
+  makeElement("div", { className: "waiting-actions" }, [
+    ...ACTIVE_EXAMPLES.filter((item) => !item.key || (analysis.prices[item.key] && !includedFunds().includes(item.key))).map((item) =>
+      Object.assign(makeElement("button", { type: "button", className: "btn", text: `+ ${item.label}` }), {
+        onclick: () => (item.key ? addActiveFund(item.key) : addFundBySymbol(item.query, item.symbol)) })),
+    Object.assign(makeElement("button", { type: "button", className: "btn btn-link", text: "Search for another" }), { onclick: () => goToSearch("shares") }),
   ]),
 ]) });
 
@@ -895,7 +937,7 @@ function reportOverlap() {
 }
 
 function reportExposure() {
-  const weights = portfolioWeights();
+  const weights = sectionWeights();
   const funds = Object.keys(weights).filter((fund) => weights[fund] > 0 && analysis.holdings[fund]);   // what you own, compared or not
   const meta = { id: "exposure", section: "Combined exposure", title: "What does your Portfolio add up to?" };
   if (!Object.keys(weights).length) return needsPortfolio(meta, "adds up the sectors and countries of what you own");

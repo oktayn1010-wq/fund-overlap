@@ -130,7 +130,9 @@ function enableSearch() {
     input.value = query;
     await runSearch(query);
     // The top match is the example itself, so it is added at once; if the search found nothing, the list says why.
-    if (searchResults.length && searchInput().value.trim() === query) chooseResult(searchResults[0]);
+    // An example names the exact listing it means (the UK share class), so a similar name elsewhere is never added instead.
+    const exact = button.dataset.symbol && searchResults.find((result) => result.symbol === button.dataset.symbol);
+    if (searchResults.length && searchInput().value.trim() === query) chooseResult(exact || searchResults[0]);
     else input.focus();
   }));
   for (const bar of Object.values(SEARCH_BARS)) {
@@ -179,7 +181,10 @@ async function runSearch(query) {
     const bar = activeBar;
     const found = await getJson(`/api/search?q=${encodeURIComponent(query)}`);
     if (bar !== activeBar || searchInput().value.trim() !== query) return;   // a newer search is on its way
-    searchResults = (found.results || []).filter(bar.keep);
+    // The site is about UK investing, so London listings come first; otherwise Yahoo's order is kept.
+    const london = (result) => /\.L$/.test(result.symbol || "") || /london/i.test(result.exchange || "");
+    searchResults = (found.results || []).filter(bar.keep).map((result, i) => [result, i])
+      .sort(([a, i], [b, j]) => (london(b) - london(a)) || i - j).map(([result]) => result);
     highlighted = searchResults.length ? 0 : -1;
     if (searchResults.length) renderResults();
     else if ((found.results || []).length) showResultsMessage(`No ${bar.noun} match "${query}". Try the other search bar.`);
@@ -401,7 +406,6 @@ document.addEventListener("click", (event) => {
 const PAGE_NUDGES = {
   markets: "Your list holds only the starting trackers. Search for a fund, ETF, investment trust or company you own to see its price history, returns and holdings here.",
   compare: "You can compare the starting trackers now. Search for a fund, ETF, investment trust or company you own to put it head to head with them.",
-  analysis: "These results cover the starting trackers only. Search for a fund, ETF, investment trust or company you own and every section below includes it.",
 };
 function updateSearchNudges() {
   const empty = !(analysis.watch && analysis.watch.size);
@@ -646,7 +650,7 @@ function updateExampleLines() {
     }
     if (line.dataset.lead) {   // the main search: the lead sentence, then a row of labelled examples
       line.replaceChildren(makeElement("span", { className: "ex-lead", text: lead }),
-        makeElement("span", { className: "ex-row" }, [makeElement("span", { className: "ex-try", text: "Try" }), ...left]));
+        makeElement("span", { className: "ex-row" }, [makeElement("span", { className: "ex-try", text: "Examples" }), ...left]));
       continue;
     }
     const parts = [`${lead} such as `];

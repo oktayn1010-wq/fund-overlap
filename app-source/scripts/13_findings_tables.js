@@ -168,7 +168,8 @@ function tabSet(section) {
   section.querySelector(":scope > .made-by")?.remove();   // file names mean nothing to a reader
   if (section.querySelector(".finding-table")) return;
   const figure = section.querySelector(":scope > .figure");
-  if (!figure || figure.querySelector(":scope > .empty")) return;
+  // While a section is waiting for something to be added, it shows only that message: no explainer yet.
+  if (!figure || figure.querySelector(":scope > .empty, .waiting-panel, .needs-portfolio, .loading-shape")) return;
   if (READ_HINTS[section.id] && !figure.querySelector(".read-hint")) {
     figure.prepend(makeElement("div", { className: "read-hint" }, [
       WHY_IT_MATTERS[section.id] ? makeElement("p", {}, [makeElement("strong", { text: "Why it matters: " }), WHY_IT_MATTERS[section.id]]) : null,

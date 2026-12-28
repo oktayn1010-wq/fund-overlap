@@ -511,3 +511,197 @@ html body .report-toolbar #close-report { margin: 0; background: var(--sunken) !
   html body .app .topnav { position: sticky !important; top: 0 !important; z-index: 40; }
   html body .app .topnav { background: var(--bg) !important; }
 }
+html body .needs-portfolio-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+/* Settings always sits above the top bar, so its first rows are never hidden under it. */
+html body .app .controls { z-index: 70 !important; }
+html body #close-controls { display: flex; width: fit-content; margin: 16px 0 12px; }
+/* Phone header: even 8px steps between its rows, and no empty row while the page menu is closed. */
+@media (max-width: 760px) {
+  html body .topnav .topnav-row { row-gap: 8px !important; padding: 8px 0 0 !important; grid-template-areas: "brand actions" "menu menu" !important; }
+  html body .topnav.menu-open .topnav-row { grid-template-areas: "brand actions" "menu menu" "tabs tabs" !important; }
+  html body .topnav { padding-bottom: 8px !important; }
+  html body .search-toggle:not([hidden]) { margin-top: 8px; }
+  html body .advice-strip { margin: 8px 0 0 !important; padding: 12px 16px !important; }
+}
+
+/* Stand-in note at the top of the Portfolio sections. */
+html body .stand-in-note { display: grid; justify-items: start; gap: 12px; margin: 0 0 16px; padding: 16px; border: 1px dashed var(--line-strong, rgba(110, 168, 255, 0.35)); border-radius: 12px; }
+html body .stand-in-note p { display: flex; align-items: baseline; gap: 8px; margin: 0; max-width: 70ch; font-size: 15px; line-height: 22px; color: var(--ink); }
+html body .stand-in-note .pick-badge { flex: none; display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+
+/* Phone: every page link shown at all times as a wrapping row of buttons; no menu to open.
+   The search button lines up with the rows above it and sits clear of the notice strip below. */
+@media (max-width: 760px) {
+  html body .menu-toggle { display: none !important; }
+  html body .topnav .topnav-row, html body .topnav.menu-open .topnav-row { grid-template-areas: "brand actions" "tabs tabs" !important; }
+  html body .topnav .page-tabs { grid-area: tabs; display: flex !important; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; overflow: visible !important; border: 0; background: none; }
+  html body .topnav .page-tabs a { display: inline-flex !important; align-items: center; min-height: 36px; padding: 0 12px !important; border: 1px solid var(--line-strong, rgba(110, 168, 255, 0.25));
+    border-radius: 8px; background: var(--sunken); font-size: 14px; white-space: nowrap; }
+  html body .topnav .page-tabs a svg { display: none; }
+  html body .topnav .page-tabs a[aria-current="true"] { border-color: var(--accent); color: var(--ink); background: color-mix(in srgb, var(--accent) 18%, var(--sunken)); }
+  html body .topnav .page-tabs a::after { display: none !important; }
+  html body .topnav .topnav-row, html body .topnav .search-toggle { width: 100%; box-sizing: border-box; }
+  html body .search-toggle:not([hidden]) { margin: 12px 0 0 !important; border-style: solid !important; }
+  html body .topnav { padding-bottom: 12px !important; }
+  html body .advice-strip { margin-top: 12px !important; }
+}
+@media (max-width: 760px) {
+  html body .topnav .page-tabs a { border: 1px solid var(--line-strong, rgba(110, 168, 255, 0.25)) !important; border-radius: 8px !important; box-shadow: none !important; margin: 0 !important; }
+  html body .topnav .page-tabs a[aria-current="true"] { border-color: var(--accent) !important; }
+}
+
+/* ===== "How to use this page" steps at the top of Analysis ===== */
+html body .page-steps { list-style: none; display: grid; gap: 12px; margin: 0 0 24px; padding: 16px; border: 1px solid var(--line-strong, rgba(110, 168, 255, 0.25)); border-radius: 12px; background: var(--sunken); }
+html body .page-steps li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 12px; font-size: 15px; line-height: 22px; color: var(--muted); }
+html body .page-steps li[hidden] { display: none; }
+html body .page-steps li strong { color: var(--ink); font-weight: 600; }
+html body .page-steps .step-n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); font-size: 13px; font-weight: 700; }
+html body .page-steps .btn { min-height: 36px; padding: 0 16px; font-size: 14px; white-space: nowrap; }
+@media (max-width: 600px) { html body .page-steps li { grid-template-columns: 24px minmax(0, 1fr); align-items: start; } html body .page-steps .btn { grid-column: 2; justify-self: start; } }
+
+/* ===== Phone page links: a plain text row like the laptop's, not a set of buttons ===== */
+@media (max-width: 760px) {
+  html body .topnav .page-tabs { gap: 4px 16px !important; padding: 4px 0 0 !important; }
+  html body .topnav .page-tabs a { min-height: 32px !important; padding: 0 !important; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important;
+    background: none !important; color: var(--muted) !important; font-size: 15px !important; font-weight: 500; }
+  html body .topnav .page-tabs a[aria-current="true"] { border-bottom-color: var(--accent) !important; background: none !important; color: var(--ink) !important; font-weight: 600; }
+}
+
+/* ===== One button system, laptop and phone =====
+   Controls: 8px corners, a hairline border, a faint fill and a 1px top highlight; the border lights up on hover and the
+   button sinks 1px when pressed. Cards that act as buttons keep 12px corners. Same colours as before. */
+html body {
+  --btn-line: rgba(110, 168, 255, 0.2);
+  --btn-line-hover: rgba(110, 168, 255, 0.6);
+  --btn-fill: rgba(255, 255, 255, 0.03);
+  --btn-fill-hover: rgba(110, 168, 255, 0.08);
+  --btn-lift: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+html body .btn, html body .btn-quiet, html body .page-back, html body .search-toggle:not([hidden]), html body .finish-button,
+html body .series-toggles .series-toggle, html body .pick-chip, html body .list-filters button, html body .check-option {
+  border-radius: 8px !important; border: 1px solid var(--btn-line) !important; background-color: var(--btn-fill) !important; box-shadow: var(--btn-lift) !important;
+  font-weight: 600; letter-spacing: 0.01em; transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease, transform 100ms ease;
+}
+html body .btn, html body .btn-quiet, html body .page-back { min-height: 40px; padding: 0 16px; font-size: 14px; }
+html body .btn.btn-primary, html body .pick-chip[aria-checked="true"], html body .pick-chip[aria-pressed="true"] { border-color: transparent !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18) !important; }
+html body .btn.btn-primary { background-color: #22C55E !important; color: #04130A !important; }
+html body .pick-chip[aria-checked="true"], html body .pick-chip[aria-pressed="true"] { background-color: #2F7BF5 !important; }
+html body .series-toggles .series-toggle[aria-pressed="true"], html body .list-filters button[aria-pressed="true"] { border-color: var(--btn-line-hover) !important; background-color: var(--btn-fill-hover) !important; }
+@media (hover: hover) and (pointer: fine) {
+  html body .btn:not(.btn-primary):hover, html body .btn-quiet:hover, html body .page-back:hover, html body .search-toggle:hover, html body .finish-button:hover,
+  html body .series-toggles .series-toggle:hover, html body .pick-chip:not([aria-checked="true"]):hover, html body .list-filters button:hover, html body .check-option:hover {
+    border-color: var(--btn-line-hover) !important; background-color: var(--btn-fill-hover) !important; color: var(--ink) !important; }
+  html body .btn.btn-primary:hover { background-color: #34D399 !important; }
+}
+html body .btn:active, html body .btn-quiet:active, html body .page-back:active, html body .search-toggle:active, html body .pick-chip:active, html body .series-toggle:active { transform: translateY(1px); }
+html body .btn:focus-visible, html body .btn-quiet:focus-visible, html body .pick-chip:focus-visible, html body .series-toggle:focus-visible, html body .list-filters button:focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 2px; }
+/* Small add chips stay round, with the same hairline and highlight. */
+html body .quick-add-button, html body .ex-pick, html body .reset-funds { border: 1px solid var(--btn-line) !important; box-shadow: var(--btn-lift) !important; transition: border-color 150ms ease, background-color 150ms ease; }
+/* Cards that act as buttons: 12px corners, the same hairline and highlight. */
+html body .question-chip, html body .template-button, html body .lesson-item, html body .step-link, html body .market-row {
+  border-radius: 12px !important; box-shadow: var(--btn-lift) !important; transition: border-color 150ms ease, background-color 150ms ease; }
+html body .question-chip:not([aria-pressed="true"]), html body .template-button, html body .step-link, html body .market-row:not([aria-selected="true"]) { border: 1px solid var(--btn-line) !important; }
+@media (hover: hover) and (pointer: fine) {
+  html body .question-chip:hover, html body .template-button:hover, html body .step-link:hover, html body .market-row:hover, html body .lesson-item:hover,
+  html body .quick-add-button:hover, html body .ex-pick:hover, html body .reset-funds:hover { border-color: var(--btn-line-hover) !important; }
+}
+@media (max-width: 760px) { html body .btn, html body .btn-quiet, html body .page-back { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { html body .btn, html body .btn-quiet, html body .page-back, html body .pick-chip, html body .series-toggle, html body .search-toggle { transition: none; transform: none !important; } }
+
+/* Phone page links: buttons again, sleeker. All seven sit in one rounded tray; the current page is filled. */
+@media (max-width: 760px) {
+  html body .topnav .page-tabs { display: flex !important; flex-wrap: wrap; gap: 4px !important; padding: 4px !important; border: 1px solid var(--btn-line) !important; border-radius: 12px !important;
+    background: rgba(255, 255, 255, 0.02) !important; box-shadow: var(--btn-lift); }
+  html body .topnav .page-tabs a { flex: 1 1 auto; justify-content: center; min-height: 36px !important; padding: 0 12px !important; border: 0 !important; border-radius: 8px !important;
+    background: none !important; color: var(--muted) !important; font-size: 14px !important; font-weight: 600 !important; transition: background-color 150ms ease, color 150ms ease; }
+  html body .topnav .page-tabs a[aria-current="true"] { background: rgba(110, 168, 255, 0.16) !important; color: var(--ink) !important; box-shadow: inset 0 0 0 1px rgba(110, 168, 255, 0.35); border-bottom: 0 !important; }
+}
+
+/* Page steps, sharper: number, bold line, one muted line, button on the right (under the text on a phone). */
+html body .page-steps { gap: 0 !important; padding: 4px 16px !important; }
+html body .page-steps li { grid-template-columns: 24px minmax(0, 1fr) auto !important; gap: 16px !important; padding: 12px 0; border-top: 1px solid var(--btn-line, rgba(110, 168, 255, 0.2)); }
+html body .page-steps li:first-child { border-top: 0; }
+html body .page-steps .step-body { display: grid; gap: 2px; min-width: 0; }
+html body .page-steps .step-body strong { font-size: 15px; line-height: 22px; color: var(--ink); }
+html body .page-steps .step-note { font-size: 14px; line-height: 20px; color: var(--muted); overflow-wrap: anywhere; }
+html body .page-steps .btn { min-height: 36px !important; }
+@media (max-width: 600px) { html body .page-steps li { grid-template-columns: 24px minmax(0, 1fr) !important; } html body .page-steps .btn { grid-column: 2; justify-self: start; } }
+/* The search block's label carries a step number, so it reads as the first thing to do. */
+html body .search-hero .search-field-label { display: inline-flex; align-items: center; gap: 8px; }
+html body .search-hero .search-field-label .step-n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); font-size: 12px; font-weight: 700; }
+
+/* "In use" as small tags with each investment's chart colour. */
+html body .page-steps .in-use { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+html body .page-steps .in-use-label { margin-right: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+html body .page-steps .in-use-tag { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border: 1px solid var(--btn-line, rgba(110, 168, 255, 0.2)); border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03); color: var(--ink); font-size: 13px; font-weight: 600; white-space: nowrap; }
+html body .page-steps .in-use-tag i { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+
+/* Defined terms: a faint solid underline that brightens on hover, instead of the blue dotted line. */
+html body :is(.app, .page) .term, html body .app button.term, html body .term, html body .term:hover, html body .term:focus-visible, html body .term[aria-expanded="true"] {
+  text-decoration: underline solid !important; text-decoration-color: rgba(169, 196, 240, 0.28) !important; text-decoration-thickness: 1px !important; text-underline-offset: 4px !important; }
+html body .term:is(:hover, :focus-visible, [aria-expanded="true"]) { text-decoration-color: rgba(169, 196, 240, 0.7) !important; }
+
+/* Watchlist rows: name on the left, price and change stacked on the right, inside the card at every width.
+   A small arrow on the right says the row opens. The little chart shows only where there is room. */
+html body .market-row { padding-right: 32px !important; }
+html body .market-row::after { content: ""; position: absolute; right: 12px; top: 50%; width: 7px; height: 7px; margin-top: -4px;
+  border-right: 2px solid var(--muted); border-top: 2px solid var(--muted); transform: rotate(45deg); opacity: 0.7; }
+html body .market-row[aria-current="true"]::after { border-color: var(--accent); opacity: 1; }
+html body .market-row .market-price { min-width: 0; text-align: right; }
+@media (max-width: 640px) {
+  html body .market-row { grid-template-columns: minmax(0, 1fr) auto !important; row-gap: 0 !important; column-gap: 12px !important; }
+  html body .market-row .market-spark { display: none !important; }
+  html body .market-row .market-name { grid-column: 1 !important; grid-row: 1 !important; min-width: 0; }
+  html body .market-row .market-price { grid-column: 2 !important; grid-row: 1 !important; display: flex !important; flex-direction: column !important; align-items: flex-end !important; gap: 2px !important; white-space: nowrap; }
+}
+
+/* ===== Design refinement: quieter structure, clearer hierarchy, same navy identity =====
+   Why: boxes inside boxes made every section look the same and pushed the answer down. Explainers become a
+   ruled two-column note, "Covers" a plain line, tables lose their chrome, and headings take less room. */
+
+/* Waiting sections: one short message and the buttons. Nothing else until something is added. */
+html body .waiting-panel { display: grid; justify-items: start; gap: 12px; padding: 16px; border: 1px dashed var(--btn-line, rgba(110, 168, 255, 0.25)) !important; border-radius: 12px; background: none !important; }
+html body .waiting-panel .waiting-title { margin: 0; font-size: 16px; line-height: 24px; color: var(--muted); }
+html body .waiting-panel .waiting-title strong { color: var(--ink); font-weight: 600; }
+html body .waiting-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+html body .waiting-actions .btn { min-height: 40px; }
+html body .btn.btn-link { border-color: transparent !important; background: none !important; box-shadow: none !important; color: var(--accent) !important; padding: 0 8px !important; }
+@media (hover: hover) and (pointer: fine) { html body .btn.btn-link:hover { text-decoration: underline; text-underline-offset: 4px; background: none !important; } }
+html body .finding:has(.waiting-panel) :is(.covers, .stat-row, .section-intro, .stand-in-note, .finding-numbers, .headline) { display: none !important; }
+
+/* "Covers": a plain line under the title, not a box. */
+html body .finding .covers { display: block !important; margin: 0 0 16px !important; padding: 0 !important; border: 0 !important; background: none !important; font-size: 13px; line-height: 20px; color: var(--muted); }
+
+/* "Why it matters" and "How to read this": two short columns with a hairline rule on the left, no filled box. */
+html body .finding .read-hint { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 32px; margin: 0 0 24px !important; padding: 0 0 0 16px !important;
+  border: 0 !important; border-left: 2px solid var(--btn-line-hover, rgba(110, 168, 255, 0.5)) !important; border-radius: 0 !important; background: none !important; }
+html body .finding .read-hint p { margin: 0 !important; font-size: 15px; line-height: 22px; color: var(--muted); }
+html body .finding .read-hint p strong { display: block; margin-bottom: 2px; font-size: 12px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }
+
+/* Headings: smaller section titles and page titles, so the answer starts higher on the screen. */
+html body #results .finding > h2 { font-size: 28px !important; line-height: 34px !important; letter-spacing: -0.01em; margin-bottom: 8px !important; }
+html body .view:not(#view-overview) .page-head h1, html body #analysis .page-head h1 { font-size: 40px !important; line-height: 46px !important; letter-spacing: -0.02em; }
+@media (max-width: 760px) {
+  html body #results .finding > h2 { font-size: 24px !important; line-height: 30px !important; }
+  html body .view:not(#view-overview) .page-head h1, html body #analysis .page-head h1 { font-size: 30px !important; line-height: 36px !important; }
+}
+
+/* Tables: quiet headings, hairline rows, figures in even-width digits so columns line up. */
+html body .data-table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+html body .data-table th { background: none !important; font-size: 12px !important; line-height: 16px; font-weight: 600 !important; letter-spacing: 0.04em; text-transform: uppercase !important;
+  color: var(--muted) !important; border-bottom: 1px solid var(--btn-line-hover, rgba(110, 168, 255, 0.45)) !important; padding: 8px 12px !important; }
+html body .data-table td { border-bottom: 1px solid var(--btn-line, rgba(110, 168, 255, 0.14)) !important; padding: 10px 12px !important; background: none; }
+html body .data-table tbody tr:last-child td { border-bottom: 0 !important; }
+@media (hover: hover) and (pointer: fine) { html body .data-table tbody tr:hover td { background: rgba(110, 168, 255, 0.05); } }
+html body .stat-row dd, html body .market-price, html body .in-use-tag { font-variant-numeric: tabular-nums; }
+
+/* Cards: one corner size and no stacked shadows. */
+html body .card, html body #results .finding { border-radius: 12px !important; }
+html body #results .finding .figure > .card, html body .read-hint, html body .covers { box-shadow: none !important; }
+html body #results .finding .read-hint, html body .app .finding .read-hint { border-left: 2px solid rgba(110, 168, 255, 0.5) !important; background: none !important; box-shadow: none !important; }
+html body #results .finding .read-hint, html body .app .finding .read-hint { border-top: 0 !important; border-right: 0 !important; border-bottom: 0 !important; }
+/* Waiting buttons on a phone: two to a row where the names allow, so the panel stays short. */
+@media (max-width: 600px) { html body .waiting-actions .btn:not(.btn-link) { flex: 1 1 calc(50% - 4px); justify-content: center; text-align: center; } }

@@ -224,7 +224,7 @@ function renderPortfolioPage() {
     makeElement("section", { className: "card portfolio-editor-card" }, [
       makeElement("div", { className: "card-head" }, [makeElement("div", {}, [makeElement("h2", { text: keys.length ? `Your Portfolio: ${pounds(portfolioTotal())}` : "Your Portfolio" }),
         makeElement("p", { className: "caption", text: `Split your ${pounds(currentAmount())} across what you own. Type an amount or drag a divider; the others make room, so the total always matches the amount invested.` })]), share]),
-      keys.length ? allocationBar(keys, true) : pickPrompt("Add what you own: search for a fund, ETF, trust or company below, or tap one of the loaded investments. Templates further down are optional shortcuts."),
+      keys.length ? allocationBar(keys, true) : null,
       waiting.length ? makeElement("p", { className: "muted", text: `Loading 10 years of prices from Yahoo Finance for ${waiting.join(", ")}. The analysis below includes ${waiting.length === 1 ? "it" : "them"} once ${waiting.length === 1 ? "it arrives" : "they arrive"}.` }) : null,
       keys.length ? table : null,
       makeElement("div", { className: "editor-group" }, [makeElement("h3", { text: "Add a holding" }),
@@ -613,3 +613,29 @@ if (typeof currentView !== "undefined" && currentView === "portfolio") renderPor
   window.addEventListener("scroll", update, { passive: true });
   update();
 })();
+
+/* Until you build a Portfolio, the sections that read it use the investments you are comparing, split evenly, and
+   say so at the top. Adding a fund therefore always fills them in; building a Portfolio swaps in your own amounts. */
+function sectionWeights() {
+  const own = portfolioWeights();
+  if (Object.keys(own).length) return own;
+  const compared = includedFunds().filter((key) => analysis.prices[key]);
+  return Object.fromEntries(compared.map((key) => [key, 1 / compared.length]));
+}
+function usingStandIn() { return !Object.keys(portfolioWeights()).length && Object.keys(sectionWeights()).length > 0; }
+function withStandInNote(section) {
+  if (!section || !usingStandIn() || section.querySelector(".needs-portfolio")) return section;
+  const count = Object.keys(sectionWeights()).length;
+  const note = makeElement("div", { className: "stand-in-note" }, [
+    makeElement("p", {}, [makeElement("span", { className: "pick-badge", text: "Stand-in" }),
+      makeElement("span", {}, [`You have not built a Portfolio, so this uses the ${count} investments you are comparing, split evenly. "Your Portfolio" below means that mix. Build your own to use the amounts you actually hold.`])]),
+    makeElement("a", { className: "btn", href: "#portfolio", text: "Build your Portfolio" }),
+  ]);
+  const heading = section.querySelector("h2");
+  if (heading?.nextSibling) heading.parentNode.insertBefore(note, heading.nextSibling); else section.prepend(note);
+  return section;
+}
+for (const name of ["reportExposure", "reportMonteCarlo", "reportTrueCost"]) {
+  const original = window[name];
+  if (typeof original === "function") window[name] = function (...args) { return withStandInNote(original.apply(this, args)); };
+}
