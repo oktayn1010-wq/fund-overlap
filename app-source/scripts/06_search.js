@@ -361,6 +361,7 @@ function goToSearch(barName) {
   const bar = SEARCH_BARS.shares;   // one bar now searches every kind of investment
   const input = document.getElementById(bar.input);
   if (!input) return;
+  if (typeof openPhoneSearch === "function") openPhoneSearch();   // on a phone the top bar search starts folded away
   input.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
   input.focus({ preventScroll: true });
   const wrap = input.closest(".search-wrap");
@@ -398,9 +399,9 @@ document.addEventListener("click", (event) => {
 
 // One short nudge per page, worded for what that page does, while nothing has been searched.
 const PAGE_NUDGES = {
-  markets: "Your list holds only the starting trackers. Search an investment you own to see its price history, returns and holdings here.",
-  compare: "You can compare the starting trackers now. Search an investment you own to put it head to head with them.",
-  analysis: "These results cover the starting trackers only. Search an investment you own and every section below includes it.",
+  markets: "Your list holds only the starting trackers. Search for a fund, ETF, investment trust or company you own to see its price history, returns and holdings here.",
+  compare: "You can compare the starting trackers now. Search for a fund, ETF, investment trust or company you own to put it head to head with them.",
+  analysis: "These results cover the starting trackers only. Search for a fund, ETF, investment trust or company you own and every section below includes it.",
 };
 function updateSearchNudges() {
   const empty = !(analysis.watch && analysis.watch.size);

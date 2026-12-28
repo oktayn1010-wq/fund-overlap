@@ -673,6 +673,11 @@ function fitHeatHeadings(table) {
 
 // Numbers sit right so their digits line up; words sit left and wrap, so a column of sentences never runs off the card.
 const looksNumeric = (text) => /^[−+\-]?[£$€]?\s?[\d.,]+\s?(%|x|k|m|bn|pts| months| years)?$|^–$|^N\/A$|^Not yet$/i.test(String(text ?? "").trim());
+// One look for every place you have to pick something before the numbers appear.
+function pickPrompt(...parts) {
+  return makeElement("p", { className: "pick-prompt" }, [makeElement("span", { className: "pick-badge", text: "Pick" }), makeElement("span", { className: "pick-text" }, parts)]);
+}
+
 function dataTable(columns, rows) {
   const table = makeElement("table", { className: "data-table" });
   const cells = rows.map((row) => columns.map((column) => (column.format ? column.format(row[column.key]) : row[column.key])));
@@ -875,7 +880,7 @@ function reportOverlap() {
       return [`${top.a} and ${top.b} share `, [percent(top.overlap, 0)], " of their money, the most of any pair", ...tail];
     })(),
     figure: [makeElement("h3", { text: "Share of holdings two investments have in common" }), holdingsNote(), heatmapTable(funds, (fundA, fundB) => matrix[`${fundA}|${fundB}`], (value) => percent(value, 0))],
-    details: [makeElement("h3", { text: "Biggest shared companies for a pair" }), makeElement("div", { className: "pair-picker" }, [pickA, makeElement("span", { text: "vs" }), pickB]), sharedBox],
+    details: [makeElement("h3", { text: "Biggest shared companies for a pair" }), pickPrompt("Choose two investments to list the companies they both hold."), makeElement("div", { className: "pair-picker" }, [pickA, makeElement("span", { text: "vs" }), pickB]), sharedBox],
     madeBy: "src/overlap.py",
   });
 }
@@ -943,6 +948,7 @@ function exposureComparison(funds, sectors, countries, defaultBench) {
   const render = () => {
     const bench = pick.value, holdings = analysis.holdings[bench] || [];
     box.replaceChildren(
+      pickPrompt("Choose one investment to set its sectors and countries against your whole Portfolio's."),
       makeElement("div", { className: "xc-controls" }, [
         makeElement("label", { className: "xc-pick" }, [makeElement("span", { text: "Compare with" }), pick]),
         makeElement("p", { className: "xc-key" }, [makeElement("i", { className: "xc-key-fill" }), "Your Portfolio ",

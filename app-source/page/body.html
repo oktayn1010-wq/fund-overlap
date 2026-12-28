@@ -5,7 +5,7 @@
   <!-- Floating top bar: pages on the left, the name in the middle, your amount and actions on the right -->
   <header class="topnav">
     <div class="topnav-row">
-      <nav class="page-tabs" aria-label="Pages">
+      <nav class="page-tabs" id="page-tabs" aria-label="Pages">
       <a href="#overview" data-view="overview"><svg class="icon icon-house" viewBox="0 0 256 256" aria-hidden="true"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></svg><span>Overview</span></a>
       <a href="#portfolio" data-view="portfolio"><svg class="icon icon-wallet" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,72H56a8,8,0,0,1,0-16H192a8,8,0,0,0,0-16H56A24,24,0,0,0,32,64V192a24,24,0,0,0,24,24H216a16,16,0,0,0,16-16V88A16,16,0,0,0,216,72Zm0,128H56a8,8,0,0,1-8-8V86.63A23.84,23.84,0,0,0,56,88H216Zm-48-60a12,12,0,1,1,12,12A12,12,0,0,1,168,140Z"/></svg><span>My Portfolio</span></a>
       <a href="#learn" data-view="learn"><svg class="icon icon-graduation-cap" viewBox="0 0 256 256" aria-hidden="true"><path d="M251.76,88.94l-120-64a8,8,0,0,0-7.52,0l-120,64a8,8,0,0,0,0,14.12L32,117.87v48.42a15.91,15.91,0,0,0,4.06,10.65C49.16,191.53,78.51,216,128,216a130,130,0,0,0,48-8.76V240a8,8,0,0,0,16,0V199.51a115.63,115.63,0,0,0,27.94-22.57A15.91,15.91,0,0,0,224,166.29V117.87l27.76-14.81a8,8,0,0,0,0-14.12ZM128,200c-43.27,0-68.72-21.14-80-33.71V126.4l76.24,40.66a8,8,0,0,0,7.52,0L176,143.47v46.34C163.4,195.69,147.52,200,128,200Zm80-33.75a97.83,97.83,0,0,1-16,14.25V134.93l16-8.53ZM188,118.94l-.22-.13-56-29.87a8,8,0,0,0-7.52,14.12L171,128l-43,22.93L25,96,128,41.07,231,96Z"/></svg><span>Learn</span></a>
@@ -14,6 +14,7 @@
       <a href="#analysis" data-view="analysis"><svg class="icon icon-chart-bar" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/></svg><span>Analysis</span></a>
       <a href="#about" data-view="about"><svg class="icon icon-info" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg><span>About the data</span></a>
       </nav>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="page-tabs"><span class="menu-toggle-label" id="menu-toggle-label">Overview</span><svg class="menu-chevron" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></button>
       <a class="brand" href="#overview" aria-label="Fund Overlap, back to the overview"><span class="logo-word">Fund <span class="logo-dim">Overlap</span></span></a>
       <div class="topnav-actions">
         <label class="amount-box" for="amount-input"><span class="amount-label">Amount invested</span>
@@ -22,6 +23,7 @@
         <button class="btn btn-primary" type="button" data-open-report><svg class="icon icon-file-text" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"/></svg><span>Build report</span></button>
       </div>
     </div>
+    <button class="search-toggle" id="search-toggle" type="button" aria-expanded="false" aria-controls="topnav-search-slot"><span class="search-toggle-plus" aria-hidden="true">+</span><span id="search-toggle-label">Add a fund, ETF, trust or company</span><span class="search-toggle-count" id="search-toggle-count"></span></button>
     <div class="topnav-search" id="topnav-search-slot"></div>
   </header>
   <p class="advice-strip">For education only. Nothing on this site is financial advice or a recommendation, and the author accepts no liability for any loss. <button type="button" id="read-legal">Read the important information</button></p>
@@ -45,7 +47,7 @@
               <p class="field-examples">UK funds, such as <button type="button" data-bar="funds" data-query="Fundsmith Equity">Fundsmith</button>, <button type="button" data-bar="funds" data-query="Fidelity Index World">Fidelity World</button> or <button type="button" data-bar="funds" data-query="Baillie Gifford American">Baillie Gifford American</button></p>
             </div>
             <div class="search-field">
-              <label class="search-field-label" for="security-search">Add an investment</label>
+              <label class="search-field-label" for="security-search">Add a fund, ETF, trust or company to analyse</label>
               <div class="search-wrap" data-search="shares">
                 <svg class="search-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>
                 <input type="search" id="security-search" placeholder="Search funds, ETFs, trusts or companies" autocomplete="off"
@@ -136,6 +138,7 @@
       <div class="page-nudge" id="nudge-markets" hidden></div>
       <div class="markets" id="markets">
         <div class="market-list card">
+          <p class="pick-prompt"><span class="pick-badge">Pick</span><span class="pick-text">Tap an investment in your list to see its chart, key figures and holdings.</span></p>
           <div class="market-list-head"><h2 id="markets-title">Your list</h2><span class="caption" id="market-count"></span></div>
           <div class="list-filters" role="group" aria-label="Show">
             <button type="button" data-filter="all" aria-pressed="true">All</button>
@@ -150,9 +153,10 @@
 
     <!-- Compare -->
     <section class="view" id="view-compare" data-view="compare" aria-labelledby="compare-title" hidden>
-      <div class="page-head"><h1 id="compare-title">Compare two</h1><p class="lede">Pick one from each row and everything below updates straight away.</p></div>
+      <div class="page-head"><h1 id="compare-title">Compare two</h1><p class="lede">Put two investments side by side: their returns, fees, overlap and how closely they move together.</p></div>
       <div class="page-nudge" id="nudge-compare" hidden></div>
       <div class="card compare-pick">
+        <p class="pick-prompt"><span class="pick-badge">Pick</span><span class="pick-text">Tap one investment in <strong>First</strong> and one in <strong>Second</strong>. Everything below updates straight away.</span></p>
         <div class="pick-row"><span class="pick-label">First</span><div class="chip-row" id="compare-a" role="radiogroup" aria-label="First to compare"></div></div>
         <div class="pick-row"><span class="pick-label">Second</span><div class="chip-row" id="compare-b" role="radiogroup" aria-label="Second to compare"></div></div>
         <div class="pick-row compare-add">

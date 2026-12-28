@@ -432,3 +432,54 @@ html body #view-overview .hero-actions { margin-top: 32px !important; gap: 32px 
 html body #view-overview .hero-actions .hero-btn { min-height: 0 !important; padding: 0 !important; }
 html body #view-overview .hero-actions .hero-btn { width: auto !important; justify-content: flex-start !important; }
 html body #watchlist:not([hidden]) { border-top-color: var(--line-strong, rgba(110, 168, 255, 0.25)); }
+
+/* ===== "Pick" prompts: one look wherever you have to choose something before the numbers appear ===== */
+html body .pick-prompt { display: flex; align-items: baseline; gap: 8px; flex-basis: 100%; margin: 0 0 12px; font-size: 15px; line-height: 22px; font-weight: 400; color: var(--ink); }
+html body .pick-prompt .pick-badge { flex: none; display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+html body .fund-picker .pick-prompt { margin-bottom: 4px; }
+
+/* ===== Phone navigation (laptops unchanged) ===== */
+html body .menu-toggle, html body .search-toggle { display: none; }
+@media (max-width: 760px) {
+  html body .topnav .topnav-row { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand actions" "menu menu" "tabs tabs"; align-items: center; gap: 8px 12px; }
+  html body .topnav .brand { grid-area: brand; }
+  html body .topnav .topnav-actions { grid-area: actions; display: flex !important; align-items: center; gap: 8px; }
+  html body .topnav .amount-label { display: none !important; }
+  html body .topnav .amount-field input { width: 88px; }
+  html body .topnav [data-open-report] { display: none !important; }
+  html body .menu-toggle { grid-area: menu; all: unset; box-sizing: border-box; grid-area: menu; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 16px;
+    border: 1px solid var(--line-strong, rgba(110, 168, 255, 0.25)); border-radius: 12px; background: var(--sunken); color: var(--ink); font-size: 16px; font-weight: 600; cursor: pointer; }
+  html body .menu-toggle .menu-chevron { width: 18px; height: 18px; fill: currentColor; transition: transform 160ms ease-out; }
+  html body .topnav.menu-open .menu-toggle .menu-chevron { transform: rotate(180deg); }
+  html body .menu-toggle:focus-visible, html body .search-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  html body .topnav .page-tabs { grid-area: tabs; display: none !important; }
+  html body .topnav.menu-open .page-tabs { display: grid !important; grid-template-columns: 1fr; gap: 4px; padding: 8px; margin: 0; overflow: visible !important;
+    border: 1px solid var(--line-strong, rgba(110, 168, 255, 0.25)); border-radius: 12px; background: var(--bg); }
+  html body .topnav.menu-open .page-tabs a { display: flex !important; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px !important; border-radius: 8px; font-size: 16px; }
+  html body .topnav.menu-open .page-tabs a[aria-current="true"] { background: var(--sunken); }
+  /* Search folds behind one button on every page but the Overview. */
+  html body .search-toggle:not([hidden]) { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; margin-top: 8px; padding: 0 16px;
+    border: 1px dashed var(--line-strong, rgba(110, 168, 255, 0.35)); border-radius: 12px; color: var(--ink); font-size: 15px; font-weight: 600; cursor: pointer; }
+  html body .search-toggle .search-toggle-plus { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); font-size: 16px; }
+  html body .topnav.search-open .search-toggle .search-toggle-plus { transform: rotate(45deg); }
+  html body .topnav:not(.search-open) #topnav-search-slot { display: none !important; }
+  html body.nav-compact .search-toggle { display: none !important; }
+  /* Less padding so content starts sooner. */
+  html body .advice-strip { padding: 8px 16px !important; font-size: 12px !important; line-height: 16px !important; }
+  html body .page-head { margin-bottom: 16px !important; }
+  html body .view > .card, html body .view .card { padding: 16px !important; }
+}
+@media (prefers-reduced-motion: reduce) { html body .menu-toggle .menu-chevron { transition: none; } }
+@media (max-width: 760px) {
+  html body .search-toggle .search-toggle-count { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+  html body #toggle-controls { width: 44px; height: 44px; min-width: 44px; padding: 0 !important; display: inline-grid !important; place-items: center; }
+  html body #toggle-controls svg { width: 20px !important; height: 20px !important; fill: currentColor !important; }
+}
+@media (max-width: 760px) {
+  html body .view.page-window { padding: 12px !important; }
+  html body .view.page-window .window-main { padding: 4px !important; }
+  html body .view:not(#view-overview) > .page-head, html body .view.page-window .window-main > .page-head { padding-bottom: 16px !important; margin-bottom: 16px !important; }
+  html body .page-head h1 { font-size: 32px !important; line-height: 40px !important; }
+}
+html body .pick-prompt .pick-text { min-width: 0; }

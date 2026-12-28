@@ -224,7 +224,7 @@ function renderPortfolioPage() {
     makeElement("section", { className: "card portfolio-editor-card" }, [
       makeElement("div", { className: "card-head" }, [makeElement("div", {}, [makeElement("h2", { text: keys.length ? `Your Portfolio: ${pounds(portfolioTotal())}` : "Your Portfolio" }),
         makeElement("p", { className: "caption", text: `Split your ${pounds(currentAmount())} across what you own. Type an amount or drag a divider; the others make room, so the total always matches the amount invested.` })]), share]),
-      keys.length ? allocationBar(keys, true) : makeElement("p", { className: "empty", text: "Start by adding what you own: search for it, or pick one of the investments below. Templates further down are optional shortcuts." }),
+      keys.length ? allocationBar(keys, true) : pickPrompt("Add what you own: search for a fund, ETF, trust or company below, or tap one of the loaded investments. Templates further down are optional shortcuts."),
       waiting.length ? makeElement("p", { className: "muted", text: `Loading 10 years of prices from Yahoo Finance for ${waiting.join(", ")}. The analysis below includes ${waiting.length === 1 ? "it" : "them"} once ${waiting.length === 1 ? "it arrives" : "they arrive"}.` }) : null,
       keys.length ? table : null,
       makeElement("div", { className: "editor-group" }, [makeElement("h3", { text: "Add a holding" }),
@@ -555,6 +555,7 @@ function portfolioWhatIf() {
     headline: !swapTo ? [`Choose an investment to swap ${swapFrom} for, and the numbers before and after appear here.`] : rows.length ? [`Moving ${pounds(weights[swapFrom] * total)} from ${swapFrom} into ${swapTo} would change your replayed return from ${rows[0].before} to `, [rows[0].after],
       ` a year, and your fund fees by ${rows[4].change} a year.`] : ["Pick two investments with enough shared price history to compare."],
     figure: [
+      pickPrompt("Choose the holding to swap out, then the investment to swap in."),
       makeElement("div", { className: "swap-controls" }, [makeElement("label", { className: "xc-pick" }, [makeElement("span", { text: "Swap" }), select(swapFrom, keys, (value) => { swapFrom = value; }, "Holding to swap out")]),
         makeElement("label", { className: "xc-pick" }, [makeElement("span", { text: "for" }), select(swapTo, candidates.filter((key) => key !== swapFrom), (value) => { swapTo = value || null; }, "Investment to swap in", "Choose an investment")])]),
       rows.length ? dataTable([{ key: "label", label: "" }, { key: "before", label: "Now" }, { key: "after", label: "After the swap" }, { key: "change", label: "Change" }], rows) : null,

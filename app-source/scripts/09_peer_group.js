@@ -115,7 +115,7 @@ function reportPeers(settings) {
   const groupKey = peerGroupFor(peerFund), group = PEER_GROUPS[groupKey];
   const rows = peerRows(settings, groupKey, peerFund);
   analysis.kpi.peers = rows;
-  const picker = makeElement("label", { className: "fund-picker" }, [makeElement("span", { text: "Fund" })]);
+  const picker = makeElement("label", { className: "fund-picker" }, [pickPrompt("Choose a fund to set it against funds of the same kind."), makeElement("span", { text: "Fund" })]);
   const select = makeElement("select", { className: "fund-select", "aria-label": "Fund to compare with its peers" });
   for (const fund of funds) select.append(new Option(`${fund}, ${PEER_GROUPS[peerGroupFor(fund)].label}`, fund, false, fund === peerFund));
   select.addEventListener("change", () => { peerFund = select.value; runAnalysis(); });
