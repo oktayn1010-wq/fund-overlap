@@ -50,3 +50,29 @@ window.addEventListener("hashchange", () => { setPhoneMenu(false); setPhoneSearc
 PHONE_QUERY.addEventListener("change", () => { setPhoneMenu(false); setPhoneSearch(false); });
 updatePhoneNav();
 setInterval(updatePhoneNav, 1500);   // cheap: keeps the count right after adds, removes and Settings changes
+
+/* A Back button at the top of every page but the Overview. It returns to the page you came from, named on the
+   button, or to the Overview when you arrived directly. */
+const BACK_ARROW = '<svg class="back-arrow" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>';
+const viewOfHash = (hash) => { const name = decodeURIComponent((hash || "").replace(/^#/, "")); return name.startsWith("finding-") ? "analysis" : name === "faq" ? "about" : PAGE_NAMES[name] ? name : "overview"; };
+let backTarget = "overview";
+window.addEventListener("hashchange", (event) => {
+  const from = viewOfHash(new URL(event.oldURL).hash), to = viewOfHash(location.hash);
+  if (from !== to) backTarget = from === to ? "overview" : from;
+  updateBackButtons();
+});
+function updateBackButtons() {
+  const view = typeof currentView === "string" ? currentView : viewOfHash(location.hash);
+  const target = backTarget === view ? "overview" : backTarget;
+  document.querySelectorAll(".page-back[data-page-back]").forEach((button) => {
+    button.querySelector("span").textContent = `Back to ${PAGE_NAMES[target]}`;
+    button.dataset.target = target;
+  });
+}
+document.querySelectorAll(".view:not(#view-overview) .page-head").forEach((head) => {
+  const button = makeElement("button", { type: "button", className: "page-back", "data-page-back": "" });
+  button.innerHTML = `${BACK_ARROW}<span>Back to Overview</span>`;
+  button.addEventListener("click", () => { location.hash = button.dataset.target || "overview"; });
+  head.prepend(button);
+});
+updateBackButtons();

@@ -51,7 +51,7 @@ function stepButton(id, direction) {
   ]);
   button.addEventListener("click", () => {
     showQuestion(id);
-    document.getElementById("question-rail").scrollIntoView({ behavior: motionOK ? "smooth" : "auto", block: "start" });
+    document.getElementById("back-to-sections").scrollIntoView({ behavior: motionOK ? "smooth" : "auto", block: "start" });
   });
   return button;
 }
@@ -88,7 +88,7 @@ buildSideNav = function () {
           makeElement("span", { className: "chip-covers", text: covers }),
           waiting ? makeElement("span", { className: "chip-needs", text: "Build your Portfolio first" }) : null,
         ]);
-        chip.addEventListener("click", () => showQuestion(id));
+        chip.addEventListener("click", () => openQuestion(id));
         return chip;
       })),
     ]);
@@ -113,6 +113,18 @@ document.addEventListener("click", (event) => {
   if (!link) return;
   event.preventDefault();
   showQuestion(link.getAttribute("href").slice("#finding-".length));
+});
+
+// Clicking a section in the list opens it and takes you down to it, with a way straight back to the list.
+function openQuestion(id) {
+  showQuestion(id);
+  const back = document.getElementById("back-to-sections");
+  requestAnimationFrame(() => (back || document.getElementById("results")).scrollIntoView({ behavior: motionOK ? "smooth" : "auto", block: "start" }));
+}
+document.getElementById("back-to-sections")?.addEventListener("click", () => {
+  const chip = document.querySelector(`.question-chip[data-question="${currentQuestion}"]`) || document.getElementById("question-rail");
+  chip.scrollIntoView({ behavior: motionOK ? "smooth" : "auto", block: "center" });
+  chip.focus?.({ preventScroll: true });
 });
 
 highlightCurrentSection = function () {};

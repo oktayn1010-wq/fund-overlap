@@ -491,3 +491,17 @@ html body .needs-portfolio .pick-badge { flex: none; display: inline-flex; align
   background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
 html body .question-chip .chip-needs { display: inline-flex; align-self: flex-start; width: fit-content; justify-self: start; margin-top: 4px; padding: 0 8px; height: 24px; align-items: center; border-radius: 6px;
   background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); font-size: 12px; font-weight: 600; }
+
+/* ===== Back buttons: one look on every page, the Analysis list and the report ===== */
+html body .page-back { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px 0 12px; margin: 0 0 16px;
+  border: 1px solid var(--line-strong, rgba(110, 168, 255, 0.25)); border-radius: 8px; background: var(--sunken); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; }
+html body .page-back .back-arrow { width: 16px; height: 16px; fill: currentColor; flex: none; }
+html body .page-back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { html body .page-back:hover { border-color: var(--accent); color: var(--accent); } }
+html body .page-head > .page-back { display: flex; width: fit-content; }
+html body #back-to-sections { display: flex; width: fit-content; margin: 24px 0 16px; scroll-margin-top: 96px; }
+html body .report-toolbar { display: flex; align-items: center; gap: 16px; }
+html body .report-toolbar > strong { margin-right: auto; }
+html body .report-toolbar #close-report { margin: 0; background: var(--sunken) !important; color: var(--ink) !important; border: 1px solid var(--line-strong, rgba(110, 168, 255, 0.25)) !important; font-weight: 600; }
+@media (hover: hover) and (pointer: fine) { html body .report-toolbar #close-report:hover { border-color: var(--accent) !important; color: var(--accent) !important; background: var(--sunken) !important; } }
+@media (max-width: 760px) { html body .page-back { min-height: 44px; } }
