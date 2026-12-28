@@ -768,3 +768,10 @@ html body #portfolio-editor .quick-add .quick-add-button { width: 100%; justify-
 @media (max-width: 600px) { html body #portfolio-editor .quick-add { grid-template-columns: 1fr 1fr; } }
 html body .editor-group.start-here h3 .pick-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px;
   background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* My Portfolio: the analysis sections sit inside the card with proper side padding, and the steps card
+   has clear space before the editor card. */
+html body #portfolio-results .finding { padding: 32px 32px !important; }
+@media (max-width: 760px) { html body #portfolio-results .finding { padding: 24px 16px !important; } }
+html body #view-portfolio .page-steps { margin-bottom: 24px !important; }
+html body #view-portfolio .page-steps + * { margin-top: 0 !important; }
