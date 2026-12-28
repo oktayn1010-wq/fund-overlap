@@ -483,3 +483,11 @@ html body .menu-toggle, html body .search-toggle { display: none; }
   html body .page-head h1 { font-size: 32px !important; line-height: 40px !important; }
 }
 html body .pick-prompt .pick-text { min-width: 0; }
+
+/* ===== Sections that need your Portfolio first ===== */
+html body .needs-portfolio { display: grid; justify-items: start; gap: 16px; padding: 16px; border: 1px dashed var(--line-strong, rgba(110, 168, 255, 0.35)); border-radius: 12px; }
+html body .needs-portfolio-text { display: flex; align-items: baseline; gap: 8px; margin: 0; max-width: 70ch; font-size: 15px; line-height: 22px; color: var(--ink); }
+html body .needs-portfolio .pick-badge { flex: none; display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+html body .question-chip .chip-needs { display: inline-flex; align-self: flex-start; width: fit-content; justify-self: start; margin-top: 4px; padding: 0 8px; height: 24px; align-items: center; border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); font-size: 12px; font-weight: 600; }

@@ -224,7 +224,7 @@ function reportTrueCost(settings) {
   const meta = { id: "true-cost", section: "All-in yearly cost", title: "What does each investment really cost to hold?" };
   const weights = portfolioWeights();
   const members = Object.keys(weights);
-  if (!members.length) return notEnough(meta.id, meta.section, meta.title, "Build your Portfolio on the My Portfolio page to see what holding it costs.");
+  if (!members.length) return needsPortfolio(meta, "works out what holding your investments costs a year");
   const costs = costAssumptions();
   const amount = portfolioTotal() || settings.start;
   const rows = members.map((key) => {

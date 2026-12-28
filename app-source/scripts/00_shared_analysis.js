@@ -783,6 +783,15 @@ const notEnough = (id, section, title, message) => finding({ id, section, title,
     makeElement("div", { className: "shape-chart", "aria-hidden": "true" }), makeElement("p", { className: "empty", text: message })])
   : makeElement("p", { className: "empty", text: message }) });
 
+// Sections that work on your Portfolio say so plainly while it is empty, with one button to go and build it.
+function needsPortfolio(meta, what) {
+  return finding({ ...meta, figure: makeElement("div", { className: "needs-portfolio" }, [
+    makeElement("p", { className: "needs-portfolio-text" }, [makeElement("span", { className: "pick-badge", text: "Portfolio first" }),
+      makeElement("span", {}, [`This section ${what}, and your Portfolio is empty. Build it on the My Portfolio page: add what you own, in pounds. Then come back here.`])]),
+    makeElement("a", { className: "btn btn-primary", href: "#portfolio", text: "Build your Portfolio" }),
+  ]) });
+}
+
 // The site starts with trackers only, so the active fund checks wait for an active fund. Offer the two ways to add one.
 function addActiveFund(fund) {
   if (includedFunds().length >= MAX_ANALYSED) { goToSearch("funds"); return; }
@@ -889,7 +898,7 @@ function reportExposure() {
   const weights = portfolioWeights();
   const funds = Object.keys(weights).filter((fund) => weights[fund] > 0 && analysis.holdings[fund]);   // what you own, compared or not
   const meta = { id: "exposure", section: "Combined exposure", title: "What does your Portfolio add up to?" };
-  if (!Object.keys(weights).length) return notEnough(meta.id, meta.section, meta.title, "Build your Portfolio on the My Portfolio page to see what it adds up to.");
+  if (!Object.keys(weights).length) return needsPortfolio(meta, "adds up the sectors and countries of what you own");
   if (!funds.length) return notEnough(meta.id, meta.section, meta.title, "Yahoo does not publish holdings for the funds in your Portfolio.");
   const heldWeight = funds.reduce((total, fund) => total + weights[fund], 0);
   const scaled = Object.fromEntries(funds.map((fund) => [fund, weights[fund] / heldWeight]));

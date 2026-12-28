@@ -225,7 +225,7 @@ function withCurrency(section) {
     `Over ${Math.round(effect.months / 12)} years, the share funds' monthly returns had an average correlation of ${fixed(effect.raw)}.`,
     `With the pound's moves against the dollar taken out of every fund, it is ${fixed(effect.net)}.`,
     effect.raw - effect.net >= 0.05
-      ? "So part of why these funds rise and fall together is simply that they all own dollar assets and are priced in pounds."
+      ? "So part of why these funds rise and fall together is that they all own dollar assets and are priced in pounds."
       : "So the pound explains very little of it: the funds move together because the shares they own do.",
     `Each fund's correlation with the dollar's value in pounds: ${strongest.map(([fund, correlationWithDollar]) => `${fund} ${fixed(correlationWithDollar)}`).join(", ")}. A positive figure means the fund tends to rise in pounds when the pound falls.`,
   ], `Dollar prices: Yahoo, ${CURRENCY_SYMBOL}.`);
