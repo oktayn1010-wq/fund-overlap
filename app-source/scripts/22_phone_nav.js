@@ -55,15 +55,24 @@ setInterval(updatePhoneNav, 1500);   // cheap: keeps the count right after adds,
    button, or to the Overview when you arrived directly. */
 const BACK_ARROW = '<svg class="back-arrow" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>';
 const viewOfHash = (hash) => { const name = decodeURIComponent((hash || "").replace(/^#/, "")); return name.startsWith("finding-") ? "analysis" : name === "faq" ? "about" : PAGE_NAMES[name] ? name : "overview"; };
-let backTarget = "overview";
+// The pages you came through, oldest first. Back steps through them in reverse, one page at a time, ending on the Overview.
+const backTrail = [];
+let goingBack = false;
 window.addEventListener("hashchange", (event) => {
   const from = viewOfHash(new URL(event.oldURL).hash), to = viewOfHash(location.hash);
-  if (from !== to) backTarget = from === to ? "overview" : from;
+  if (from === to) return;
+  if (goingBack) goingBack = false;
+  else if (to === "overview") backTrail.length = 0;        // the Overview is the start, so the trail begins again
+  else { const seen = backTrail.indexOf(to); if (seen >= 0) backTrail.length = seen; else backTrail.push(from); }   // revisiting a page drops the loop
   updateBackButtons();
 });
+function backTargetFor(view) {
+  while (backTrail.length && backTrail.at(-1) === view) backTrail.pop();
+  return backTrail.at(-1) || "overview";
+}
 function updateBackButtons() {
   const view = typeof currentView === "string" ? currentView : viewOfHash(location.hash);
-  const target = backTarget === view ? "overview" : backTarget;
+  const target = backTargetFor(view);
   document.querySelectorAll(".page-back[data-page-back]").forEach((button) => {
     button.querySelector("span").textContent = `Back to ${PAGE_NAMES[target]}`;
     button.dataset.target = target;
@@ -72,7 +81,31 @@ function updateBackButtons() {
 document.querySelectorAll(".view:not(#view-overview) .page-head").forEach((head) => {
   const button = makeElement("button", { type: "button", className: "page-back", "data-page-back": "" });
   button.innerHTML = `${BACK_ARROW}<span>Back to Overview</span>`;
-  button.addEventListener("click", () => { location.hash = button.dataset.target || "overview"; });
+  button.addEventListener("click", () => {
+    const target = button.dataset.target || "overview";
+    if (backTrail.at(-1) === target) backTrail.pop();
+    goingBack = true;
+    location.hash = target;
+  });
   head.prepend(button);
 });
 updateBackButtons();
+
+/* The top bar slides out of view while you scroll down and comes back as soon as you scroll up, on laptops and phones.
+   It stays put while its menu or search is open. */
+(function hideTopBarOnScrollDown() {
+  const header = document.querySelector(".topnav");
+  if (!header) return;
+  let last = window.scrollY, ticking = false;
+  const update = () => {
+    ticking = false;
+    const y = window.scrollY, delta = y - last;
+    if (Math.abs(delta) < 6) return;          // ignore tiny jitters
+    const busy = header.classList.contains("menu-open") || header.classList.contains("search-open") || header.contains(document.activeElement) && document.activeElement.matches("input");
+    header.classList.toggle("topnav-away", delta > 0 && y > header.offsetHeight + 40 && !busy);
+    last = y;
+  };
+  window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener("hashchange", () => header.classList.remove("topnav-away"));
+  header.addEventListener("focusin", () => header.classList.remove("topnav-away"));
+})();

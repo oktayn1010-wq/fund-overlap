@@ -505,3 +505,9 @@ html body .report-toolbar > strong { margin-right: auto; }
 html body .report-toolbar #close-report { margin: 0; background: var(--sunken) !important; color: var(--ink) !important; border: 1px solid var(--line-strong, rgba(110, 168, 255, 0.25)) !important; font-weight: 600; }
 @media (hover: hover) and (pointer: fine) { html body .report-toolbar #close-report:hover { border-color: var(--accent) !important; color: var(--accent) !important; background: var(--sunken) !important; } }
 @media (max-width: 760px) { html body .page-back { min-height: 44px; } }
+
+/* The top bar is pinned on phones too now, because it slides away while you scroll down. */
+@media (max-width: 760px) {
+  html body .app .topnav { position: sticky !important; top: 0 !important; z-index: 40; }
+  html body .app .topnav { background: var(--bg) !important; }
+}
