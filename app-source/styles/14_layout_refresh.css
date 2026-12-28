@@ -705,3 +705,16 @@ html body #results .finding .read-hint, html body .app .finding .read-hint { bor
 html body #results .finding .read-hint, html body .app .finding .read-hint { border-top: 0 !important; border-right: 0 !important; border-bottom: 0 !important; }
 /* Waiting buttons on a phone: two to a row where the names allow, so the panel stays short. */
 @media (max-width: 600px) { html body .waiting-actions .btn:not(.btn-link) { flex: 1 1 calc(50% - 4px); justify-content: center; text-align: center; } }
+
+/* Phone page links: an even grid (four across, then three) instead of one long row with a straggler. */
+html body .page-tabs .tab-short { display: none; }
+@media (max-width: 760px) {
+  html body .topnav .page-tabs { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px !important; }
+  html body .topnav .page-tabs a { min-width: 0; padding: 0 6px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 480px) {
+  html body .topnav .page-tabs .tab-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html body .topnav .page-tabs .tab-short { display: inline; }
+  html body .topnav .page-tabs a { font-size: 13px !important; }
+}
+@media (max-width: 760px) { html body .topnav .page-tabs { width: 100% !important; box-sizing: border-box; justify-self: stretch; } html body .topnav .page-tabs a { justify-content: center; } }

@@ -403,10 +403,7 @@ document.addEventListener("click", (event) => {
 })();
 
 // One short nudge per page, worded for what that page does, while nothing has been searched.
-const PAGE_NUDGES = {
-  markets: "Your list holds only the starting trackers. Search for a fund, ETF, investment trust or company you own to see its price history, returns and holdings here.",
-  compare: "You can compare the starting trackers now. Search for a fund, ETF, investment trust or company you own to put it head to head with them.",
-};
+const PAGE_NUDGES = {};   // the numbered steps on each page now say what to add
 function updateSearchNudges() {
   const empty = !(analysis.watch && analysis.watch.size);
   for (const [view, text] of Object.entries(PAGE_NUDGES)) {

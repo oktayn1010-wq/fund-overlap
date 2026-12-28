@@ -185,3 +185,17 @@ function updatePageSteps() {
   }
 }
 updatePageSteps();
+
+// Short page names for narrow phones, so the seven links sit in an even grid without wrapping words.
+(function addShortTabNames() {
+  const short = { overview: "Overview", portfolio: "Portfolio", learn: "Learn", markets: "Watchlist", compare: "Compare", analysis: "Analysis", about: "About" };
+  document.querySelectorAll(".page-tabs a[data-view]").forEach((link) => {
+    if (link.querySelector(".tab-full")) return;
+    const label = [...link.children].find((child) => child.tagName === "SPAN") || null;
+    const text = label || [...link.childNodes].find((node) => node.nodeType === 3 && node.textContent.trim());
+    if (!text) return;
+    const full = makeElement("span", { className: "tab-full", text: text.textContent.trim() });
+    text.replaceWith(full);
+    link.append(makeElement("span", { className: "tab-short", "aria-hidden": "true", text: short[link.dataset.view] || full.textContent }));
+  });
+})();
