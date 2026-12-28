@@ -732,3 +732,16 @@ html body .waiting-panel .waiting-more { margin: 0 0 0 -8px; }
     background: rgba(255, 255, 255, 0.03) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important; }
   html body .topnav .page-tabs a[aria-current="true"] { border-color: rgba(110, 168, 255, 0.6) !important; background: rgba(110, 168, 255, 0.18) !important; color: var(--ink) !important; }
 }
+
+/* My Portfolio: no scrolling box inside the page. The editor runs full width above the analysis, and the
+   templates sit side by side, so the whole editor is visible without an inner scrollbar. */
+@media (min-width: 1200px) {
+  html body #view-portfolio.page-window .window-main { display: block !important; }
+  html body #portfolio-editor { position: static !important; max-height: none !important; overflow: visible !important; padding-right: 0 !important; margin-bottom: 24px; }
+  html body #portfolio-results { margin: 0 !important; }
+  html body #portfolio-results .finding { padding: 32px 0 !important; }
+}
+html body #portfolio-editor .template-row { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)) !important; gap: 12px !important; }
+html body #portfolio-editor .template-button { height: 100%; }
+@media (max-width: 600px) { html body #portfolio-editor .template-row { grid-template-columns: 1fr 1fr !important; } }
+@media (max-width: 400px) { html body #portfolio-editor .template-row { grid-template-columns: 1fr !important; } }
