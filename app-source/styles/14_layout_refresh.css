@@ -754,3 +754,17 @@ html body .home-float { position: fixed !important; left: 16px; bottom: 16px; z-
   transition: opacity 160ms ease, transform 160ms ease; }
 html body:has(.topnav.topnav-away) .home-float:not([hidden]) { opacity: 1; transform: none; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { html body .home-float { transition: none; } }
+
+/* My Portfolio: the editor and the analysis below it get clear space between them; the empty analysis
+   panel says what to add, with one button. Quick-add buttons share one width. */
+html body #portfolio-editor { margin-bottom: 32px !important; }
+html body .portfolio-empty { margin: 0 !important; border: 0 !important; padding: 0 !important; }
+html body .portfolio-empty .portfolio-waiting { margin: 12px 0 24px; }
+html body .portfolio-empty .empty-sections { opacity: 0.75; }
+html body .editor-group.start-here h3 { display: flex; align-items: center; gap: 8px; }
+html body .editor-group.start-here input[type="search"] { border-color: rgba(110, 168, 255, 0.6) !important; }
+html body #portfolio-editor .quick-add { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px !important; }
+html body #portfolio-editor .quick-add .quick-add-button { width: 100%; justify-content: center; border-radius: 8px !important; min-height: 40px; }
+@media (max-width: 600px) { html body #portfolio-editor .quick-add { grid-template-columns: 1fr 1fr; } }
+html body .editor-group.start-here h3 .pick-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }

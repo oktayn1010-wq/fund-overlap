@@ -227,7 +227,8 @@ function renderPortfolioPage() {
       keys.length ? allocationBar(keys, true) : null,
       waiting.length ? makeElement("p", { className: "muted", text: `Loading 10 years of prices from Yahoo Finance for ${waiting.join(", ")}. The analysis below includes ${waiting.length === 1 ? "it" : "them"} once ${waiting.length === 1 ? "it arrives" : "they arrive"}.` }) : null,
       keys.length ? table : null,
-      makeElement("div", { className: "editor-group" }, [makeElement("h3", { text: "Add a holding" }),
+      makeElement("div", { className: `editor-group${keys.length ? "" : " start-here"}`, id: "portfolio-add" }, [makeElement("h3", {}, [
+        "Add a holding", keys.length ? null : makeElement("span", { className: "pick-badge", text: "Start here" })]),
         makeElement("div", { className: "add-row" }, [search, quick])]),
       (() => {   // templates: open while the Portfolio is empty, tucked away once you have built one
         const group = makeElement("details", { className: "editor-group template-group" }, [makeElement("summary", { text: "Or start from a template" }), templates]);
@@ -574,9 +575,18 @@ const PORTFOLIO_SECTIONS = [
   ["Fees", "What your funds' ongoing charges take each year, in pounds"],
 ];
 function portfolioEmptyState() {
+  const go = makeElement("button", { type: "button", className: "btn btn-primary", text: "Add a holding" });
+  go.addEventListener("click", () => {
+    const box = document.getElementById("portfolio-add");
+    box?.scrollIntoView({ behavior: motionOK ? "smooth" : "auto", block: "center" });
+    box?.querySelector('input[type="search"]')?.focus({ preventScroll: true });
+  });
   return makeElement("section", { className: "portfolio-empty" }, [
     makeElement("h2", { text: "Your analysis appears here" }),
-    makeElement("p", { className: "section-intro", text: "Add at least one holding and these five sections fill in with your own numbers." }),
+    makeElement("div", { className: "waiting-panel portfolio-waiting" }, [
+      makeElement("p", { className: "waiting-title" }, [makeElement("strong", { text: "Your Portfolio is empty." }), " Add at least one holding and these five sections fill in with your own numbers."]),
+      makeElement("div", { className: "waiting-actions" }, [go]),
+    ]),
     makeElement("ol", { className: "empty-sections" }, PORTFOLIO_SECTIONS.map(([name, note]) =>
       makeElement("li", {}, [makeElement("strong", { text: name }), makeElement("span", { text: note })]))),
   ]);
