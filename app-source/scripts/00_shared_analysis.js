@@ -847,12 +847,12 @@ const ACTIVE_EXAMPLES = [
 const noActiveFund = (meta, what) => finding({ ...meta, figure: makeElement("div", { className: "active-nudge waiting-panel" }, [
   makeElement("p", { className: "waiting-title" }, [makeElement("strong", { text: "Add an active fund to see this." }), " Trackers have no manager to judge."]),
   makeElement("p", { className: "report-only" }, "To include one here, switch on Fundsmith or Scottish Mortgage in Settings, or search an active fund at the top of the page, then build the report again."),
-  makeElement("div", { className: "waiting-actions" }, [
+  makeElement("div", { className: "waiting-actions waiting-grid" }, [
     ...ACTIVE_EXAMPLES.filter((item) => !item.key || (analysis.prices[item.key] && !includedFunds().includes(item.key))).map((item) =>
       Object.assign(makeElement("button", { type: "button", className: "btn", text: `+ ${item.label}` }), {
         onclick: () => (item.key ? addActiveFund(item.key) : addFundBySymbol(item.query, item.symbol)) })),
-    Object.assign(makeElement("button", { type: "button", className: "btn btn-link", text: "Search for another" }), { onclick: () => goToSearch("shares") }),
   ]),
+  Object.assign(makeElement("button", { type: "button", className: "btn btn-link waiting-more", text: "Search for another" }), { onclick: () => goToSearch("shares") }),
 ]) });
 
 function scatterChart(points, xFormat, yFormat) {

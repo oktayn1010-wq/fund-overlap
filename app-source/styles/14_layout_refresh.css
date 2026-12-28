@@ -718,3 +718,17 @@ html body .page-tabs .tab-short { display: none; }
   html body .topnav .page-tabs a { font-size: 13px !important; }
 }
 @media (max-width: 760px) { html body .topnav .page-tabs { width: 100% !important; box-sizing: border-box; justify-self: stretch; } html body .topnav .page-tabs a { justify-content: center; } }
+
+/* Waiting buttons: equal boxes in a grid, each clearly its own button; "Search for another" sits underneath. */
+html body .waiting-grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; width: 100%; }
+html body .waiting-grid .btn { width: 100%; min-height: 44px; justify-content: center; text-align: center; flex: none !important; }
+html body .waiting-panel .waiting-more { margin: 0 0 0 -8px; }
+@media (max-width: 600px) { html body .waiting-grid { grid-template-columns: 1fr 1fr; } html body .waiting-grid .btn { padding: 0 8px !important; font-size: 13px; } }
+
+/* Phone page links: seven equal boxes, each with its own hairline and fill; the current page is filled blue. No outer tray. */
+@media (max-width: 760px) {
+  html body .topnav .page-tabs { gap: 6px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+  html body .topnav .page-tabs a { min-height: 40px !important; border: 1px solid var(--btn-line, rgba(110, 168, 255, 0.2)) !important; border-radius: 8px !important;
+    background: rgba(255, 255, 255, 0.03) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important; }
+  html body .topnav .page-tabs a[aria-current="true"] { border-color: rgba(110, 168, 255, 0.6) !important; background: rgba(110, 168, 255, 0.18) !important; color: var(--ink) !important; }
+}
