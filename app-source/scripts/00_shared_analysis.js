@@ -870,7 +870,7 @@ function scatterChart(points, xFormat, yFormat) {
   const svgNamespace = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(svgNamespace, "svg");
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-  svg.setAttribute("class", "chart");
+  svg.setAttribute("class", "chart"); svg.dataset.kind = "scatter";
   svg.setAttribute("role", "img");
   const add = (tag, attributes, text) => {
     const node = document.createElementNS(svgNamespace, tag);

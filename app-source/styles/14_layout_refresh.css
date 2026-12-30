@@ -838,3 +838,22 @@ html body .rc-head { flex-wrap: wrap; min-width: 0; }
   html body .report-toolbar .row { flex-wrap: wrap; }
 }
 @media (max-width: 760px) { html body .app .watchlist .reset-funds, html body .app .reset-funds { height: 36px !important; min-height: 36px !important; } }
+
+/* Touch: dragging sideways on a chart reads its values instead of scrolling the page; up and down still scrolls. */
+html body main svg.chart, html body main svg.growth-chart, html body main .pc-plot { touch-action: pan-y; }
+html body .touch-hint { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+html body .touch-hint::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--accent); box-sizing: border-box; }
+/* Analysis: "Jump to a section" picker, phones only. */
+html body .rail-jump { display: none; }
+@media (max-width: 760px) {
+  html body .rail-jump { display: grid; gap: 6px; grid-column: 1 / -1; margin: 0 0 8px; }
+  html body .rail-jump span { font-size: 13px; font-weight: 600; color: var(--ink); }
+  html body .rail-jump select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--btn-line-hover, rgba(110, 168, 255, 0.5)); border-radius: 8px;
+    background: var(--sunken); color: var(--ink); font: inherit; font-size: 15px; }
+}
+/* Phones: the floating Overview button is a small round house icon, so it covers as little of the page as possible. */
+@media (max-width: 760px) {
+  html body .home-float { width: 44px !important; height: 44px !important; min-height: 44px !important; padding: 0 !important; justify-content: center; border-radius: 50% !important; left: 12px; bottom: 12px; }
+  html body .home-float span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html body .home-float .back-arrow { width: 20px; height: 20px; }
+}

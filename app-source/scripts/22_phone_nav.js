@@ -215,3 +215,18 @@ updatePageSteps();
     link.append(makeElement("span", { className: "tab-short", "aria-hidden": "true", text: short[link.dataset.view] || full.textContent }));
   });
 })();
+
+/* Touch help: on phones and tablets each chart says how to read it with a finger, so nobody has to guess that
+   dragging across a line shows the values. Added once to each chart as it appears. */
+const TOUCH_QUERY = matchMedia("(hover: none), (max-width: 760px)");
+function addTouchHints() {
+  if (!TOUCH_QUERY.matches) return;
+  document.querySelectorAll("main svg.chart, main svg.growth-chart, main .pc-plot > svg").forEach((svg) => {
+    const host = svg.closest(".pc-plot") || svg;
+    if (host.previousElementSibling?.classList.contains("touch-hint")) return;
+    const scatter = svg.dataset.kind === "scatter";
+    host.before(makeElement("p", { className: "touch-hint", text: scatter ? "Tap a dot to see which pair it is and its figures." : "Drag a finger along the chart to read the figures for each date." }));
+  });
+}
+setInterval(addTouchHints, 1200);
+addTouchHints();

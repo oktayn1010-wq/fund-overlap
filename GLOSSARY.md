@@ -86,3 +86,27 @@ _Avoid_: Outperformance, excess return (when factors are allowed for)
 An **Active fund** that charges an active fee but moves almost exactly like its index.
 _Avoid_: Closet indexer, index hugger
 
+
+**Active share**:
+The part of an **Active fund**'s money held in different companies, or in different amounts, from its index. Shown as a range when only the top 10 **Holdings** are published.
+_Avoid_: Activeness, active weight
+
+**Style mix**:
+The blend of style trackers whose monthly returns most closely track an **Investment**'s, found by style analysis. It describes how the investment behaved, not what it owns.
+_Avoid_: Style box, factor exposure (a **Factor** lean is measured differently)
+
+**Style drift**:
+A change in an **Investment**'s **Style mix** from one three-year window to the next.
+_Avoid_: Style change, mandate drift
+
+**Crisis replay**:
+Each **Investment**'s change from the month end before a past market shock to the month end at its low.
+_Avoid_: Stress test (that implies a made-up scenario), backtest
+
+**Research note**:
+One page on one **Fund**: its measured figures plus the reader's own notes on people, process and parent.
+_Avoid_: Verdict, recommendation, rating
+
+**Stand-in mix**:
+The **Investments** in the **Analysis list**, split evenly, used by **Portfolio** sections until a **Portfolio** exists.
+_Avoid_: Default portfolio, sample portfolio

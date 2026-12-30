@@ -105,7 +105,15 @@ buildSideNav = function () {
       "My Portfolio has five more sections this page does not: how your mix behaved in the past, an X-ray of the companies underneath, a what-if swap, a projection with monthly top-ups, and your yearly costs in pounds."]),
     makeElement("a", { className: "btn", href: "#portfolio", text: "Open My Portfolio" }),
   ]);
-  rail.replaceChildren(...groups, portfolioNote);
+  // On phones the list is a long scroll, so a picker at the top jumps straight to any section.
+  const jump = makeElement("select", { className: "rail-jump-select", "aria-label": "Jump to a section" }, [
+    makeElement("option", { value: "", text: "Choose a section…" }),
+    ...ANALYSIS_GROUPS.map(([group, items]) => makeElement("optgroup", { label: group },
+      items.filter(([id]) => available.includes(id)).map(([id, label]) => makeElement("option", { value: id, text: label })))),
+  ]);
+  jump.addEventListener("change", () => { if (jump.value) openQuestion(jump.value); jump.value = ""; });
+  const jumpRow = makeElement("label", { className: "rail-jump" }, [makeElement("span", { text: "Jump to a section" }), jump]);
+  rail.replaceChildren(jumpRow, ...groups, portfolioNote);
   showQuestion(currentQuestion);
 };
 

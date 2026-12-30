@@ -574,7 +574,7 @@ html body .app table.heat tr:first-child th { white-space: nowrap !important; ov
   html body .app table.heat { min-width: calc(96px + var(--heat-columns, 5) * 70px); }
   html body .app .table-wrap:has(> table.heat) { overflow-x: auto; }
   html body .app table.heat tr > th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
-  html body .app .table-wrap[data-scrolls]::before { content: "Swipe sideways to see every fund"; display: block; position: sticky; left: 0; margin: 0 0 8px; font-size: 13px; line-height: 20px; color: var(--muted, #A9B4CC); }
+  html body .app .table-wrap[data-scrolls]::before { content: "Swipe the table sideways to see every column"; display: block; position: sticky; left: 0; margin: 0 0 8px; font-size: 13px; line-height: 20px; color: var(--muted, #A9B4CC); }
   /* The header holds both search bars on a phone, so pinning it would cover half the screen and let the page show through */
   html body .app .topnav { position: relative !important; top: auto !important; }
 }
@@ -584,7 +584,7 @@ html body .app table.heat tr:first-child th { padding: 0 2px 4px !important; }
   html body .app table.heat { min-width: calc(96px + var(--heat-columns, 5) * 70px); }
   html body .app .table-wrap:has(> table.heat) { overflow-x: auto; }
   html body .app table.heat tr > th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
-  html body .app .table-wrap[data-scrolls]::before { content: "Swipe sideways to see every fund"; display: block; position: sticky; left: 0; margin: 0 0 8px; font-size: 13px; line-height: 20px; color: var(--muted, #A9B4CC); }
+  html body .app .table-wrap[data-scrolls]::before { content: "Swipe the table sideways to see every column"; display: block; position: sticky; left: 0; margin: 0 0 8px; font-size: 13px; line-height: 20px; color: var(--muted, #A9B4CC); }
 }
 
 /* Top bar: slides up out of view while scrolling down, back down when scrolling up */
