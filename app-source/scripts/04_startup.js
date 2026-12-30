@@ -153,7 +153,7 @@ function runAnalysis() {
   const findings = [];
   // Investment questions first; the overlap study follows (co-movement needs overlap's results, so it comes after).
   const builders = [() => reportRecommendations(settings), () => reportMonteCarlo(settings), () => withCurrency(reportRisk()),
-    () => withCostNote(reportFees(settings)), () => reportSkill(settings), () => reportFactors(), () => reportConsistency(), () => reportClosetTrackers(), () => reportTrueCost(settings), () => reportCompanies(settings), () => reportPeers(settings), reportOverlap, reportExposure, reportOverlapVsCorrelation];
+    () => withCostNote(reportFees(settings)), () => reportSkill(settings), () => reportFactors(), () => reportConsistency(), () => reportClosetTrackers(), () => reportActiveShare(), () => reportStyle(), () => reportCrises(), () => reportTrueCost(settings), () => reportCompanies(settings), () => reportPeers(settings), reportOverlap, reportExposure, reportOverlapVsCorrelation, () => reportResearchNote()];
   for (const build of builders) {
     try { const built = build(); if (built) findings.push(built); }
     catch (error) { findings.push(makeElement("p", { className: "data-warning", text: `Part of the analysis failed: ${error.message}` })); }

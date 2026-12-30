@@ -8,11 +8,14 @@ const ANALYSIS_GROUPS = [
     ["factors", "Factor check", "How much of the return came from leaning towards value, quality, momentum or size", "Active funds"],
     ["consistency", "Manager consistency", "Calendar years ahead, worst fall and time to recover", "Active funds"],
     ["closet", "Closet tracker check", "How closely each active fund has moved with its index", "Active funds"],
+    ["active-share", "Active share", "How much of each active fund's money differs from its index, and what the extra fee buys", "Active funds"],
     ["peers", "Peer group", "Each fund against funds of the same kind", "Funds"],
   ]],
   ["Risk and return", [
     ["monte-carlo", "Monte Carlo simulation", "A range of 10 year outcomes for your Portfolio and each investment", "All investments"],
     ["risk", "Volatility and correlation", "How much each investment moves, and how closely they move together", "All investments"],
+    ["style", "Style analysis", "What each fund's returns behave like, and whether that drifted", "Funds, ETFs and trusts"],
+    ["crises", "Crisis replay", "What each investment and your Portfolio did in past market shocks", "All investments"],
   ]],
   ["Costs", [
     ["fees", "Fees", "What each fund's yearly charge adds up to over time", "Funds only"],
@@ -22,6 +25,9 @@ const ANALYSIS_GROUPS = [
     ["overlap", "Overlap", "Holdings shared by each pair of investments", "All investments"],
     ["exposure", "Sector and country exposure", "Your Portfolio's combined sectors and countries, at its amounts", "Your Portfolio"],
     ["co-movement", "Overlap vs correlation", "Whether investments that share holdings also move together", "All investments"],
+  ]],
+  ["Your research", [
+    ["research-note", "Fund research note", "The facts for one fund on one page, with your own notes", "Funds, ETFs and trusts"],
   ]],
   ["Company shares", [
     ["companies", "Companies vs home market", "Each company against the broad market it is listed on", "Companies only"],

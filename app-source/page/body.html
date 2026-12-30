@@ -210,6 +210,23 @@
         <div class="card-head"><h2 id="sources-title">Sources</h2></div>
         <div id="data-sources"></div>
       </article>
+      <article class="card about-card" aria-labelledby="methods-title">
+        <div class="card-head"><h2 id="methods-title">How each figure is worked out</h2></div>
+        <dl class="method-list">
+          <div><dt>Overlap</dt><dd>For two investments, add up the smaller of their two weights in every company both hold. Funds are compared through their 10 largest holdings, so the true overlap is the same or higher.</dd></div>
+          <div><dt>Look-through and X-ray</dt><dd>Each fund's holdings are multiplied by its share of your money and added together, so a company held through several funds counts once at its combined weight.</dd></div>
+          <div><dt>Volatility and correlation</dt><dd>From month-end prices in pounds: the standard deviation of monthly returns times the square root of 12, and the correlation of each pair's monthly returns.</dd></div>
+          <div><dt>Benchmark statistics</dt><dd>Excess return is the fund's yearly return minus its benchmark's. The t statistic is the information ratio times the square root of the years; 2 or more is unlikely to be luck.</dd></div>
+          <div><dt>Factor check</dt><dd>An ordinary least squares regression of each fund's monthly returns on the MSCI World and four MSCI World factor trackers (value, quality, momentum, size), each entered as its lead over the market. Alpha is the intercept, as a yearly figure.</dd></div>
+          <div><dt>Closet tracker check</dt><dd>Tracking error: the standard deviation of the monthly gap between fund and benchmark, as a yearly figure. Under 4% is the line Cremers and Petajisto (2009) used.</dd></div>
+          <div><dt>Active share</dt><dd>100% minus the money the fund and its index hold in the same companies (Cremers and Petajisto, 2009). With only the 10 largest holdings published, the site shows the range the true figure must lie in.</dd></div>
+          <div><dt>Style analysis</dt><dd>The mix of style trackers, each weight at least 0% and all adding to 100%, whose monthly returns track the fund's most closely (Sharpe, 1992), solved by projected gradient descent and repeated over rolling 36 month windows.</dd></div>
+          <div><dt>Crisis replay</dt><dd>Each investment's change from the month end before a market shock to the month end at its low, in pounds. Your Portfolio holds its current mix through each shock.</dd></div>
+          <div><dt>Monte Carlo simulation</dt><dd>10,000 paths of 10 years, each built from real past months drawn at random (a bootstrap), the same month for every investment, shifted so the average matches the expected return set in Settings.</dd></div>
+          <div><dt>Fees and all-in yearly cost</dt><dd>Every fund is grown at the same return before fees, so the gap between them is the fee. The all-in cost adds platform, dealing and spread costs at the rates set in Settings.</dd></div>
+        </dl>
+        <p class="hint">Data use: this is a free, non-commercial educational project. Prices and fund holdings come from Yahoo Finance, whose data is provided for personal use; fees and some holdings come from each manager's own published documents, credited where shown. Nothing here is investment research or advice.</p>
+      </article>
       <article class="card about-card" aria-labelledby="terms-title">
         <div class="card-head"><h2 id="terms-title">Glossary</h2></div>
         <div id="glossary"></div>

@@ -775,3 +775,66 @@ html body #portfolio-results .finding { padding: 32px 32px !important; }
 @media (max-width: 760px) { html body #portfolio-results .finding { padding: 24px 16px !important; } }
 html body #view-portfolio .page-steps { margin-bottom: 24px !important; }
 html body #view-portfolio .page-steps + * { margin-top: 0 !important; }
+
+/* Fund research note: facts as a two-column list, notes as labelled text boxes. */
+html body .note-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 32px; margin: 0 0 24px; }
+html body .note-facts > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--btn-line, rgba(110, 168, 255, 0.14)); }
+html body .note-facts dt { margin: 0; font-size: 14px; color: var(--muted); }
+html body .note-facts dd { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+html body .note-fields { display: grid; gap: 12px; margin: 0 0 16px; }
+html body .note-row { display: grid; gap: 6px; }
+html body .note-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }
+html body .note-field { width: 100%; box-sizing: border-box; min-height: 72px; padding: 10px 12px; border: 1px solid var(--btn-line, rgba(110, 168, 255, 0.2)); border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03); color: var(--ink); font: inherit; font-size: 15px; line-height: 22px; resize: vertical; }
+html body .note-field:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 600px) { html body .note-facts > div { grid-template-columns: 1fr; gap: 2px; } html body .note-facts dd { text-align: left; } }
+/* About: how each figure is worked out. */
+html body .method-list { display: grid; gap: 0; margin: 0 0 16px; }
+html body .method-list > div { display: grid; grid-template-columns: minmax(160px, 220px) minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--btn-line, rgba(110, 168, 255, 0.14)); }
+html body .method-list dt { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+html body .method-list dd { margin: 0; font-size: 14px; line-height: 21px; color: var(--muted); }
+@media (max-width: 600px) { html body .method-list > div { grid-template-columns: 1fr; gap: 4px; } }
+/* Research note facts: wider label column so labels do not squeeze. */
+html body .note-facts { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)) !important; }
+html body .note-facts > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) !important; }
+@media (max-width: 600px) { html body .note-facts { grid-template-columns: 1fr !important; } html body .note-facts > div { grid-template-columns: 1fr !important; } }
+
+/* ===== Sizing fixes from a full check at 360 to 1440px ===== */
+/* Waiting messages and pickers never run past their card. */
+html body .waiting-panel { justify-items: stretch !important; min-width: 0; }
+html body .waiting-panel > * { min-width: 0; max-width: 100%; }
+html body .waiting-panel .waiting-actions { justify-self: start; width: 100%; }
+html body .finding .figure { min-width: 0; }
+html body .finding select, html body .xc-pick select, html body .fund-picker select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+html body .xc-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; min-width: 0; }
+html body .xc-pick > select { flex: 1 1 200px; }
+/* Phones: every control at least 36px tall so it is easy to tap. */
+@media (max-width: 760px) {
+  html body .amount-field { min-height: 40px; }
+  html body .amount-field input { min-height: 36px; }
+  html body .advice-strip button { display: inline-flex; align-items: center; min-height: 32px; padding: 0 2px; }
+  html body .search-hero .field-examples button.ex-pick { height: 36px; }
+  html body #lesson .try-preset, html body .try-preset { display: inline-flex; align-items: center; min-height: 32px; padding: 0 4px; }
+  html body .market-detail [role="tablist"] button, html body .market-detail .range-buttons button, html body .range-row button, html body .chart-ranges button,
+  html body .markets button[data-range], html body .compare-ranges button, html body button[data-range] { min-height: 36px; }
+}
+@media (max-width: 760px) {
+  html body .range-tabs button { min-height: 36px !important; padding-top: 0 !important; padding-bottom: 0 !important; display: inline-flex; align-items: center; justify-content: center; }
+  html body .page-steps .btn { min-height: 40px !important; height: auto !important; box-sizing: border-box; }
+}
+@media (max-width: 600px) {
+  html body .waiting-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  html body .waiting-grid .btn { min-width: 0 !important; white-space: normal !important; line-height: 18px; padding: 8px !important; height: auto !important; }
+  html body #lesson .try-preset, html body .try-preset { min-height: 40px !important; }
+}
+@media (max-width: 400px) { html body .waiting-grid { grid-template-columns: 1fr !important; } }
+/* Period buttons in the ratings, the Reset chip and the report's top bar fit narrow phones. */
+html body .range-tabs { flex-wrap: wrap; max-width: 100%; min-width: 0; }
+html body .rc-head { flex-wrap: wrap; min-width: 0; }
+@media (max-width: 760px) {
+  html body .reset-funds { min-height: 32px !important; }
+  html body .report-toolbar { flex-wrap: wrap; gap: 8px 12px; }
+  html body .report-toolbar > strong { flex: 1 1 100%; order: -1; margin: 0; }
+  html body .report-toolbar .row { flex-wrap: wrap; }
+}
+@media (max-width: 760px) { html body .app .watchlist .reset-funds, html body .app .reset-funds { height: 36px !important; min-height: 36px !important; } }

@@ -53,6 +53,9 @@ const READ_HINTS = {
   "finding-overlap": "Each square shows how much two investments hold in common. Green is under 10%, amber 10% to 30%, red 30% or more.",
   "finding-exposure": "The dark bar is your money's weight in each sector or country. The light bar is the market's.",
   "finding-co-movement": "Each dot is a pair of investments: how much they hold in common (across) against how closely they move (up).",
+  "finding-active-share": "Higher active share means more of the fund's money is in different companies from its index. Below 60% is close to the index.",
+  "finding-style": "Each row adds up to 100%: the mix of style trackers that tracked the fund best. The chart shows how that mix moved over time.",
+  "finding-crises": "Each column is one shock, from the month end before it to the month end at its low. More negative means a deeper fall.",
 };
 
 // For anyone new to investing: what each section means for your money.
@@ -66,6 +69,9 @@ const WHY_IT_MATTERS = {
   "finding-overlap": "Two funds that own the same companies are close to one fund held twice.",
   "finding-exposure": "A few very large companies can become a big share of your money without you choosing them.",
   "finding-co-movement": "Investments that own different companies can still fall together when the whole market drops.",
+  "finding-active-share": "An active fund charges more than a tracker. If most of its money sits in the same companies as the index, most of that fee buys index returns.",
+  "finding-style": "A fund's name and label say one thing; its returns show what it actually did. A style that changes over time can change your overall mix without you choosing it.",
+  "finding-crises": "Averages hide the bad months. Seeing how far each investment fell in real shocks shows what holding it felt like.",
 };
 
 function parseCell(text) {
