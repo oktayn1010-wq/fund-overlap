@@ -752,6 +752,7 @@ const COVERAGE = {
   "active-share": "Active funds, including investment trusts, with published holdings and a tracker of their index.",
   "style": "Funds, ETFs and investment trusts. Company shares and the style trackers themselves are left out.",
   "crises": "Every investment in the analysis with prices back to each shock, plus your Portfolio.",
+  "patterns": "Every investment in the analysis with at least 2 years of prices.",
   "research-note": "Any fund, ETF or investment trust in the analysis.",
   "true-cost": "Everything in your Portfolio. Dealing and spread costs apply to ETFs, investment trusts and company shares; unit trusts and OEICs usually have neither.",
   "companies": "Company shares only.",

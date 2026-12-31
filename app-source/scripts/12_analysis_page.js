@@ -14,8 +14,9 @@ const ANALYSIS_GROUPS = [
   ["Risk and return", [
     ["monte-carlo", "Monte Carlo simulation", "A range of 10 year outcomes for your Portfolio and each investment", "All investments"],
     ["risk", "Volatility and correlation", "How much each investment moves, and how closely they move together", "All investments"],
-    ["style", "Style analysis", "What each fund's returns behave like, and whether that drifted", "Funds, ETFs and trusts"],
-    ["crises", "Crisis replay", "What each investment and your Portfolio did in past market shocks", "All investments"],
+    ["style", "Style analysis", "What each fund's return pattern matches, and how that changed", "Funds, ETFs and trusts"],
+    ["patterns", "Return patterns", "The range of results over every 1, 3 and 5 year period, and the worst months", "All investments"],
+    ["crises", "Crisis replay", "Each investment through past market shocks, against world shares", "All investments"],
   ]],
   ["Costs", [
     ["fees", "Fees", "What each fund's yearly charge adds up to over time", "Funds only"],

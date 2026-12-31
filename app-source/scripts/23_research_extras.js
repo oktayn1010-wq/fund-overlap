@@ -115,14 +115,15 @@ function styleBasisPrices() {
 }
 
 let styleFund = null;
+const STYLE_MOVE_LINE = 0.25;   // the site's own setting for "the matching mix changed a lot"; no standard threshold exists
 function reportStyle() {
-  const meta = { id: "style", section: "Style analysis", title: "What does each fund actually behave like?" };
+  const meta = { id: "style", section: "Style analysis", title: "What does each fund's return pattern match?" };
   const basis = styleBasisPrices();
   const basisKeys = new Set(basis.map((item) => item.key).filter(Boolean));
   const funds = includedFunds().filter((fund) => !basisKeys.has(fund) && !isCompany(fund) && analysis.prices[fund]);
-  if (!funds.length) return notEnough(meta.id, meta.section, meta.title, "Add a fund, ETF or investment trust that is not one of the style trackers to see what it behaves like.");
+  if (!funds.length) return notEnough(meta.id, meta.section, meta.title, "Add a fund, ETF or investment trust that is not one of the style trackers to see what its returns match.");
   if (basis.length < 4) return notEnough(meta.id, meta.section, meta.title, "Loading 10 years of prices for the style trackers from Yahoo Finance. This takes a few seconds.");
-  const rows = [], drift = {};
+  const rows = [], detail = {};
   for (const fund of funds) {
     const { months, series } = alignedReturns([analysis.prices[fund], ...basis.map((item) => item.prices)]);
     if (months.length < STYLE_WINDOW) continue;
@@ -134,90 +135,185 @@ function reportStyle() {
     }
     const first = path[0]?.weights || fit.weights, last = path.at(-1)?.weights || fit.weights;
     const moved = Math.max(...first.map((value, i) => Math.abs(last[i] - value)));
+    // The matching mix held passively: its monthly return, and the fund's gap to it (Sharpe's "selection return").
+    const mix = y.map((_, t) => columns.reduce((sum, column, i) => sum + column[t] * fit.weights[i], 0));
+    const gap = y.map((value, t) => value - mix[t]);
     const order = fit.weights.map((value, i) => [value, i]).sort((a, b) => b[0] - a[0]);
-    rows.push({ fund, rSquared: fit.rSquared, years: months.length / 12, moved,
+    rows.push({ fund, rSquared: fit.rSquared, years: months.length / 12, months: months.length, moved,
+      fundYearly: annualisedReturn(y), mixYearly: annualisedReturn(mix), gapYearly: annualisedReturn(y) - annualisedReturn(mix),
+      trackingToMix: standardDeviation(gap) * Math.sqrt(12),
       main: order.filter(([value]) => value >= 0.1).map(([value, i]) => `${basis[i].name} ${percent(value, 0)}`).join(", ") || "No style above 10%",
       ...Object.fromEntries(basis.map((item, i) => [item.name, fit.weights[i]])) });
-    drift[fund] = path;
+    const ranges = basis.map((item, i) => ({ name: item.name, overall: fit.weights[i], low: Math.min(...path.map((point) => point.weights[i])), high: Math.max(...path.map((point) => point.weights[i])) }));
+    detail[fund] = { path, months, y, mix, ranges };
   }
   analysis.kpi.style = rows;
   if (!rows.length) return notEnough(meta.id, meta.section, meta.title, `Needs at least ${STYLE_WINDOW} months of prices shared with the style trackers.`);
   if (!rows.some((row) => row.fund === styleFund)) styleFund = (rows.find((row) => activeFundsWithBenchmarks().includes(row.fund)) || rows[0]).fund;
-  const picker = makeElement("select", { "aria-label": "Fund whose style drift to show" }, rows.map((row) => makeElement("option", { value: row.fund, text: row.fund })));
+  // How alike the style trackers are: the closer two move together, the less certain the split between them.
+  const { series: basisSeries } = alignedReturns(basis.map((item) => item.prices));
+  let closest = { value: -1, a: "", b: "" };
+  for (let a = 0; a < basis.length; a++) for (let b = a + 1; b < basis.length; b++) {
+    const value = correlation(basisSeries[a], basisSeries[b]);
+    if (value > closest.value) closest = { value, a: basis[a].name, b: basis[b].name };
+  }
+
+  const picker = makeElement("select", { "aria-label": "Fund to look at in detail" }, rows.map((row) => makeElement("option", { value: row.fund, text: row.fund })));
   picker.value = styleFund;
-  const chartBox = makeElement("div");
-  const drawDrift = () => {
-    const path = drift[styleFund] || [];
-    const shown = basis.map((item, i) => ({ item, i })).filter(({ i }) => path.some((point) => point.weights[i] >= 0.1));
-    chartBox.replaceChildren(
+  const detailBox = makeElement("div");
+  const drawDetail = () => {
+    const row = rows.find((item) => item.fund === styleFund), info = detail[styleFund];
+    const shown = basis.map((item, i) => ({ item, i })).filter(({ i }) => info.path.some((point) => point.weights[i] >= 0.1));
+    let fundValue = 1, mixValue = 1;
+    const fundGrowth = info.y.map((value) => (fundValue *= 1 + value)), mixGrowth = info.mix.map((value) => (mixValue *= 1 + value));
+    detailBox.replaceChildren(
+      makeElement("h3", { text: `${styleFund} against the mix that matched it` }),
+      makeElement("p", { className: "section-intro", text: `Over ${fixed(row.years, 1)} years, ${styleFund} returned ${signedPercent(row.fundYearly, 1)} a year and the matching mix, held unchanged, returned ${signedPercent(row.mixYearly, 1)} a year: a gap of ${signedPercent(row.gapYearly, 1)} a year. Month to month the two differed by ${percent(row.trackingToMix, 1)} a year (tracking error to the mix).` }),
+      legend([{ name: styleFund, colour: fundColour(styleFund) }, { name: "Matching mix", colour: "#94A3B8" }]),
+      lineChart({ series: [{ name: styleFund, values: fundGrowth.map((value) => value * 10000), colour: fundColour(styleFund), width: 2 },
+        { name: "Matching mix", values: mixGrowth.map((value) => value * 10000), colour: "#94A3B8", width: 2, dashed: true }],
+        xLabels: info.months.map(monthLabel), yFormat: (value) => pounds(value), tipFormat: (value) => pounds(value) }),
+      makeElement("h3", { text: "How the matching mix changed, rolling 3 years" }),
       legend(shown.map(({ item }, n) => ({ name: item.name, colour: SERIES_COLOURS[n % SERIES_COLOURS.length] }))),
-      lineChart({ series: shown.map(({ item, i }, n) => ({ name: item.name, values: path.map((point) => point.weights[i]), colour: SERIES_COLOURS[n % SERIES_COLOURS.length], width: 2 })),
-        xLabels: path.map((point) => monthLabel(point.month)), yFormat: (value) => percent(value, 0), yMin: 0, yMax: 1, tipFormat: (value) => percent(value, 0) }));
+      lineChart({ series: shown.map(({ item, i }, n) => ({ name: item.name, values: info.path.map((point) => point.weights[i]), colour: SERIES_COLOURS[n % SERIES_COLOURS.length], width: 2 })),
+        xLabels: info.path.map((point) => monthLabel(point.month)), yFormat: (value) => percent(value, 0), yMin: 0, yMax: 1, tipFormat: (value) => percent(value, 0) }),
+      makeElement("h3", { text: "Range of each weight across the 3 year windows" }),
+      dataTable([{ key: "name", label: "Style tracker" }, { key: "overall", label: "Whole period", format: (value) => percent(value, 0) },
+        { key: "low", label: "Lowest", format: (value) => percent(value, 0) }, { key: "high", label: "Highest", format: (value) => percent(value, 0) }],
+        info.ranges.filter((range) => range.high >= 0.05)));
   };
-  picker.addEventListener("change", () => { styleFund = picker.value; drawDrift(); });
-  drawDrift();
-  const drifted = rows.filter((row) => row.moved >= 0.25);
+  picker.addEventListener("change", () => { styleFund = picker.value; drawDetail(); });
+  drawDetail();
+  const changed = rows.filter((row) => row.moved >= STYLE_MOVE_LINE);
   return finding({
     ...meta,
-    intro: "Splits each fund's monthly returns into the mix of style trackers that tracks them most closely, then repeats it over rolling 3 year windows to show whether that mix moved.",
-    headline: [...rows.slice(0, 3).map((row) => `${row.fund} behaved most like ${row.main}, which explains ${percent(row.rSquared, 0)} of its monthly moves. `),
-      drifted.length ? `${drifted.map((row) => row.fund).join(" and ")} shifted by 25 points or more in one style between the first and latest 3 year window.` : "No fund's style mix moved by 25 points or more between the first and latest 3 year window."],
+    intro: "Finds the mix of style trackers whose monthly returns came closest to each fund's, then compares the fund with that mix and repeats the fit over rolling 3 year windows.",
+    stats: rows.slice(0, 3).map((row) => ({ label: `${row.fund}, matched by the mix`, value: percent(row.rSquared, 0) })),
+    headline: [...rows.slice(0, 3).map((row) => `${row.fund}'s returns were closest to ${row.main}. That mix accounts for ${percent(row.rSquared, 0)} of its monthly ups and downs; the other ${percent(1 - row.rSquared, 0)} is not matched by these trackers. `),
+      changed.length ? `${changed.map((row) => row.fund).join(" and ")}: at least one weight differs by ${Math.round(STYLE_MOVE_LINE * 100)} percentage points or more between the first and latest 3 year window.` : `No weight differs by ${Math.round(STYLE_MOVE_LINE * 100)} percentage points or more between the first and latest 3 year window for any fund here.`],
     figure: [
-      makeElement("h3", { text: "Style mix over the whole period" }),
+      makeElement("h3", { text: "Matching mix over the whole period" }),
       dataTable([{ key: "fund", label: "Fund" }, ...basis.map((item) => ({ key: item.name, label: item.name, format: (value) => percent(value, 0) })),
-        { key: "rSquared", label: "Explained", format: (value) => percent(value, 0) }, { key: "years", label: "Years", format: (value) => fixed(value, 1) }], rows),
-      makeElement("h3", { text: "How the style mix moved, rolling 3 years" }),
-      makeElement("label", { className: "xc-pick" }, [makeElement("span", { text: "Fund" }), picker]),
-      chartBox,
+        { key: "rSquared", label: "Matched", format: (value) => percent(value, 0) }, { key: "gapYearly", label: "Gap to mix / yr", format: (value) => signedPercent(value, 1) },
+        { key: "trackingToMix", label: "Tracking error to mix", format: (value) => percent(value, 1) }, { key: "months", label: "Months", format: (value) => String(value) }], rows),
+      makeElement("label", { className: "xc-pick" }, [makeElement("span", { text: "Look at" }), picker]),
+      detailBox,
       noteBox("How to read this", [
-        "Each row is the mix of style trackers, all at least 0% and adding to 100%, whose combined monthly returns came closest to the fund's (Sharpe, 1992). It describes how the fund behaved, not what it owns.",
-        "Explained is the share of the fund's monthly ups and downs that mix reproduces. Under about 70%, the fund did something none of these styles captures.",
-        "The chart repeats the fit over each 3 year window. Lines that move a lot mean the fund's behaviour changed, which fund selectors call style drift.",
-        "The style trackers are " + basis.map((item) => `${item.name} (${item.note})`).join(", ") + ". Some move together, so neighbouring styles can trade weight with each other from one window to the next.",
-      ], "Source: Yahoo prices, dividends included; Sharpe, W. F. (1992), Asset allocation: Management style and performance measurement, Journal of Portfolio Management."),
+        "Each row is the mix of style trackers, each at least 0% and all adding to 100%, whose combined monthly returns came closest to the fund's (Sharpe, 1992). It describes how the returns behaved over the period, not what the fund owns now.",
+        "Matched is the share of the fund's monthly ups and downs that mix accounts for. A high figure does not on its own mean the weights are precise.",
+        "Gap to mix is the fund's yearly return minus the mix's, both over the same months, with the mix held unchanged. Sharpe called this the selection return. Tracking error to mix is how much that monthly gap varied, as a yearly figure.",
+        `The rolling chart repeats the fit over each 3 year window, every 3 months. The range table shows the lowest and highest weight each tracker reached. The ${Math.round(STYLE_MOVE_LINE * 100)} percentage point line used in the summary is this site's own setting; there is no standard threshold.`,
+        `The two most alike style trackers, ${closest.a} and ${closest.b}, have a correlation of ${fixed(closest.value, 2)}. The more alike two trackers are, the more their weights can swap between windows.`,
+        "Past performance is not a reliable indicator of future results.",
+      ], "Source: Yahoo month-end prices in pounds, dividends included; Sharpe, W. F. (1992), Asset allocation: Management style and performance measurement, Journal of Portfolio Management."),
     ],
   });
 }
 
-/* Crisis replay: each investment's change from the month end before a shock to the month end at its low point. */
+/* Crisis replay: each investment's change from the month end before a shock to the month end at its low, against
+   world shares, how far below its previous high it was, and how long it took to get back to its pre-shock level. */
 const CRISES = [
-  { name: "2018 sell-off", from: "2018-09", to: "2018-12", note: "Interest rate and trade war fears, late 2018" },
-  { name: "Covid crash", from: "2020-01", to: "2020-03", note: "February and March 2020" },
-  { name: "2022 bear market", from: "2021-12", to: "2022-09", note: "Inflation and rate rises, January to September 2022" },
-  { name: "Gilt crisis", from: "2022-08", to: "2022-10", note: "The mini-budget and pension fund selling, September and October 2022" },
+  { name: "2018 sell-off", from: "2018-09", to: "2018-12", note: "rate rise and trade war fears in late 2018" },
+  { name: "Covid crash", from: "2020-01", to: "2020-03", note: "the first Covid lockdowns, February and March 2020" },
+  { name: "2022 bear market", from: "2021-12", to: "2022-09", note: "inflation and rate rises, January to September 2022" },
+  { name: "Gilt crisis", from: "2022-08", to: "2022-10", note: "the September 2022 fiscal statement and the Bank of England's gilt purchases" },
 ];
+const CRISIS_REFERENCE = "MSCI World";
+let crisisPick = null, crisisFund = null;
+function crisisChange(fund, crisis) {
+  const prices = analysis.prices[fund];
+  return prices?.has(crisis.from) && prices.has(crisis.to) ? prices.get(crisis.to) / prices.get(crisis.from) - 1 : NaN;
+}
+// Months from the end of the shock until the month-end price was back at or above its level before the shock.
+function crisisRecovery(fund, crisis) {
+  const prices = analysis.prices[fund];
+  if (!prices?.has(crisis.from) || !prices.has(crisis.to)) return undefined;
+  const start = prices.get(crisis.from), months = [...prices.keys()].sort().filter((month) => month > crisis.to);
+  if (prices.get(crisis.to) >= start) return 0;
+  const back = months.findIndex((month) => prices.get(month) >= start);
+  return back < 0 ? null : back + 1;
+}
 function reportCrises() {
   const meta = { id: "crises", section: "Crisis replay", title: "What happened to each investment in past market shocks?" };
   const funds = includedFunds().filter((fund) => analysis.prices[fund]);
   const covered = CRISES.filter((crisis) => funds.some((fund) => analysis.prices[fund].has(crisis.from) && analysis.prices[fund].has(crisis.to)));
   if (!covered.length) return notEnough(meta.id, meta.section, meta.title, "Needs prices that reach back to at least 2018.");
-  const change = (fund, crisis) => { const prices = analysis.prices[fund]; return prices.has(crisis.from) && prices.has(crisis.to) ? prices.get(crisis.to) / prices.get(crisis.from) - 1 : NaN; };
-  const rows = funds.map((fund) => Object.fromEntries([["fund", fund], ...covered.map((crisis) => [crisis.name, change(fund, crisis)])]));
+  const hasReference = Boolean(analysis.prices[CRISIS_REFERENCE]);
+  const rows = funds.map((fund) => Object.fromEntries([["fund", fund], ...covered.map((crisis) => [crisis.name, crisisChange(fund, crisis)])]));
+  const referenceRow = hasReference ? Object.fromEntries([["fund", "World shares (MSCI World)"], ...covered.map((crisis) => [crisis.name, crisisChange(CRISIS_REFERENCE, crisis)])]) : null;
   const weights = typeof sectionWeights === "function" ? sectionWeights() : {};
-  const mixRow = { fund: typeof usingStandIn === "function" && usingStandIn() ? "Your Portfolio (stand-in mix)" : "Your Portfolio" };
+  const hasMix = Object.keys(weights).length > 0;
+  const mixLabel = typeof usingStandIn === "function" && usingStandIn() ? "Your Portfolio (stand-in mix)" : "Your Portfolio";
+  const mixRow = { fund: mixLabel };
   for (const crisis of covered) {
-    const parts = Object.entries(weights).map(([fund, weight]) => [weight, change(fund, crisis)]).filter(([, value]) => Number.isFinite(value));
+    const parts = Object.entries(weights).map(([fund, weight]) => [weight, crisisChange(fund, crisis)]).filter(([, value]) => Number.isFinite(value));
     const total = parts.reduce((sum, [weight]) => sum + weight, 0);
     mixRow[crisis.name] = total ? parts.reduce((sum, [weight, value]) => sum + weight * value, 0) / total : NaN;
   }
-  const hasMix = Object.keys(weights).length > 0;
-  const worst = covered.map((crisis) => rows.filter((row) => Number.isFinite(row[crisis.name])).reduce((a, b) => (b[crisis.name] < a[crisis.name] ? b : a), rows[0]));
   analysis.kpi.crises = { covered, rows };
+  const window = (crisis) => `end of ${monthLabel(crisis.from)} to end of ${monthLabel(crisis.to)}`;
+  if (!covered.some((crisis) => crisis.name === crisisPick)) crisisPick = covered.at(-1).name;
+  if (!funds.includes(crisisFund)) crisisFund = funds[0];
+
+  // One shock in detail: change, gap to world shares in percentage points, and months to get back to the pre-shock level.
+  const shockPicker = makeElement("select", { "aria-label": "Shock to look at" }, covered.map((crisis) => makeElement("option", { value: crisis.name, text: crisis.name })));
+  shockPicker.value = crisisPick;
+  const shockBox = makeElement("div");
+  const drawShock = () => {
+    const crisis = covered.find((item) => item.name === crisisPick);
+    const reference = hasReference ? crisisChange(CRISIS_REFERENCE, crisis) : NaN;
+    const monthsText = (value) => (value === undefined ? "–" : value === null ? "Not yet back" : value === 0 ? "Did not fall" : `${value} month${value === 1 ? "" : "s"}`);
+    const detailRows = funds.map((fund) => ({ fund, change: crisisChange(fund, crisis), gap: crisisChange(fund, crisis) - reference, back: crisisRecovery(fund, crisis) }));
+    shockBox.replaceChildren(
+      makeElement("p", { className: "section-intro", text: `${crisis.name}: ${crisis.note}. Measured from the ${window(crisis)}${hasReference ? `, when world shares (MSCI World) changed by ${signedPercent(reference, 1)}` : ""}.` }),
+      dataTable([{ key: "fund", label: "Investment" }, { key: "change", label: "Change", format: (value) => (Number.isFinite(value) ? signedPercent(value, 1) : "Not held then") },
+        ...(hasReference ? [{ key: "gap", label: "Against world shares", format: (value) => (Number.isFinite(value) ? `${value >= 0 ? "+" : "−"}${fixed(Math.abs(value) * 100, 1)} pts` : "–") }] : []),
+        { key: "back", label: "Back to pre-shock level", format: monthsText }], detailRows));
+  };
+  shockPicker.addEventListener("change", () => { crisisPick = shockPicker.value; drawShock(); });
+  drawShock();
+
+  // How far below its previous high each investment was at every month end.
+  const fundPicker = makeElement("select", { "aria-label": "Investment for the fall-from-high chart" }, funds.map((fund) => makeElement("option", { value: fund, text: fund })));
+  fundPicker.value = crisisFund;
+  const fallBox = makeElement("div");
+  const drawFall = () => {
+    const prices = analysis.prices[crisisFund], months = [...prices.keys()].sort();
+    let peak = -Infinity;
+    const below = months.map((month) => { peak = Math.max(peak, prices.get(month)); return prices.get(month) / peak - 1; });
+    const worst = below.reduce((a, b, i) => (b < below[a] ? i : a), 0);
+    fallBox.replaceChildren(
+      makeElement("p", { className: "section-intro", text: `${crisisFund} was furthest below its previous high at the end of ${monthLabel(months[worst])}: ${signedPercent(below[worst], 1)}. At the latest month end it was ${below.at(-1) >= -0.0005 ? "at its high" : `${percent(-below.at(-1), 1)} below its high`}.` }),
+      lineChart({ series: [{ name: crisisFund, values: below, colour: fundColour(crisisFund), width: 2 }], xLabels: months.map(monthLabel),
+        yFormat: (value) => percent(value, 0), yMax: 0, tipFormat: (value) => signedPercent(value, 1) }));
+  };
+  fundPicker.addEventListener("change", () => { crisisFund = fundPicker.value; drawFall(); });
+  drawFall();
+
+  const worst = covered.map((crisis) => rows.filter((row) => Number.isFinite(row[crisis.name])).reduce((a, b) => (b[crisis.name] < a[crisis.name] ? b : a), rows[0]));
   return finding({
     ...meta,
-    intro: "Replays the market shocks the price history covers: each investment's change from the month end before the shock to the month end at its low.",
-    stats: hasMix ? covered.map((crisis) => ({ label: `Portfolio, ${crisis.name}`, value: signedPercent(mixRow[crisis.name], 0) })) : null,
-    headline: covered.map((crisis, i) => `${crisis.name}: ${worst[i].fund} fell most, ${signedPercent(worst[i][crisis.name], 0)}${hasMix && Number.isFinite(mixRow[crisis.name]) ? `; ${mixRow.fund.startsWith("Your Portfolio (") ? "the even mix of what you added" : "your Portfolio"} ${signedPercent(mixRow[crisis.name], 0)}` : ""}. `),
+    intro: "Shows each investment's change through past market shocks, measured month end to month end, next to world shares, and how long each took to get back to where it started.",
+    stats: hasMix ? covered.map((crisis) => ({ label: `${mixLabel.startsWith("Your Portfolio (") ? "Stand-in mix" : "Your Portfolio"}, ${crisis.name}`, value: signedPercent(mixRow[crisis.name], 0) })) : null,
+    headline: covered.map((crisis, i) => `${crisis.name} (${window(crisis)}): the largest fall here was ${worst[i].fund}, ${signedPercent(worst[i][crisis.name], 0)}${hasReference ? `; world shares changed by ${signedPercent(referenceRow[crisis.name], 0)}` : ""}. `),
     figure: [
-      makeElement("h3", { text: "Change through each shock, month end to month end" }),
+      makeElement("h3", { text: "Change through each shock" }),
       dataTable([{ key: "fund", label: "Investment" }, ...covered.map((crisis) => ({ key: crisis.name, label: crisis.name, format: (value) => (Number.isFinite(value) ? signedPercent(value, 1) : "Not held then") }))],
-        hasMix ? [mixRow, ...rows] : rows),
+        [...(referenceRow ? [referenceRow] : []), ...(hasMix ? [mixRow] : []), ...rows]),
+      makeElement("h3", { text: "One shock in detail" }),
+      makeElement("label", { className: "xc-pick" }, [makeElement("span", { text: "Shock" }), shockPicker]),
+      shockBox,
+      makeElement("h3", { text: "How far below its previous high, every month" }),
+      makeElement("label", { className: "xc-pick" }, [makeElement("span", { text: "Investment" }), fundPicker]),
+      fallBox,
       noteBox("How to read this", [
-        ...covered.map((crisis) => `${crisis.name}: ${crisis.note}, measured from the end of ${monthLabel(crisis.from)} to the end of ${monthLabel(crisis.to)}.`),
-        "Prices are month ends in pounds, so a fall and rebound inside one month is smoothed out: the worst day was lower than these figures.",
-        "Your Portfolio's figure holds its current mix through each shock, without rebalancing. The 2008 financial crisis is not shown because the saved prices start later.",
-        "A shock that has happened tells you how an investment behaved then; the next one can differ.",
-      ], "Source: Yahoo month-end prices in pounds, dividends included."),
+        "Each change runs from the month end before a shock to the month end at its low, in pounds with dividends included. Daily moves inside those months were larger than these figures show.",
+        "Against world shares is the investment's change minus the MSCI World's over the same months, in percentage points.",
+        "Back to pre-shock level counts the month ends after the shock until the price was at or above where it started. Not yet back means it has not returned to that level by the latest month end.",
+        "Figures are in pounds, so investments holding overseas shares include currency moves; the pound fell sharply in March 2020, for example.",
+        "The dates are this site's choice; other providers date the same events differently. The 2008 financial crisis is not shown because the saved prices start in 2016. Your Portfolio's figure holds its current mix through each shock, without rebalancing.",
+        "Past performance is not a reliable indicator of future results, and a past shock does not show how an investment will behave in the next one.",
+      ], "Source: Yahoo month-end prices in pounds, dividends included; MSCI World from iShares Core MSCI World (SWDA)."),
     ],
   });
 }
@@ -309,6 +405,102 @@ function reportResearchNote() {
         "People, process and parent are the three headings fund research teams use to judge a manager. Writing a few lines under each is the core of a fund review.",
         "Your notes are saved in this browser only; nothing is sent anywhere.",
       ]),
+    ],
+  });
+}
+
+/* Return patterns: three plain counts from month-end prices. The range of returns over every 1, 3 and 5 year window,
+   how often months rose and by how much, and the worst months. Nothing is modelled; every figure is a real past result. */
+const PATTERN_WINDOWS = [1, 3, 5];
+let patternFund = null;
+function patternStats(fund) {
+  const { months, returns } = monthlyReturns([fund]);
+  const r = returns[fund], n = r.length;
+  const windows = PATTERN_WINDOWS.map((years) => {
+    const size = years * 12;
+    if (n < size * 2) return { years, size, available: false };   // fewer than twice the window: too few distinct periods
+    const results = [];
+    for (let end = size; end <= n; end++) results.push(annualisedReturn(r.slice(end - size, end)));
+    const sorted = [...results].sort((a, b) => a - b);
+    return { years, size, available: true, count: results.length, low: sorted[0], median: sorted[Math.floor(sorted.length / 2)], high: sorted.at(-1),
+      belowZero: results.filter((value) => value < 0).length / results.length };
+  });
+  const ups = r.filter((value) => value > 0), downs = r.filter((value) => value < 0);
+  const ranked = r.map((value, i) => ({ month: months[i], value })).sort((a, b) => a.value - b.value);
+  const tailCount = Math.ceil(n * 0.05);
+  return { months: n, windows, upShare: ups.length / n, avgUp: ups.length ? mean(ups) : NaN, avgDown: downs.length ? mean(downs) : NaN,
+    worst: ranked.slice(0, 3), tail: n >= 60 ? { count: tailCount, value: ranked[tailCount - 1].value } : null, firstMonth: months[0] };
+}
+function benchmarkCounts(fund) {
+  const benchmark = analysis.fundSettings[fund]?.benchmark;
+  if (!benchmark || !analysis.prices[benchmark]) return null;
+  const { returns } = monthlyReturns([fund, benchmark]);
+  const gaps = returns[fund].map((value, i) => value - returns[benchmark][i]);
+  if (gaps.length < 24) return null;
+  const ahead = gaps.filter((gap) => gap > 0), behind = gaps.filter((gap) => gap < 0);
+  return { benchmark, months: gaps.length, aheadShare: ahead.length / gaps.length, avgLead: ahead.length ? mean(ahead) : NaN, avgLag: behind.length ? mean(behind) : NaN };
+}
+function reportReturnPatterns() {
+  const meta = { id: "patterns", section: "Return patterns", title: "What range of results has each investment given?" };
+  const funds = includedFunds().filter((fund) => analysis.prices[fund] && analysis.prices[fund].size >= 25);
+  if (!funds.length) return notEnough(meta.id, meta.section, meta.title, "Needs at least 2 years of month-end prices for an investment.");
+  const stats = Object.fromEntries(funds.map((fund) => [fund, patternStats(fund)]));
+  if (!funds.includes(patternFund)) patternFund = funds[0];
+  const three = (fund) => stats[fund].windows.find((window) => window.years === 3);
+  const summary = funds.map((fund) => ({ fund, months: stats[fund].months, low3: three(fund).available ? three(fund).low : NaN, median3: three(fund).available ? three(fund).median : NaN,
+    high3: three(fund).available ? three(fund).high : NaN, upShare: stats[fund].upShare, worst: stats[fund].worst[0]?.value }));
+  const pct = (value, digits = 1) => (Number.isFinite(value) ? signedPercent(value, digits) : "–");
+
+  const picker = makeElement("select", { "aria-label": "Investment to look at in detail" }, funds.map((fund) => makeElement("option", { value: fund, text: fund })));
+  picker.value = patternFund;
+  const box = makeElement("div");
+  const draw = () => {
+    const s = stats[patternFund], bench = benchmarkCounts(patternFund);
+    const missing = s.windows.filter((window) => !window.available);
+    box.replaceChildren(
+      makeElement("p", { className: "section-intro", text: `${s.months} monthly results for ${patternFund}, from ${monthLabel(s.firstMonth)}.` }),
+      makeElement("h3", { text: "Return a year over every period of each length" }),
+      dataTable([{ key: "label", label: "Period" }, { key: "count", label: "Periods", format: (value) => String(value) }, { key: "low", label: "Lowest", format: pct },
+        { key: "median", label: "Middle", format: pct }, { key: "high", label: "Highest", format: pct }, { key: "belowZero", label: "Ended below 0%", format: (value) => percent(value, 0) }],
+        s.windows.filter((window) => window.available).map((window) => ({ ...window, label: `${window.years} year${window.years > 1 ? "s" : ""}` }))),
+      missing.length ? makeElement("p", { className: "caption", text: `${missing.map((window) => `${window.years} year`).join(" and ")} periods need at least ${missing[0].years * 2} years of prices, so they are not shown for ${patternFund}.` }) : "",
+      makeElement("h3", { text: "Rising and falling months" }),
+      dataTable([{ key: "label", label: "" }, { key: "value", label: "Figure" }], [
+        { label: "Months that rose", value: percent(s.upShare, 0) },
+        { label: "Average rising month", value: pct(s.avgUp) },
+        { label: "Average falling month", value: pct(s.avgDown) },
+        ...(bench ? [{ label: `Months ahead of ${bench.benchmark}`, value: percent(bench.aheadShare, 0) },
+          { label: "Average lead in those months", value: `${fixed(bench.avgLead * 100, 1)} pts` },
+          { label: "Average lag in the other months", value: `${fixed(bench.avgLag * 100, 1)} pts` }] : []),
+      ]),
+      makeElement("h3", { text: "Worst months" }),
+      dataTable([{ key: "month", label: "Month" }, { key: "value", label: "Change", format: pct }], s.worst.map((item) => ({ month: monthLabel(item.month), value: item.value }))),
+      s.tail ? makeElement("p", { className: "section-intro", text: `In ${s.tail.count} of its ${s.months} months, about 1 month in 20, ${patternFund} fell by ${percent(-s.tail.value, 1)} or more.` }) : makeElement("p", { className: "caption", text: "The 1 month in 20 figure needs at least 60 months of prices, so it is not shown." }),
+    );
+  };
+  picker.addEventListener("change", () => { patternFund = picker.value; draw(); });
+  draw();
+  const shown = summary.filter((row) => Number.isFinite(row.low3)).slice(0, 3);
+  return finding({
+    ...meta,
+    intro: "Counts what actually happened in every past period: the range of returns over 1, 3 and 5 year holding periods, how often months rose, and the worst months.",
+    headline: shown.length ? [`Across every 3 year period, the return a year ranged from ${shown.map((row, i) => `${pct(row.low3)} to ${pct(row.high3)} for ${row.fund} (middle ${pct(row.median3)})${i < shown.length - 2 ? ", " : i === shown.length - 2 ? " and " : ""}`).join("")}.`]
+      : ["The investments here have fewer than 6 years of prices, so 3 year ranges are not shown."],
+    figure: [
+      makeElement("h3", { text: "Every investment at a glance" }),
+      dataTable([{ key: "fund", label: "Investment" }, { key: "low3", label: "3 yr lowest / yr", format: pct }, { key: "median3", label: "3 yr middle / yr", format: pct },
+        { key: "high3", label: "3 yr highest / yr", format: pct }, { key: "upShare", label: "Months that rose", format: (value) => percent(value, 0) },
+        { key: "worst", label: "Worst month", format: pct }, { key: "months", label: "Months", format: (value) => String(value) }], summary),
+      makeElement("label", { className: "xc-pick" }, [makeElement("span", { text: "Look at" }), picker]),
+      box,
+      noteBox("How to read this", [
+        "Every period starts at a different month end, so the 3 year periods are all the 36 month stretches in the price history, each one month after the last. They overlap, so they are not separate results.",
+        "Return a year is the yearly rate over each period, in pounds with dividends included. Ended below 0% is the share of periods that finished lower than they started.",
+        "A period length is shown only when the price history is at least twice as long, so there are enough different periods to compare.",
+        "Months ahead of the benchmark counts months only. The average lead and lag sit next to it because a fund can be ahead in most months by a little and behind in a few by a lot.",
+        "The 1 month in 20 figure is the fall reached or passed in the worst 5% of past months. It describes the past, not the chance of a fall in any future month.",
+        "Past performance is not a reliable indicator of future results.",
+      ], "Source: Yahoo month-end prices in pounds, dividends included."),
     ],
   });
 }
