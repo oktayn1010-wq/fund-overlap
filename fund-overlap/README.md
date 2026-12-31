@@ -26,6 +26,9 @@ This is a personal educational project. It is not financial advice, investment r
 - Factor check: each active fund's return split into the world market, value, quality, momentum and size leans (iShares MSCI World factor ETFs), and what is left as alpha.
 - Manager consistency: calendar years ahead of the benchmark, the worst fall and the time to recover.
 - Closet tracker check: tracking error against the 4% line Cremers and Petajisto (2009) used (returns only, as full holdings are not free).
+- Active share: the possible range from each fund's and its index's 10 largest holdings (Cremers and Petajisto, 2009), and the fee per 100% of active share. Python: `src/active_share.py`.
+- Style analysis: the mix of style trackers whose returns came closest to each fund's (Sharpe, 1992), how it moved over rolling 3 year windows, and the gap to that mix. Python: `src/style.py`.
+- Crisis replay and return patterns: each investment through four past shocks, months to recover, falls from a high, the return over every 1, 3 and 5 year period, and the worst months. Python: `src/drawdowns.py`.
 - All-in yearly cost: ongoing charges plus platform, dealing and spread costs, with assumptions you can change.
 
 ## Manager metrics used

@@ -45,6 +45,7 @@ function reportActiveShare() {
   const low = rows.filter((row) => row.activeShare < ACTIVE_SHARE_LINE);
   return finding({
     ...meta,
+    madeBy: "src/active_share.py",
     intro: "Active share is the part of a fund's money held differently from its index. A tracker's is close to 0%; a fund with nothing in common with its index scores 100%.",
     stats: rows.slice(0, 3).map((row) => ({ label: `${row.fund}, possible range`, value: `${percent(row.activeShareLeast, 0)} to ${percent(row.activeShare, 0)}` })),
     headline: [low.length ? `${low.map((row) => row.fund).join(" and ")} ${low.length > 1 ? "have" : "has"} an active share below ${percent(ACTIVE_SHARE_LINE, 0)} even on the most generous estimate. `
@@ -187,6 +188,7 @@ function reportStyle() {
   const changed = rows.filter((row) => row.moved >= STYLE_MOVE_LINE);
   return finding({
     ...meta,
+    madeBy: "src/style.py",
     intro: "Finds the mix of style trackers whose monthly returns came closest to each fund's, then compares the fund with that mix and repeats the fit over rolling 3 year windows.",
     stats: rows.slice(0, 3).map((row) => ({ label: `${row.fund}, matched by the mix`, value: percent(row.rSquared, 0) })),
     headline: [...rows.slice(0, 3).map((row) => `${row.fund}'s returns were closest to ${row.main}. That mix accounts for ${percent(row.rSquared, 0)} of its monthly ups and downs; the other ${percent(1 - row.rSquared, 0)} is not matched by these trackers. `),
@@ -293,6 +295,7 @@ function reportCrises() {
   const worst = covered.map((crisis) => rows.filter((row) => Number.isFinite(row[crisis.name])).reduce((a, b) => (b[crisis.name] < a[crisis.name] ? b : a), rows[0]));
   return finding({
     ...meta,
+    madeBy: "src/drawdowns.py",
     intro: "Shows each investment's change through past market shocks, measured month end to month end, next to world shares, and how long each took to get back to where it started.",
     stats: hasMix ? covered.map((crisis) => ({ label: `${mixLabel.startsWith("Your Portfolio (") ? "Stand-in mix" : "Your Portfolio"}, ${crisis.name}`, value: signedPercent(mixRow[crisis.name], 0) })) : null,
     headline: covered.map((crisis, i) => `${crisis.name} (${window(crisis)}): the largest fall here was ${worst[i].fund}, ${signedPercent(worst[i][crisis.name], 0)}${hasReference ? `; world shares changed by ${signedPercent(referenceRow[crisis.name], 0)}` : ""}. `),
@@ -483,6 +486,7 @@ function reportReturnPatterns() {
   const shown = summary.filter((row) => Number.isFinite(row.low3)).slice(0, 3);
   return finding({
     ...meta,
+    madeBy: "src/drawdowns.py",
     intro: "Counts what actually happened in every past period: the range of returns over 1, 3 and 5 year holding periods, how often months rose, and the worst months.",
     headline: shown.length ? [`Across every 3 year period, the return a year ranged from ${shown.map((row, i) => `${pct(row.low3)} to ${pct(row.high3)} for ${row.fund} (middle ${pct(row.median3)})${i < shown.length - 2 ? ", " : i === shown.length - 2 ? " and " : ""}`).join("")}.`]
       : ["The investments here have fewer than 6 years of prices, so 3 year ranges are not shown."],
