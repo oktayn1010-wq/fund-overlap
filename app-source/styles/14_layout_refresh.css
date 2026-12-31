@@ -440,24 +440,14 @@ html body .pick-prompt .pick-badge { flex: none; display: inline-flex; align-ite
 html body .fund-picker .pick-prompt { margin-bottom: 4px; }
 
 /* ===== Phone navigation (laptops unchanged) ===== */
-html body .menu-toggle, html body .search-toggle { display: none; }
+html body .search-toggle { display: none; }
 @media (max-width: 760px) {
-  html body .topnav .topnav-row { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand actions" "menu menu" "tabs tabs"; align-items: center; gap: 8px 12px; }
+  html body .topnav .topnav-row { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand actions" "tabs tabs"; align-items: center; gap: 8px 12px; }
   html body .topnav .brand { grid-area: brand; }
   html body .topnav .topnav-actions { grid-area: actions; display: flex !important; align-items: center; gap: 8px; }
   html body .topnav .amount-label { display: none !important; }
   html body .topnav .amount-field input { width: 88px; }
   html body .topnav [data-open-report] { display: none !important; }
-  html body .menu-toggle { grid-area: menu; all: unset; box-sizing: border-box; grid-area: menu; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 16px;
-    border: 1px solid var(--line-strong, rgba(110, 168, 255, 0.25)); border-radius: 12px; background: var(--sunken); color: var(--ink); font-size: 16px; font-weight: 600; cursor: pointer; }
-  html body .menu-toggle .menu-chevron { width: 18px; height: 18px; fill: currentColor; transition: transform 160ms ease-out; }
-  html body .topnav.menu-open .menu-toggle .menu-chevron { transform: rotate(180deg); }
-  html body .menu-toggle:focus-visible, html body .search-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  html body .topnav .page-tabs { grid-area: tabs; display: none !important; }
-  html body .topnav.menu-open .page-tabs { display: grid !important; grid-template-columns: 1fr; gap: 4px; padding: 8px; margin: 0; overflow: visible !important;
-    border: 1px solid var(--line-strong, rgba(110, 168, 255, 0.25)); border-radius: 12px; background: var(--bg); }
-  html body .topnav.menu-open .page-tabs a { display: flex !important; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px !important; border-radius: 8px; font-size: 16px; }
-  html body .topnav.menu-open .page-tabs a[aria-current="true"] { background: var(--sunken); }
   /* Search folds behind one button on every page but the Overview. */
   html body .search-toggle:not([hidden]) { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; margin-top: 8px; padding: 0 16px;
     border: 1px dashed var(--line-strong, rgba(110, 168, 255, 0.35)); border-radius: 12px; color: var(--ink); font-size: 15px; font-weight: 600; cursor: pointer; }
@@ -470,7 +460,6 @@ html body .menu-toggle, html body .search-toggle { display: none; }
   html body .page-head { margin-bottom: 16px !important; }
   html body .view > .card, html body .view .card { padding: 16px !important; }
 }
-@media (prefers-reduced-motion: reduce) { html body .menu-toggle .menu-chevron { transition: none; } }
 @media (max-width: 760px) {
   html body .search-toggle .search-toggle-count { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--muted); white-space: nowrap; }
   html body #toggle-controls { width: 44px; height: 44px; min-width: 44px; padding: 0 !important; display: inline-grid !important; place-items: center; }
@@ -517,8 +506,7 @@ html body .app .controls { z-index: 70 !important; }
 html body #close-controls { display: flex; width: fit-content; margin: 16px 0 12px; }
 /* Phone header: even 8px steps between its rows, and no empty row while the page menu is closed. */
 @media (max-width: 760px) {
-  html body .topnav .topnav-row { row-gap: 8px !important; padding: 8px 0 0 !important; grid-template-areas: "brand actions" "menu menu" !important; }
-  html body .topnav.menu-open .topnav-row { grid-template-areas: "brand actions" "menu menu" "tabs tabs" !important; }
+  html body .topnav .topnav-row { row-gap: 8px !important; padding: 8px 0 0 !important; grid-template-areas: "brand actions" "tabs tabs" !important; }
   html body .topnav { padding-bottom: 8px !important; }
   html body .search-toggle:not([hidden]) { margin-top: 8px; }
   html body .advice-strip { margin: 8px 0 0 !important; padding: 12px 16px !important; }
@@ -533,22 +521,10 @@ html body .stand-in-note .pick-badge { flex: none; display: inline-flex; align-i
 /* Phone: every page link shown at all times as a wrapping row of buttons; no menu to open.
    The search button lines up with the rows above it and sits clear of the notice strip below. */
 @media (max-width: 760px) {
-  html body .menu-toggle { display: none !important; }
-  html body .topnav .topnav-row, html body .topnav.menu-open .topnav-row { grid-template-areas: "brand actions" "tabs tabs" !important; }
-  html body .topnav .page-tabs { grid-area: tabs; display: flex !important; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; overflow: visible !important; border: 0; background: none; }
-  html body .topnav .page-tabs a { display: inline-flex !important; align-items: center; min-height: 36px; padding: 0 12px !important; border: 1px solid var(--line-strong, rgba(110, 168, 255, 0.25));
-    border-radius: 8px; background: var(--sunken); font-size: 14px; white-space: nowrap; }
-  html body .topnav .page-tabs a svg { display: none; }
-  html body .topnav .page-tabs a[aria-current="true"] { border-color: var(--accent); color: var(--ink); background: color-mix(in srgb, var(--accent) 18%, var(--sunken)); }
-  html body .topnav .page-tabs a::after { display: none !important; }
   html body .topnav .topnav-row, html body .topnav .search-toggle { width: 100%; box-sizing: border-box; }
   html body .search-toggle:not([hidden]) { margin: 12px 0 0 !important; border-style: solid !important; }
   html body .topnav { padding-bottom: 12px !important; }
   html body .advice-strip { margin-top: 12px !important; }
-}
-@media (max-width: 760px) {
-  html body .topnav .page-tabs a { border: 1px solid var(--line-strong, rgba(110, 168, 255, 0.25)) !important; border-radius: 8px !important; box-shadow: none !important; margin: 0 !important; }
-  html body .topnav .page-tabs a[aria-current="true"] { border-color: var(--accent) !important; }
 }
 
 /* ===== "How to use this page" steps at the top of Analysis ===== */
@@ -561,12 +537,6 @@ html body .page-steps .btn { min-height: 36px; padding: 0 16px; font-size: 14px;
 @media (max-width: 600px) { html body .page-steps li { grid-template-columns: 24px minmax(0, 1fr); align-items: start; } html body .page-steps .btn { grid-column: 2; justify-self: start; } }
 
 /* ===== Phone page links: a plain text row like the laptop's, not a set of buttons ===== */
-@media (max-width: 760px) {
-  html body .topnav .page-tabs { gap: 4px 16px !important; padding: 4px 0 0 !important; }
-  html body .topnav .page-tabs a { min-height: 32px !important; padding: 0 !important; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important;
-    background: none !important; color: var(--muted) !important; font-size: 15px !important; font-weight: 500; }
-  html body .topnav .page-tabs a[aria-current="true"] { border-bottom-color: var(--accent) !important; background: none !important; color: var(--ink) !important; font-weight: 600; }
-}
 
 /* ===== One button system, laptop and phone =====
    Controls: 8px corners, a hairline border, a faint fill and a 1px top highlight; the border lights up on hover and the
@@ -610,13 +580,6 @@ html body .question-chip:not([aria-pressed="true"]), html body .template-button,
 @media (prefers-reduced-motion: reduce) { html body .btn, html body .btn-quiet, html body .page-back, html body .pick-chip, html body .series-toggle, html body .search-toggle { transition: none; transform: none !important; } }
 
 /* Phone page links: buttons again, sleeker. All seven sit in one rounded tray; the current page is filled. */
-@media (max-width: 760px) {
-  html body .topnav .page-tabs { display: flex !important; flex-wrap: wrap; gap: 4px !important; padding: 4px !important; border: 1px solid var(--btn-line) !important; border-radius: 12px !important;
-    background: rgba(255, 255, 255, 0.02) !important; box-shadow: var(--btn-lift); }
-  html body .topnav .page-tabs a { flex: 1 1 auto; justify-content: center; min-height: 36px !important; padding: 0 12px !important; border: 0 !important; border-radius: 8px !important;
-    background: none !important; color: var(--muted) !important; font-size: 14px !important; font-weight: 600 !important; transition: background-color 150ms ease, color 150ms ease; }
-  html body .topnav .page-tabs a[aria-current="true"] { background: rgba(110, 168, 255, 0.16) !important; color: var(--ink) !important; box-shadow: inset 0 0 0 1px rgba(110, 168, 255, 0.35); border-bottom: 0 !important; }
-}
 
 /* Page steps, sharper: number, bold line, one muted line, button on the right (under the text on a phone). */
 html body .page-steps { gap: 0 !important; padding: 4px 16px !important; }
@@ -706,18 +669,12 @@ html body #results .finding .read-hint, html body .app .finding .read-hint { bor
 /* Waiting buttons on a phone: two to a row where the names allow, so the panel stays short. */
 @media (max-width: 600px) { html body .waiting-actions .btn:not(.btn-link) { flex: 1 1 calc(50% - 4px); justify-content: center; text-align: center; } }
 
-/* Phone page links: an even grid (four across, then three) instead of one long row with a straggler. */
+/* Short page names on narrow phones (the full name stays for screen readers). */
 html body .page-tabs .tab-short { display: none; }
-@media (max-width: 760px) {
-  html body .topnav .page-tabs { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px !important; }
-  html body .topnav .page-tabs a { min-width: 0; padding: 0 6px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-}
 @media (max-width: 480px) {
   html body .topnav .page-tabs .tab-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   html body .topnav .page-tabs .tab-short { display: inline; }
-  html body .topnav .page-tabs a { font-size: 13px !important; }
 }
-@media (max-width: 760px) { html body .topnav .page-tabs { width: 100% !important; box-sizing: border-box; justify-self: stretch; } html body .topnav .page-tabs a { justify-content: center; } }
 
 /* Waiting buttons: equal boxes in a grid, each clearly its own button; "Search for another" sits underneath. */
 html body .waiting-grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; width: 100%; }
@@ -726,12 +683,6 @@ html body .waiting-panel .waiting-more { margin: 0 0 0 -8px; }
 @media (max-width: 600px) { html body .waiting-grid { grid-template-columns: 1fr 1fr; } html body .waiting-grid .btn { padding: 0 8px !important; font-size: 13px; } }
 
 /* Phone page links: seven equal boxes, each with its own hairline and fill; the current page is filled blue. No outer tray. */
-@media (max-width: 760px) {
-  html body .topnav .page-tabs { gap: 6px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
-  html body .topnav .page-tabs a { min-height: 40px !important; border: 1px solid var(--btn-line, rgba(110, 168, 255, 0.2)) !important; border-radius: 8px !important;
-    background: rgba(255, 255, 255, 0.03) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important; }
-  html body .topnav .page-tabs a[aria-current="true"] { border-color: rgba(110, 168, 255, 0.6) !important; background: rgba(110, 168, 255, 0.18) !important; color: var(--ink) !important; }
-}
 
 /* My Portfolio: no scrolling box inside the page. The editor runs full width above the analysis, and the
    templates sit side by side, so the whole editor is visible without an inner scrollbar. */
@@ -860,17 +811,6 @@ html body .rail-jump { display: none; }
 
 /* Phone page links: one smooth tray. Four across, then three that stretch to fill the row, so there is no gap.
    Inside the tray the links have no borders of their own; the current page is a filled pill. */
-@media (max-width: 760px) {
-  html body .topnav .page-tabs { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)) !important; gap: 4px !important; padding: 4px !important;
-    border: 1px solid var(--btn-line, rgba(110, 168, 255, 0.2)) !important; border-radius: 12px !important; background: rgba(255, 255, 255, 0.03) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important; }
-  html body .topnav .page-tabs a { grid-column: span 3; min-height: 40px !important; border: 0 !important; border-radius: 8px !important; background: none !important;
-    box-shadow: none !important; color: var(--muted) !important; font-weight: 600 !important; transition: background-color 150ms ease, color 150ms ease; }
-  html body .topnav .page-tabs a:nth-child(n + 5) { grid-column: span 4; }
-  html body .topnav .page-tabs a[aria-current="true"] { background: rgba(110, 168, 255, 0.2) !important; color: var(--ink) !important; box-shadow: inset 0 0 0 1px rgba(110, 168, 255, 0.45) !important; }
-}
-@media (max-width: 760px) and (hover: hover) and (pointer: fine) { html body .topnav .page-tabs a:not([aria-current="true"]):hover { background: rgba(110, 168, 255, 0.08) !important; color: var(--ink) !important; } }
-@media (max-width: 760px) and (prefers-reduced-motion: reduce) { html body .topnav .page-tabs a { transition: none; } }
 
 /* Phones: the top bar runs to the very top and both sides of the screen, with no blue strip around it, and ends in
    softly rounded bottom corners and a gentle shadow instead of a hard line. */
@@ -882,3 +822,22 @@ html body .rail-jump { display: none; }
   html body .app main, html body .app .advice-strip { margin-left: 8px !important; margin-right: 8px !important; }
   html body .app .topnav.topnav-away { transform: translateY(calc(-100% - 24px)) !important; }
 }
+
+/* Phone page links: one tray, four links across then three that stretch to fill the row. The current page is a
+   filled pill. Narrow phones swap in the short names (see addShortTabNames). */
+@media (max-width: 760px) {
+  html body .search-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  html body .topnav .page-tabs { grid-area: tabs; display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; width: 100%; box-sizing: border-box;
+    margin: 0; padding: 4px !important; overflow: visible !important; border: 1px solid var(--btn-line, rgba(110, 168, 255, 0.2)) !important; border-radius: 12px !important;
+    background: rgba(255, 255, 255, 0.03) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important; }
+  html body .topnav .page-tabs a { grid-column: span 3; display: inline-flex !important; align-items: center; justify-content: center; min-width: 0; min-height: 40px !important;
+    padding: 0 6px !important; border: 0 !important; border-radius: 8px !important; background: none !important; box-shadow: none !important; color: var(--muted) !important;
+    font-size: 14px; font-weight: 600 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background-color 150ms ease, color 150ms ease; }
+  html body .topnav .page-tabs a:nth-child(n + 5) { grid-column: span 4; }
+  html body .topnav .page-tabs a svg { display: none; }
+  html body .topnav .page-tabs a::after { display: none !important; }
+  html body .topnav .page-tabs a[aria-current="true"] { background: rgba(110, 168, 255, 0.2) !important; color: var(--ink) !important; box-shadow: inset 0 0 0 1px rgba(110, 168, 255, 0.45) !important; }
+}
+@media (max-width: 480px) { html body .topnav .page-tabs a { font-size: 13px; } }
+@media (max-width: 760px) and (hover: hover) and (pointer: fine) { html body .topnav .page-tabs a:not([aria-current="true"]):hover { background: rgba(110, 168, 255, 0.08) !important; color: var(--ink) !important; } }
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) { html body .topnav .page-tabs a { transition: none; } }

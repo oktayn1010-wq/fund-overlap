@@ -513,33 +513,6 @@ function formatPrice(value, currency) {
   return symbols[currency] ? `${symbols[currency]}${number}` : `${number} ${currency}`;
 }
 
-function sparkline(points, previousClose) {
-  const svgNamespace = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(svgNamespace, "svg");
-  svg.setAttribute("viewBox", "0 0 200 44");
-  svg.setAttribute("preserveAspectRatio", "none");
-  svg.setAttribute("role", "img");
-  const values = points.map((point) => point[1]);
-  if (Number.isFinite(previousClose)) values.push(previousClose);
-  const low = Math.min(...values), high = Math.max(...values), span = high - low || 1;
-  const x = (i) => (i / Math.max(points.length - 1, 1)) * 200;
-  const y = (value) => 40 - ((value - low) / span) * 36;
-  if (Number.isFinite(previousClose)) {
-    const base = document.createElementNS(svgNamespace, "line");
-    for (const [attribute, attributeValue] of Object.entries({ x1: 0, x2: 200, y1: y(previousClose), y2: y(previousClose), class: "spark-base" })) base.setAttribute(attribute, attributeValue);
-    svg.append(base);
-  }
-  const line = document.createElementNS(svgNamespace, "polyline");
-  line.setAttribute("points", points.map((point, i) => `${x(i)},${y(point[1])}`).join(" "));
-  line.setAttribute("class", "spark");
-  line.setAttribute("vector-effect", "non-scaling-stroke");
-  svg.append(line);
-  const title = document.createElementNS(svgNamespace, "title");
-  title.textContent = points.length ? `${points[0][0]} to ${points.at(-1)[0]} (dashed line: previous close)` : "No recent prices";
-  svg.append(title);
-  return svg;
-}
-
 // The row under the search bars, on every page: everything in the analysis, each with a remove button, then
 // anything added that is in Watchlist only (companies), and the reset button. Always shown, so removing is always one click.
 const MIN_ANALYSED = 2;   // overlap and correlation need at least two to compare

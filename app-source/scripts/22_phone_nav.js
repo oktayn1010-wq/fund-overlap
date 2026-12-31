@@ -1,62 +1,39 @@
-/* Phone layout: the seven page links fold into one menu button that names the page you are on, and on every page
-   but the Overview the search and the row of what is in your analysis fold behind one button. Laptops keep the
-   full row of links and the open search. */
+/* Phone layout: on every page but the Overview the search and the row of what is in your analysis fold behind one
+   button. Laptops keep the search open. */
 const PHONE_QUERY = matchMedia("(max-width: 760px)");
 const PAGE_NAMES = { overview: "Overview", portfolio: "My Portfolio", learn: "Learn", markets: "Watchlist", compare: "Compare", analysis: "Analysis", about: "About the data" };
 
-function setPhoneMenu(open) {
-  const header = document.querySelector(".topnav"), button = document.getElementById("menu-toggle");
-  if (!header || !button) return;
-  header.classList.toggle("menu-open", open);
-  button.setAttribute("aria-expanded", String(open));
-}
-
 function setPhoneSearch(open) {
-  const header = document.querySelector(".topnav"), button = document.getElementById("search-toggle");
-  if (!header || !button) return;
-  header.classList.toggle("search-open", open);
-  button.setAttribute("aria-expanded", String(open));
+  document.querySelector(".topnav").classList.toggle("search-open", open);
+  document.getElementById("search-toggle").setAttribute("aria-expanded", String(open));
 }
 
 function openPhoneSearch() { if (PHONE_QUERY.matches) setPhoneSearch(true); }
 
-// The menu button names the current page; the search button says how many investments are in the analysis.
+// Wording that depends on what is loaded: "Add another…" once you have added something, and how many are in use.
 function updatePhoneNav() {
-  const label = document.getElementById("menu-toggle-label");
-  const view = typeof currentView === "string" ? currentView : "overview";
-  if (label) label.textContent = PAGE_NAMES[view] || "Menu";
-  const count = document.getElementById("search-toggle-label");
-  if (count) {
-    const used = typeof includedFunds === "function" ? includedFunds().length : 0;
-    count.textContent = addedSome() ? "Add another fund, ETF, trust or company" : "Add a fund, ETF, trust or company";
-    const tally = document.getElementById("search-toggle-count");
-    if (tally) tally.textContent = used ? `${used} in use` : "";
-  }
-  const toggle = document.getElementById("search-toggle");
-  if (toggle) toggle.hidden = view === "overview";
+  const added = addedSome();
+  document.getElementById("search-toggle-label").textContent = added ? "Add another fund, ETF, trust or company" : "Add a fund, ETF, trust or company";
+  const used = includedFunds().length;
+  document.getElementById("search-toggle-count").textContent = used ? `${used} in use` : "";
+  document.getElementById("search-toggle").hidden = currentView === "overview";
   const searchLabel = document.querySelector('label[for="security-search"]');
-  if (searchLabel && typeof addedSome === "function") {
-    const words = addedSome() ? "Add another fund, ETF, trust or company to analyse" : "Add a fund, ETF, trust or company to analyse";
-    const textNode = [...searchLabel.childNodes].find((node) => node.nodeType === 3 && node.textContent.trim());
-    if (textNode && textNode.textContent !== words) textNode.textContent = words;
-  }
-  if (typeof updatePageSteps === "function") updatePageSteps();
+  const labelText = [...searchLabel.childNodes].find((node) => node.nodeType === 3 && node.textContent.trim());
+  const words = added ? "Add another fund, ETF, trust or company to analyse" : "Add a fund, ETF, trust or company to analyse";
+  if (labelText && labelText.textContent !== words) labelText.textContent = words;
+  updatePageSteps();
 }
 
-document.getElementById("menu-toggle")?.addEventListener("click", () => setPhoneMenu(!document.querySelector(".topnav").classList.contains("menu-open")));
-document.getElementById("search-toggle")?.addEventListener("click", () => {
+document.getElementById("search-toggle").addEventListener("click", () => {
   const open = !document.querySelector(".topnav").classList.contains("search-open");
   setPhoneSearch(open);
-  if (open) document.getElementById("security-search")?.focus({ preventScroll: true });
+  if (open) document.getElementById("security-search").focus({ preventScroll: true });
 });
-// Picking a page closes the menu and folds the search again.
-document.querySelectorAll(".page-tabs a").forEach((link) => link.addEventListener("click", () => { setPhoneMenu(false); setPhoneSearch(false); }));
-document.addEventListener("keydown", (event) => { if (event.key === "Escape" && document.querySelector(".topnav.menu-open")) { setPhoneMenu(false); document.getElementById("menu-toggle")?.focus(); } });
-document.addEventListener("click", (event) => { if (!event.target.closest(".topnav")) setPhoneMenu(false); });
-window.addEventListener("hashchange", () => { setPhoneMenu(false); setPhoneSearch(false); setTimeout(updatePhoneNav, 0); });
-PHONE_QUERY.addEventListener("change", () => { setPhoneMenu(false); setPhoneSearch(false); });
-updatePhoneNav();
-setInterval(updatePhoneNav, 1500);   // cheap: keeps the count right after adds, removes and Settings changes
+// Changing page folds the search again.
+window.addEventListener("hashchange", () => { setPhoneSearch(false); updatePhoneNav(); });
+PHONE_QUERY.addEventListener("change", () => setPhoneSearch(false));
+const runAnalysisBeforePhoneNav = runAnalysis;
+runAnalysis = function () { runAnalysisBeforePhoneNav(); updatePhoneNav(); };
 
 /* A Back button at the top of every page but the Overview. It returns to the page you came from, named on the
    button, or to the Overview when you arrived directly. */
@@ -78,7 +55,7 @@ function backTargetFor(view) {
   return backTrail.at(-1) || "overview";
 }
 function updateBackButtons() {
-  const view = typeof currentView === "string" ? currentView : viewOfHash(location.hash);
+  const view = currentView;
   const target = backTargetFor(view);
   document.querySelectorAll(".page-back[data-page-back]").forEach((button) => {
     button.querySelector("span").textContent = `Back to ${PAGE_NAMES[target]}`;
@@ -136,22 +113,22 @@ updateBackButtons();
 /* "What to do here" steps under the title of every page that needs you to pick something. One look everywhere:
    a number, a short bold line, one muted line, and the button for that step. */
 function inUseLine() {
-  const keys = typeof includedFunds === "function" ? includedFunds() : [];
+  const keys = includedFunds();
   return keys.length ? `In use (${keys.length}): ${keys.join(" · ")}` : "Nothing added yet.";
 }
 // True once you have added something yourself (the starting trackers do not count).
-function addedSome() { return !!(typeof analysis !== "undefined" && analysis.watch && analysis.watch.size); }
+function addedSome() { return analysis.watch.size > 0; }
 function addLabel() { return addedSome() ? "Add another fund, ETF or company" : "Add a fund, ETF or company"; }
 // The investments in use, as small tags with their chart colour, so the list reads at a glance.
 function inUseTags() {
-  const keys = typeof includedFunds === "function" ? includedFunds() : [];
+  const keys = includedFunds();
   if (!keys.length) return makeElement("span", { className: "step-note", text: "Nothing added yet." });
   return makeElement("span", { className: "in-use" }, [makeElement("span", { className: "in-use-label", text: `In use (${keys.length})` }),
     ...keys.map((key) => makeElement("span", { className: "in-use-tag" }, [
-      makeElement("i", { style: `background:${typeof fundColour === "function" ? fundColour(key) : "currentColor"}` }), key]))]);
+      makeElement("i", { style: `background:${fundColour(key)}` }), key]))]);
 }
-function hasPortfolio() { return typeof portfolioWeights === "function" && Object.keys(portfolioWeights()).length > 0; }
-var PAGE_STEPS = {
+function hasPortfolio() { return Object.keys(portfolioWeights()).length > 0; }
+const PAGE_STEPS = {
   analysis: () => [
     { title: addedSome() ? "Add more to analyse" : "Add what to analyse", note: inUseLine(), tags: true, action: { text: addLabel(), search: true } },
     { title: "Pick a section below", note: "Its answer opens underneath, in plain words first." },
@@ -185,9 +162,8 @@ function stepsFor(view) {
   });
   return list;
 }
-var stepsKey = "";
+let stepsKey = "";
 function updatePageSteps() {
-  if (!PAGE_STEPS) return;   // called by updatePhoneNav before this part of the file has run
   const key = Object.keys(PAGE_STEPS).map((view) => JSON.stringify(PAGE_STEPS[view]())).join("|");
   if (key === stepsKey) return;
   stepsKey = key;
@@ -200,7 +176,7 @@ function updatePageSteps() {
     (nudge && nudge.parentElement === head.parentElement ? nudge : head).after(stepsFor(view));
   }
 }
-updatePageSteps();
+updatePhoneNav();
 
 // Short page names for narrow phones, so the seven links sit in an even grid without wrapping words.
 (function addShortTabNames() {
@@ -228,5 +204,10 @@ function addTouchHints() {
     host.before(makeElement("p", { className: "touch-hint", text: scatter ? "Tap a dot to see which pair it is and its figures." : "Drag a finger along the chart to read the figures for each date." }));
   });
 }
-setInterval(addTouchHints, 1200);
+let hintQueued = false;
+new MutationObserver(() => {
+  if (hintQueued) return;
+  hintQueued = true;
+  requestAnimationFrame(() => { hintQueued = false; addTouchHints(); });
+}).observe(document.getElementById("main"), { childList: true, subtree: true });
 addTouchHints();

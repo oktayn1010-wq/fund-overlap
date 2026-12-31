@@ -2,6 +2,8 @@
 
 Fund Overlap checks whether a set of UK funds spreads your money as widely as their names suggest, and whether an active fund has beaten a low cost tracker after fees.
 
+Built and maintained since November 2026.
+
 These are the checks a fund selector at an asset manager or wealth firm runs before a fund goes on a recommended list. What does the fund really own? Does it overlap with funds already held? Has the manager beaten a low cost tracker by enough, for long enough, to justify the fee?
 
 The website starts with five low cost trackers: VWRP (world), VUSA (S&P 500), CNX1 (Nasdaq 100), VFEM (emerging markets) and BOND (UK gilts). You can add up to five more investments (funds, stocks or ETFs) by searching. Fundsmith Equity and Scottish Mortgage are one click away in Settings.

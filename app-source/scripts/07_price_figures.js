@@ -40,7 +40,6 @@ function riskFigures(name, months) {
 const money = (value) => (value === null || value === undefined ? "–" : value >= 1000 ? `£${Math.round(value).toLocaleString("en-GB")}m` : `£${value.toFixed(1)}m`);
 const ratio = (value, digits = 2) => (value === null || value === undefined ? "–" : Number(value).toFixed(digits));
 const signedPercent = (value, digits = 1) => (value === null || value === undefined ? "–" : value < 0 ? `−${percent(-value, digits)}` : percent(value, digits));   // a real minus sign
-const textOrDash = (value) => (value === null || value === undefined || value === "" ? "–" : String(value));
 
 // Yahoo's figures for a searched company or fund (size, revenue, fee), used for its key figures.
 async function loadScreener(symbol, key = symbol) {
