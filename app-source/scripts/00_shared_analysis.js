@@ -7,7 +7,7 @@ function showPageFailure() {
   if (document.getElementById("page-failure")) return;
   const reload = makeElement("button", { type: "button", className: "btn", text: "Reload the page" });
   reload.addEventListener("click", () => location.reload());
-  document.body.append(makeElement("div", { id: "page-failure", className: "page-failure", role: "alert" }, [
+  document.body.append(makeElement("div", { id: "page-failure", className: "page-failure", role: "alert" }, [makeElement("span", { className: "status-mark", "aria-hidden": "true" }),
     makeElement("span", { text: "Something on this page stopped working. Reloading starts it again, and your choices are kept." }), reload]));
 }
 window.addEventListener("error", (event) => { if (event.error) showPageFailure(); });
