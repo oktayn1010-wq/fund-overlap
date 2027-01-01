@@ -814,8 +814,14 @@ html body .rail-jump { display: none; }
 
 /* Phones: the top bar runs to the very top and both sides of the screen, with no blue strip around it, and ends in
    softly rounded bottom corners and a gentle shadow instead of a hard line. */
+/* The browser's default 8px body margin left a thin strip round the top bar on every screen. */
+html body { margin: 0 !important; }
+/* Laptops: the bar's bottom line moves to its full-width background, so it meets both edges of the screen. */
+@media (min-width: 761px) {
+  html body .app .topnav { border-bottom: 0 !important; }
+  html body .app header.topnav::before { border-bottom: 1px solid #26408A; }
+}
 @media (max-width: 760px) {
-  html body { margin: 0 !important; }
   html body .app .topnav, html body .app .topnav.topnav-away { margin: 0 !important; top: 0 !important; padding: 12px 12px 12px !important; width: auto !important;
     border: 0 !important; border-radius: 0 0 16px 16px !important; background: #060D35 !important; box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45) !important; }
   html body .app .topnav::before { display: none !important; }
