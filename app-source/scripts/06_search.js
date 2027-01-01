@@ -35,6 +35,25 @@ function describeMix(keys) {
 let pendingLoads = 0;
 const pageBar = makeElement("div", { className: "page-loading", "aria-hidden": "true", hidden: true });
 document.body.prepend(pageBar);
+// Yahoo usually answers within a few seconds. After this long a request is treated as lost instead of loading forever.
+const REQUEST_TIME_LIMIT = 20000;
+
+// Words a visitor can act on, in place of the browser's own text ("Failed to fetch", "Unexpected token <").
+function plainError(error) {
+  if (error.name === "TimeoutError") return "The data took too long to arrive.";
+  if (!navigator.onLine) return "You seem to be offline.";
+  if (error instanceof TypeError || error instanceof SyntaxError) return "The data could not be reached.";
+  return error.message;
+}
+
+// mousedown keeps focus in the search box, whose list closes when it loses focus; click covers the keyboard.
+function retryButton(retry) {
+  const button = makeElement("button", { type: "button", className: "retry-button", text: "Try again" });
+  button.addEventListener("mousedown", (event) => event.preventDefault());
+  button.addEventListener("click", retry);
+  return button;
+}
+
 function trackLoad(change) {
   pendingLoads = Math.max(0, pendingLoads + change);
   pageBar.hidden = pendingLoads === 0;
@@ -49,7 +68,7 @@ let savedList = null;
 
 async function loadSavedList() {
   if (!savedList) {
-    const response = await fetch("data/index.json");
+    const response = await fetch("data/index.json", { signal: AbortSignal.timeout(REQUEST_TIME_LIMIT) });
     if (!response.ok) throw new Error("the saved list of funds, stocks and ETFs could not be loaded");
     savedList = await response.json();
   }
@@ -78,7 +97,7 @@ async function savedAnswer(url) {
   }
   const symbol = address.searchParams.get("symbol");
   if (!symbol) throw new Error("this copy has no server to ask");
-  const response = await fetch(`data/${savedFileName(symbol)}`);
+  const response = await fetch(`data/${savedFileName(symbol)}`, { signal: AbortSignal.timeout(REQUEST_TIME_LIMIT) });
   if (!response.ok) throw new Error(`${symbol} is not in the saved list`);
   const saved = await response.json();
   if (address.pathname.endsWith("/api/screener")) {
@@ -92,9 +111,9 @@ async function getJson(url, { quiet = false } = {}) {
   if (!quiet) trackLoad(1);
   try {
     if (usesSavedData()) return await savedAnswer(url);
-    const response = await fetch(url, { cache: "no-store" });
+    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(REQUEST_TIME_LIMIT) });
     const body = await response.json();
-    if (!response.ok || body.error) throw new Error(body.error || `server answered ${response.status}`);
+    if (!response.ok || body.error) throw new Error(body.error || `the data server answered with an error (${response.status})`);
     return body;
   } finally {
     if (!quiet) trackLoad(-1);
@@ -191,14 +210,14 @@ async function runSearch(query) {
     else if (usesSavedData()) showResultsMessage(`"${query}" is not on this site's list of ${savedList.length.toLocaleString("en-GB")}. It covers every S&P 500, FTSE 100 and FTSE 250 company, plus popular UK funds and ETFs. Try the company's full name or ticker.`);
     else showResultsMessage(`Nothing found for "${query}"`);
   } catch (error) {
-    showResultsMessage(`Search failed: ${error.message}`);
+    showResultsMessage(`Search failed. ${plainError(error)}`, () => runSearch(query));
   }
 }
 
-function showResultsMessage(text) {
+function showResultsMessage(text, retry = null) {
   searchResults = [];
   const list = searchList();
-  list.replaceChildren(makeElement("li", { className: "search-message", text }));
+  list.replaceChildren(makeElement("li", { className: "search-message" }, retry ? [text, " ", retryButton(retry)] : [text]));
   list.hidden = false;
   searchInput().setAttribute("aria-expanded", "true");
 }
@@ -338,7 +357,10 @@ function searchStatus(state, result, detail = "") {
       makeElement("span", { className: "status-links" }, company ? [open] : [settingsLink, open]));
     fadeStatus(box, 8000);
   } else {
-    box.replaceChildren(statusMark(state), makeElement("span", { className: "search-status-text", text: usesSavedData() ? `${label} could not be loaded: ${detail}.` : `Yahoo couldn't load ${label}: ${detail}. Try again in a minute.` }));
+    const again = makeElement("button", { type: "button", className: "status-link", text: "Try again" });
+    again.addEventListener("click", () => { box.hidden = true; chooseResult(result); });
+    box.replaceChildren(statusMark(state), makeElement("span", { className: "search-status-text", text: usesSavedData() ? `${label} could not be loaded. ${detail}` : `Yahoo couldn't load ${label}. ${detail}` }),
+      makeElement("span", { className: "status-links" }, [again]));
     fadeStatus(box, 12000);
   }
   showStatus(box);
@@ -482,8 +504,8 @@ async function chooseResult(result) {
     saveChoices();
     searchStatus("ready", { ...result, name: key });
   } catch (error) {
-    if (analysis.watch.has(key)) analysis.watch.get(key).error = error.message;
-    searchStatus("error", result, error.message);
+    if (analysis.watch.has(key)) analysis.watch.get(key).error = plainError(error);
+    searchStatus("error", result, plainError(error));
   }
   renderWatchlist();
   return key;

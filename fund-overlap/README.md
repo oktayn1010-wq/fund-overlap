@@ -63,6 +63,8 @@ python -m venv .venv
 .venv\Scripts\python.exe -m pytest
 ```
 
+The browser test (`tests/test_browser.py`) opens every page and Analysis section of the built site on a phone sized and a laptop sized screen, and fails on any script error, anything spilling past the screen or text cut off. It needs `requirements-dev.txt` and `.venv\Scripts\python.exe -m playwright install chromium`, and is skipped without them. The daily GitHub build runs every test and publishes nothing if one fails.
+
 Calling `.venv\Scripts\python.exe` directly works even when Windows blocks `Activate.ps1` ("running scripts is disabled on this system"). From inside `src\`, use `..\.venv\Scripts\python.exe prices.py` and so on.
 
 ## Before it runs on real data

@@ -567,7 +567,8 @@ route();
         results = (found.results || []).filter((result) => /etf|fund|equity/i.test(result.type || ""));   // anything that can go head to head
         active = results.length ? 0 : -1; render(); paint();
       } catch (error) {
-        list.replaceChildren(makeElement("li", { className: "compare-empty", text: `Search failed: ${error.message}` })); list.hidden = false;
+        list.replaceChildren(makeElement("li", { className: "compare-empty" }, [`Search failed. ${plainError(error)} `, retryButton(() => input.dispatchEvent(new Event("input")))]));
+        list.hidden = false;
       }
     }, 250);
   });

@@ -156,7 +156,7 @@ function runAnalysis() {
     () => withCostNote(reportFees(settings)), () => reportSkill(settings), () => reportFactors(), () => reportConsistency(), () => reportClosetTrackers(), () => reportActiveShare(), () => reportStyle(), () => reportCrises(), () => reportReturnPatterns(), () => reportTrueCost(settings), () => reportCompanies(settings), () => reportPeers(settings), reportOverlap, reportExposure, reportOverlapVsCorrelation, () => reportResearchNote()];
   for (const build of builders) {
     try { const built = build(); if (built) findings.push(built); }
-    catch (error) { findings.push(makeElement("p", { className: "data-warning", text: `Part of the analysis failed: ${error.message}` })); }
+    catch (error) { findings.push(brokenSection(error)); }
   }
   document.getElementById("results").replaceChildren(...findings);
   renderTiles();
@@ -191,7 +191,6 @@ buildExampleData = function () {
 /* Start */
 buildExampleData();
 renderSettings();
-runAnalysis();
 
 document.getElementById("holdings-files").addEventListener("change", (event) => readFiles(event.target.files, readHoldings));
 document.getElementById("price-files").addEventListener("change", (event) => readFiles(event.target.files, readPrices));
@@ -258,7 +257,10 @@ document.getElementById("toggle-controls").addEventListener("click", (event) => 
         if (input.value.trim() !== query) return;
         results = (found.results || []).filter((result) => /etf|fund|trust/i.test(result.type || ""));
         active = results.length ? 0 : -1; render(); paint();
-      } catch (error) { say(`Search failed: ${error.message}`, "error"); }
+      } catch (error) {
+        list.replaceChildren(makeElement("li", { className: "compare-empty" }, [`Search failed. ${plainError(error)} `, retryButton(() => input.dispatchEvent(new Event("input")))]));
+        list.hidden = false;
+      }
     }, 250);
   });
   input.addEventListener("keydown", (event) => {

@@ -1,6 +1,25 @@
 /* Shared analysis code: the maths (returns, volatility, correlation, overlap, simulations), the chart helpers
    and the findings sections. Every other script in this folder builds on it. */
 
+// An error nothing else caught would leave the page half-working with no sign of it. Say so once, with a way out;
+// saved choices survive a reload. Errors with no details come from other sites' scripts (extensions) and are skipped.
+function showPageFailure() {
+  if (document.getElementById("page-failure")) return;
+  const reload = makeElement("button", { type: "button", className: "btn", text: "Reload the page" });
+  reload.addEventListener("click", () => location.reload());
+  document.body.append(makeElement("div", { id: "page-failure", className: "page-failure", role: "alert" }, [
+    makeElement("span", { text: "Something on this page stopped working. Reloading starts it again, and your choices are kept." }), reload]));
+}
+window.addEventListener("error", (event) => { if (event.error) showPageFailure(); });
+window.addEventListener("unhandledrejection", showPageFailure);
+
+// A section whose code failed. Trying again would fail the same way, so it says what happened and logs the
+// details for whoever fixes it.
+function brokenSection(error) {
+  console.error(error);
+  return makeElement("p", { className: "data-warning", text: "This section could not be shown because of a fault in the site. The other sections are unaffected." });
+}
+
 /* ---------- Run analysis: the same maths as the Python project, in the browser ---------- */
 
 const MONTHS_PER_YEAR = 12;

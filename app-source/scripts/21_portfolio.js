@@ -265,7 +265,10 @@ function portfolioSearch() {
           return item;
         }) : [makeElement("li", { className: "compare-empty", text: "No funds, ETFs, trusts or companies match." })]));
         list.hidden = false;
-      } catch (error) { pageStatus("error", `Search failed: ${error.message}`, 5000); }
+      } catch (error) {
+        list.replaceChildren(makeElement("li", { className: "compare-empty" }, [`Search failed. ${plainError(error)} `, retryButton(() => input.dispatchEvent(new Event("input")))]));
+        list.hidden = false;
+      }
     }, 250);
   });
   input.addEventListener("blur", () => setTimeout(() => { list.hidden = true; }, 150));
@@ -598,7 +601,7 @@ function renderPortfolioAnalysis() {
   if (!portfolioMembers().length) { box.replaceChildren(portfolioEmptyState()); return; }
   const parts = [];
   for (const build of [portfolioReplay, portfolioXray, portfolioWhatIf, portfolioProjection, portfolioCosts]) {
-    try { parts.push(build()); } catch (error) { parts.push(makeElement("p", { className: "data-warning", text: `Part of the page failed: ${error.message}` })); }
+    try { parts.push(build()); } catch (error) { parts.push(brokenSection(error)); }
   }
   box.replaceChildren(...parts);
 }
