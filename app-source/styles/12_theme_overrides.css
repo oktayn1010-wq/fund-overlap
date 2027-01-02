@@ -405,21 +405,6 @@ html body .search-results li.is-added .result-meta { color: #3DBE8B; }
 @media (min-width: 1000px) { html body #search-status { max-width: 360px; } }
 
 /* Analysis menu: four even columns, each under a thin rule; every item the same height and weight; the open one filled */
-html body #question-rail { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px !important; }
-html body #question-rail .rail-group { display: grid; align-content: start; gap: 8px; padding-top: 12px; border-top: 1px solid rgba(110, 168, 255, 0.22); }
-html body #question-rail .rail-heading { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--fog); margin: 0 0 4px; }
-html body #question-rail .rail-chips { display: grid; gap: 4px; }
-html body #question-rail .question-chip { display: flex !important; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px !important;
-  border: 1px solid transparent !important; border-radius: 10px !important; background: transparent !important; text-align: left;
-  font-size: 15px !important; line-height: 20px !important; font-weight: 500 !important; color: var(--fog) !important; cursor: pointer; transition: background 120ms ease, color 120ms ease; }
-html body #question-rail .question-chip svg { flex: 0 0 18px; width: 18px; height: 18px; opacity: 0.8; }
-html body #question-rail .question-chip:hover { background: rgba(110, 168, 255, 0.08) !important; color: var(--paper) !important; }
-html body #question-rail .question-chip[aria-pressed="true"] { background: rgba(47, 123, 245, 0.22) !important; border-color: rgba(110, 168, 255, 0.45) !important; color: #fff !important; font-weight: 600 !important; }
-html body #question-rail .question-chip[aria-pressed="true"] svg { opacity: 1; color: #6EA8FF; }
-html body #question-rail .question-chip:focus-visible { outline: 2px solid #6EA8FF; outline-offset: 2px; }
-@media (max-width: 999px) { html body #question-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { html body #question-rail { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { html body #question-rail .question-chip { transition: none; } }
 
 /* Report: the site name in the top corner, readable and a touch bigger */
 html body .report-brand .logo-word { color: #FFFFFF !important; font-size: 20px !important; line-height: 28px !important; font-weight: 700 !important; }

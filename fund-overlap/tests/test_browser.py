@@ -52,15 +52,15 @@ def test_every_page_and_section_opens_cleanly(browser, screen):
     page.on("console", lambda message: message.type == "error" and "Failed to load resource" not in message.text
             and "Fetch API cannot load" not in message.text and errors.append(message.text))
     page.goto(PAGE.as_uri() + "#overview")
-    page.wait_for_function("() => document.querySelectorAll('.question-chip').length > 0")
+    page.wait_for_function("() => document.querySelectorAll('#question-rail [data-question]').length > 0")
 
     problems = {}
     for name in PAGES:
         page.evaluate(f"location.hash = '{name}'")
         page.wait_for_timeout(300)
         problems[name] = page.evaluate(LAYOUT_PROBLEMS)
-    for section in page.evaluate("[...document.querySelectorAll('.question-chip')].map((chip) => chip.dataset.question)"):
-        page.evaluate(f"showQuestion('{section}')")
+    for section in page.evaluate("[...document.querySelectorAll('#question-rail [data-question]')].map((link) => link.dataset.question)"):
+        page.evaluate(f"location.hash = 'analysis/{section}'")
         page.wait_for_timeout(100)
         problems[f"analysis: {section}"] = page.evaluate(LAYOUT_PROBLEMS)
     page.close()

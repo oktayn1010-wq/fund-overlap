@@ -3,14 +3,7 @@
 const PROJECTION_BANDS = [5, 25, 50, 75, 95];
 
 function projectionPercentiles(values, paths, months) {
-  const bands = PROJECTION_BANDS.map(() => []);
-  const column = new Float64Array(paths);
-  for (let month = 0; month <= months; month++) {
-    for (let path = 0; path < paths; path++) column[path] = values[path * (months + 1) + month];
-    column.sort();
-    PROJECTION_BANDS.forEach((projectionBand, i) => bands[i].push(percentileOf(column, projectionBand)));
-  }
-  return bands;   // [5th, 25th, 50th, 75th, 95th], each a value per month
+  return percentilesByMonth(values, paths, months, PROJECTION_BANDS);   // [5th, 25th, 50th, 75th, 95th], each a value per month
 }
 
 function projectionChart(box, bands, start, colour, top, focus = 2) {

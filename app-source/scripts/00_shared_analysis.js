@@ -339,13 +339,43 @@ function percentileOf(sortedValues, percentile) {
   return sortedValues[below] + (sortedValues[above] - sortedValues[below]) * (position - below);
 }
 
-function percentilesByMonth(values, numPaths, months) {
-  const bands = PERCENTILES.map(() => []);
+// Moves the k-th smallest value of values[left..right] to index k, with nothing larger before it and nothing
+// smaller after it (Hoare's selection). Far quicker than sorting when only a few ranks are wanted.
+function selectInPlace(values, k, left, right) {
+  while (right > left) {
+    const pivot = values[(left + right) >> 1];
+    let i = left, j = right;
+    while (i <= j) {
+      while (values[i] < pivot) i++;
+      while (values[j] > pivot) j--;
+      if (i <= j) { const swap = values[i]; values[i] = values[j]; values[j] = swap; i++; j--; }
+    }
+    if (k <= j) right = j;
+    else if (k >= i) left = i;
+    else return;
+  }
+}
+
+// The same numbers percentileOf gives after a full sort, finding only the ranks it needs. Percentiles ascending.
+function percentilesOfColumn(column, percentiles) {
+  const last = column.length - 1;
+  let from = 0;
+  return percentiles.map((percentile) => {
+    const position = (percentile / 100) * last, below = Math.floor(position), above = Math.min(below + 1, last);
+    selectInPlace(column, below, from, last);
+    selectInPlace(column, above, below, last);
+    from = below;
+    return column[below] + (column[above] - column[below]) * (position - below);
+  });
+}
+
+// Each simulated path is months + 1 values long, one after another. Returns one list per percentile, a value per month.
+function percentilesByMonth(values, numPaths, months, percentiles = PERCENTILES) {
+  const bands = percentiles.map(() => []);
   const column = new Float64Array(numPaths);
   for (let month = 0; month <= months; month++) {
     for (let path = 0; path < numPaths; path++) column[path] = values[path * (months + 1) + month];
-    column.sort();
-    PERCENTILES.forEach((percentile, i) => bands[i].push(percentileOf(column, percentile)));
+    percentilesOfColumn(column, percentiles).forEach((value, i) => bands[i].push(value));
   }
   return bands;
 }

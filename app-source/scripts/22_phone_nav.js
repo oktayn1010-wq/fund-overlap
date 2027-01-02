@@ -1,14 +1,13 @@
-/* Phone layout: on every page but the Overview the search and the row of what is in your analysis fold behind one
-   button. Laptops keep the search open. */
-const PHONE_QUERY = matchMedia("(max-width: 760px)");
+/* On every page but the Overview the search and the row of what is in your analysis fold behind one button, so the
+   top bar stays one line on a laptop and short on a phone. */
 const PAGE_NAMES = { overview: "Overview", portfolio: "My Portfolio", learn: "Learn", markets: "Watchlist", compare: "Compare", analysis: "Analysis", about: "About the data" };
 
-function setPhoneSearch(open) {
+function setSearchOpen(open) {
   document.querySelector(".topnav").classList.toggle("search-open", open);
   document.getElementById("search-toggle").setAttribute("aria-expanded", String(open));
 }
 
-function openPhoneSearch() { if (PHONE_QUERY.matches) setPhoneSearch(true); }
+function openSearchPanel() { setSearchOpen(true); }
 
 // Wording that depends on what is loaded: "Add another…" once you have added something, and how many are in use.
 function updatePhoneNav() {
@@ -26,19 +25,18 @@ function updatePhoneNav() {
 
 document.getElementById("search-toggle").addEventListener("click", () => {
   const open = !document.querySelector(".topnav").classList.contains("search-open");
-  setPhoneSearch(open);
+  setSearchOpen(open);
   if (open) document.getElementById("security-search").focus({ preventScroll: true });
 });
 // Changing page folds the search again.
-window.addEventListener("hashchange", () => { setPhoneSearch(false); updatePhoneNav(); });
-PHONE_QUERY.addEventListener("change", () => setPhoneSearch(false));
+window.addEventListener("hashchange", () => { setSearchOpen(false); updatePhoneNav(); });
 const runAnalysisBeforePhoneNav = runAnalysis;
 runAnalysis = function () { runAnalysisBeforePhoneNav(); updatePhoneNav(); };
 
 /* A Back button at the top of every page but the Overview. It returns to the page you came from, named on the
    button, or to the Overview when you arrived directly. */
 const BACK_ARROW = '<svg class="back-arrow" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>';
-const viewOfHash = (hash) => { const name = decodeURIComponent((hash || "").replace(/^#/, "")); return name.startsWith("finding-") ? "analysis" : name === "faq" ? "about" : PAGE_NAMES[name] ? name : "overview"; };
+const viewOfHash = (hash) => { const name = decodeURIComponent((hash || "").replace(/^#/, "")); return /^(finding-|analysis\/)/.test(name) ? "analysis" : name === "faq" ? "about" : PAGE_NAMES[name] ? name : "overview"; };
 // The pages you came through, oldest first. Back steps through them in reverse, one page at a time, ending on the Overview.
 const backTrail = [];
 let goingBack = false;
@@ -61,8 +59,6 @@ function updateBackButtons() {
     button.querySelector("span").textContent = `Back to ${PAGE_NAMES[target]}`;
     button.dataset.target = target;
   });
-  // A second button straight to the Overview whenever Back would go somewhere else first.
-  document.querySelectorAll(".page-home").forEach((home) => { home.hidden = target === "overview"; });
   const floating = document.getElementById("home-float");
   if (floating) floating.hidden = view === "overview";
 }
@@ -74,7 +70,8 @@ function homeButton(className, id) {
   home.addEventListener("click", () => { backTrail.length = 0; goingBack = true; location.hash = "overview"; });
   return home;
 }
-// Always reachable: a small Overview button bottom left on every page but the Overview, visible while the top bar is away.
+// One way back (the Back button) and one way home: this small Overview button, bottom left on every page but the
+// Overview while the top bar is away, alongside the logo and the Overview tab.
 document.body.append(homeButton("page-back home-float", "home-float"));
 document.querySelectorAll(".view:not(#view-overview) .page-head").forEach((head) => {
   const button = makeElement("button", { type: "button", className: "page-back", "data-page-back": "" });
@@ -85,9 +82,7 @@ document.querySelectorAll(".view:not(#view-overview) .page-head").forEach((head)
     goingBack = true;
     location.hash = target;
   });
-  const home = homeButton("page-back page-home");
-  home.hidden = true;
-  head.prepend(makeElement("div", { className: "page-back-row" }, [button, home]));
+  head.prepend(makeElement("div", { className: "page-back-row" }, [button]));
 });
 updateBackButtons();
 
@@ -192,6 +187,34 @@ updatePhoneNav();
   });
 })();
 
+/* Phones show four page links and a "More" button; the other three pages open in a short list under the tray.
+   The button takes the page's name while you are on one of them. */
+const SECONDARY_PAGES = ["markets", "compare", "about"];
+(function addMoreMenu() {
+  const tabs = document.querySelector(".page-tabs");
+  const more = makeElement("button", { type: "button", className: "tab-more", "aria-expanded": "false", "aria-controls": "tab-more-menu" }, [
+    makeElement("span", { className: "tab-more-label", text: "More" }), makeElement("span", { className: "tab-more-caret", "aria-hidden": "true", text: "\u25BE" })]);
+  const menu = makeElement("div", { className: "tab-more-menu", id: "tab-more-menu" }, SECONDARY_PAGES.map((view) => {
+    const link = tabs.querySelector(`a[data-view="${view}"]`);
+    link.classList.add("tab-secondary");
+    return makeElement("a", { href: `#${view}`, "data-view": view, text: PAGE_NAMES[view] });
+  }));
+  menu.hidden = true;
+  tabs.append(more, menu);
+  const setOpen = (open) => { menu.hidden = !open; more.setAttribute("aria-expanded", String(open)); };
+  more.addEventListener("click", () => setOpen(menu.hidden));
+  document.addEventListener("click", (event) => { if (!event.target.closest(".tab-more, .tab-more-menu")) setOpen(false); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") setOpen(false); });
+  const showCurrent = () => {
+    const onSecondary = SECONDARY_PAGES.includes(currentView);
+    more.querySelector(".tab-more-label").textContent = onSecondary ? PAGE_NAMES[currentView].replace(" the data", "") : "More";
+    more.classList.toggle("is-current", onSecondary);
+    setOpen(false);
+  };
+  window.addEventListener("hashchange", showCurrent);
+  showCurrent();
+})();
+
 /* Touch help: on phones and tablets each chart says how to read it with a finger, so nobody has to guess that
    dragging across a line shows the values. Added once to each chart as it appears. */
 const TOUCH_QUERY = matchMedia("(hover: none), (max-width: 760px)");
@@ -204,10 +227,26 @@ function addTouchHints() {
     host.before(makeElement("p", { className: "touch-hint", text: scatter ? "Tap a dot to see which pair it is and its figures." : "Drag a finger along the chart to read the figures for each date." }));
   });
 }
+// Charts drawn to a fixed width shrink on a phone, and their labels with them. Enlarge any label that would show
+// under 12px, the smallest size that stays readable.
+const MIN_CHART_TEXT = 12;
+function keepChartTextReadable() {
+  document.querySelectorAll("main svg[viewBox]").forEach((svg) => {
+    const drawnWidth = svg.viewBox.baseVal.width, shownWidth = svg.getBoundingClientRect().width;
+    if (!drawnWidth || !shownWidth || shownWidth >= drawnWidth) return;
+    const scale = shownWidth / drawnWidth;
+    svg.querySelectorAll("text").forEach((label) => {
+      const size = parseFloat(getComputedStyle(label).fontSize);
+      if (size * scale < MIN_CHART_TEXT) label.style.fontSize = `${(MIN_CHART_TEXT / scale).toFixed(1)}px`;
+    });
+  });
+}
+
 let hintQueued = false;
 new MutationObserver(() => {
   if (hintQueued) return;
   hintQueued = true;
-  requestAnimationFrame(() => { hintQueued = false; addTouchHints(); });
+  requestAnimationFrame(() => { hintQueued = false; addTouchHints(); keepChartTextReadable(); });
 }).observe(document.getElementById("main"), { childList: true, subtree: true });
 addTouchHints();
+keepChartTextReadable();

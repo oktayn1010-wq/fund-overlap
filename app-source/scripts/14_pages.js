@@ -187,7 +187,7 @@ function setView(name, { keepScroll = false } = {}) {
   document.querySelectorAll(".page-tabs a").forEach((link) => link.setAttribute("aria-current", String(link.dataset.view === name)));
   const titles = { overview: "Overview", portfolio: "My Portfolio", learn: "Learn", markets: "Watchlist", compare: "Compare", analysis: "Analysis", about: "About the data" };
   document.title = `${titles[name]} | Fund Overlap`;
-  if (location.hash.slice(1) !== name && !(name === "analysis" && location.hash.startsWith("#finding-")) && !(name === "about" && location.hash === "#faq")) {
+  if (location.hash.slice(1) !== name && !(name === "analysis" && /^#(finding-|analysis\/)/.test(location.hash)) && !(name === "about" && location.hash === "#faq")) {
     history.replaceState(null, "", `#${name}`);
   }
   if (name === "overview") renderOverview();
@@ -200,15 +200,20 @@ function setView(name, { keepScroll = false } = {}) {
 
 function route() {
   const hash = decodeURIComponent(location.hash.slice(1));
-  if (VIEWS.includes(hash)) setView(hash);
-  else if (hash.startsWith("finding-")) { setView("analysis"); showQuestion(hash.slice("finding-".length)); }
+  if (hash === "analysis") { setView("analysis"); setAnalysisMode("list"); showQuestion("recommendations"); }
+  else if (VIEWS.includes(hash)) setView(hash);
+  else if (hash.startsWith("analysis/") || hash.startsWith("finding-")) {
+    if (currentView !== "analysis") setView("analysis", { keepScroll: true });
+    setAnalysisMode("section");
+    showQuestion(hash.replace(/^(analysis\/|finding-)/, ""));
+    // Phones scroll to the "Back to all sections" button above the section; laptops, which hide it, to the section.
+    const back = document.getElementById("back-to-sections");
+    (back.offsetParent ? back : document.getElementById("results")).scrollIntoView({ block: "start" });
+  }
   else if (hash === "faq") { setView("about"); requestAnimationFrame(() => document.getElementById("faq").scrollIntoView({ behavior: "auto" })); }
   else setView("overview");
 }
 window.addEventListener("hashchange", route);
-document.addEventListener("click", (event) => {
-  if (event.target.closest('a[href^="#finding-"]') || event.target.closest("#tiles .tile")) setView("analysis", { keepScroll: true });
-}, true);
 
 /* Overview */
 let heroRange = "3Y";
@@ -580,4 +585,23 @@ route();
     else if (event.key === "Escape") close();
   });
   input.addEventListener("blur", () => setTimeout(close, 120));
+})();
+
+/* About: each reference part folds away behind its heading, so on a phone the page is a short list to open as
+   needed. Phones start folded and laptops open. The FAQ and the important information are left as they are. */
+(function foldAboutParts() {
+  const folded = matchMedia("(max-width: 760px)").matches;
+  document.querySelectorAll("#view-about > article.card").forEach((card, i) => {
+    const heading = card.querySelector(".card-head h2");
+    const body = makeElement("div", { id: `about-part-${i}`, className: "about-part-body" },
+      [...card.children].filter((child) => !child.classList.contains("card-head")));
+    card.append(body);
+    const toggle = makeElement("button", { type: "button", className: "about-toggle", "aria-expanded": String(!folded), "aria-controls": body.id }, [heading.textContent]);
+    heading.replaceChildren(toggle);
+    body.hidden = folded;
+    toggle.addEventListener("click", () => {
+      body.hidden = !body.hidden;
+      toggle.setAttribute("aria-expanded", String(!body.hidden));
+    });
+  });
 })();

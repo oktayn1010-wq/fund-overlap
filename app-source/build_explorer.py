@@ -95,7 +95,8 @@ def explorer_script():
 
     start = "".join((HERE / "scripts" / name).read_text(encoding="utf-8") for name in SCRIPTS)
     # The first analysis runs once every script has loaded: run any earlier and later scripts' settings do not exist yet.
-    start += "\nrunAnalysis();\ncheckLiveLink().then(restoreChoices);\n"
+    # With saved data checkLiveLink runs it straight away; otherwise the example data shows while the server answers.
+    start += "\nconst starting = checkLiveLink();\nif (analysis.source === \"example\") runAnalysis();\nstarting.then(restoreChoices);\n"
     return without_hyphens(months + start)
 
 

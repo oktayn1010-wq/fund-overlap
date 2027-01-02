@@ -388,7 +388,7 @@ function goToSearch(barName) {
   const bar = SEARCH_BARS.shares;   // one bar now searches every kind of investment
   const input = document.getElementById(bar.input);
   if (!input) return;
-  if (typeof openPhoneSearch === "function") openPhoneSearch();   // on a phone the top bar search starts folded away
+  openSearchPanel();   // the top bar search starts folded away
   input.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
   input.focus({ preventScroll: true });
   const wrap = input.closest(".search-wrap");
